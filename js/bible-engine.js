@@ -790,6 +790,84 @@ export class BibleEngine {
     return results;
   }
 
+  // Robust linear position parser (Immune to unclosed <span> or block <div class="titl"> tags on HTTLVN)
+  parseHTTLVNChapterHtml(htmlText) {
+    const versesMap = {};
+    if (!htmlText || typeof htmlText !== 'string') return versesMap;
+
+    const verseRegex = /<span\s+class="verse\s+[^"]*_(\d+)"[^>]*>/gi;
+    let match;
+    const positions = [];
+
+    while ((match = verseRegex.exec(htmlText)) !== null) {
+      positions.push({
+        vNum: parseInt(match[1], 10),
+        startIndex: match.index + match[0].length
+      });
+    }
+
+    for (let i = 0; i < positions.length; i++) {
+      const cur = positions[i];
+      const nextStart = (i + 1 < positions.length) ? positions[i + 1].startIndex : htmlText.length;
+      let segment = htmlText.substring(cur.startIndex, nextStart);
+
+      // Terminate at earliest boundary: </span>, next <span class="verse", or section heading <div class="titl" / <h1..6>
+      const endSpanIdx = segment.indexOf('</span>');
+      const nextSpanIdx = segment.search(/<span\s+class="verse\b/i);
+      const titleIdx = segment.search(/<(?:div\s+class="titl|h[1-6]\b)/i);
+
+      let stopIdx = -1;
+      if (endSpanIdx !== -1) stopIdx = endSpanIdx;
+      if (nextSpanIdx !== -1 && (stopIdx === -1 || nextSpanIdx < stopIdx)) stopIdx = nextSpanIdx;
+      if (titleIdx !== -1 && (stopIdx === -1 || titleIdx < stopIdx)) stopIdx = titleIdx;
+      if (stopIdx !== -1) {
+        segment = segment.substring(0, stopIdx);
+      }
+
+      // Clean out sup tags, footnote tooltip anchors, html tags, anchor symbols
+      segment = segment
+        .replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, ' ')
+        .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '')
+        .replace(/&copy;.*$/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (segment) {
+        versesMap[cur.vNum] = segment;
+      }
+    }
+
+    // Secondary DOMParser fallback if regex found zero matches
+    if (Object.keys(versesMap).length === 0 && typeof DOMParser !== 'undefined') {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, 'text/html');
+        const spans = doc.querySelectorAll('span.verse');
+        spans.forEach(span => {
+          let vNum = null;
+          const sup = span.querySelector('sup');
+          if (sup) vNum = parseInt(sup.textContent.trim(), 10);
+          if (!vNum) {
+            const m = span.className.match(/_(\d+)$/);
+            if (m) vNum = parseInt(m[1], 10);
+          }
+          if (vNum) {
+            const clone = span.cloneNode(true);
+            clone.querySelectorAll('.verse, div.titl, div.title, h1, h2, h3, h4, sup, a, script, style').forEach(el => el.remove());
+            let text = clone.textContent.replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '').trim();
+            if (text) versesMap[vNum] = text;
+          }
+        });
+      } catch (err) {
+        console.warn('DOMParser fallback error:', err);
+      }
+    }
+
+    return versesMap;
+  }
+
   // Live fetch chapter from HTTLVN directly with local caching (CORS enabled on HTTLVN)
   async fetchHTTLVNChapter(bookId, chapterNum, versionCode) {
     const book = this.getBookById(bookId);
@@ -802,40 +880,7 @@ export class BibleEngine {
       if (!resp.ok) return {};
       const htmlText = await resp.text();
 
-      const versesMap = {};
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(htmlText, 'text/html');
-
-      const spans = doc.querySelectorAll('span.verse');
-      spans.forEach(span => {
-        let vNum = null;
-        const sup = span.querySelector('sup');
-        if (sup) {
-          vNum = parseInt(sup.textContent.trim(), 10);
-        }
-        if (!vNum) {
-          const match = span.className.match(/_(\d+)$/);
-          if (match) vNum = parseInt(match[1], 10);
-        }
-        if (vNum) {
-          const clone = span.cloneNode(true);
-          clone.querySelectorAll('sup, a, script, style').forEach(el => el.remove());
-          let text = clone.textContent.replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '').trim();
-          if (text) versesMap[vNum] = text;
-        }
-      });
-
-      // Regex fallback if DOMParser found nothing
-      if (Object.keys(versesMap).length === 0) {
-        const regex = /<span class="verse\s+[^"]*_(\d+)">(.*?)<\/span>/gis;
-        let m;
-        while ((m = regex.exec(htmlText)) !== null) {
-          const vNum = parseInt(m[1], 10);
-          let text = m[2].replace(/<sup.*?>.*?<\/sup>/gi, '').replace(/<[^>]+>/g, '').trim();
-          text = text.replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '').trim();
-          if (text) versesMap[vNum] = text;
-        }
-      }
+      const versesMap = this.parseHTTLVNChapterHtml(htmlText);
 
       // Merge into local cache
       const key = `${bookId}.${chapterNum}`;

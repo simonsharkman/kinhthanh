@@ -13,6 +13,28 @@ export class LogosStorage {
   constructor() {
     this.db = null;
     this.initIndexedDB();
+    this.autoHealCorruptedCache();
+  }
+
+  autoHealCorruptedCache() {
+    if (!this.getPreference('bdy_clean_v474', false)) {
+      try {
+        if (this.db && this.db.objectStoreNames && this.db.objectStoreNames.contains(STORE_PASSAGES)) {
+          const tx = this.db.transaction([STORE_PASSAGES], 'readwrite');
+          tx.objectStore(STORE_PASSAGES).clear();
+        }
+        if (typeof localStorage !== 'undefined') {
+          Object.keys(localStorage).forEach(k => {
+            if (k.includes('cache_MRK') || k.includes('cache_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        }
+        this.savePreference('bdy_clean_v474', true);
+      } catch (e) {
+        console.warn('Auto heal cache cleanup error:', e);
+      }
+    }
   }
 
   initIndexedDB() {
@@ -38,6 +60,7 @@ export class LogosStorage {
 
     request.onsuccess = (event) => {
       this.db = event.target.result;
+      this.autoHealCorruptedCache();
     };
 
     request.onerror = (event) => {

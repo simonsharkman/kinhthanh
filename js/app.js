@@ -1025,7 +1025,12 @@ class LogosApp {
 
       case 'context': {
         // Tab 4: Bối Cảnh Lịch Sử, Thánh Kinh Lược Khảo & 8 Thể Loại Văn Chương
-        const tklkBookChapter = (this.tklkIndex || []).find(x => x.book_id === currentBookId);
+        const tklkBookChapter = (this.tklkIndex || []).find(x => {
+          if (x.book_id === currentBookId) return true;
+          if (x.book_id && x.book_id.includes(currentBookId)) return true;
+          if (currentBookId === 'NAH' && x.book_id === 'NAM') return true;
+          return false;
+        });
         let tklkBanner = '';
         if (tklkBookChapter) {
           tklkBanner = `
@@ -3713,7 +3718,7 @@ class LogosApp {
       this.renderUtilityResponsive(0);
     } else if (category === 'survey') {
       titleEl.innerHTML = '<i class="fa-solid fa-book-bookmark" style="color: var(--accent-gold);"></i> Thánh Kinh Lược Khảo (Halley\'s Bible Handbook)';
-      subEl.textContent = 'Khảo cứu 114 chương: Bối cảnh lịch sử, khảo cổ học, lịch sử hội thánh & lược khảo 66 sách Thánh Kinh';
+      subEl.textContent = 'Khảo cứu 114 chương: Bối cảnh lịch sử, khảo cổ học, lịch sử hội thánh & lược khảo 66 sách Thánh Kinh (Cựu Ước 39 sách trong 38 chương; Tân Ước 27 sách)';
       this.renderUtilitySurvey(subfilter || 'all');
     } else if (category === 'stories') {
       titleEl.innerHTML = '<i class="fa-solid fa-fire" style="color: var(--accent-gold);"></i> Truyện Tích Thánh Kinh (Gương Đức Tin Bất Diệt)';
@@ -4767,7 +4772,7 @@ class LogosApp {
 
     const categories = [
       { id: 'all', label: 'Tất Cả (114)' },
-      { id: 'ot', label: 'Cựu Ước (38)' },
+      { id: 'ot', label: 'Cựu Ước: 38 chương (39 sách)' },
       { id: 'nt', label: 'Tân Ước (27)' },
       { id: 'church_history', label: 'Lịch Sử Hội Thánh (21)' },
       { id: 'christian_life', label: 'Đời Sống Đức Tin (14)' },
