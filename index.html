@@ -198,6 +198,36 @@
     });
   </script>
 
+  <!-- Monetag Official Monetization Tags (Vignette Banner #12430222 & In-Page Push Banner #12430220) -->
+  <script>
+    window.addEventListener('load', function() {
+      function loadMonetagAds() {
+        if (window._monetagLoaded) return;
+        window._monetagLoaded = true;
+        var host = [document.documentElement, document.body].filter(Boolean).pop();
+        if (!host) return;
+        (function(s) {
+          s.dataset.zone = '12430222';
+          s.src = 'https://n6wxm.com/vignette.min.js';
+          s.async = true;
+        })(host.appendChild(document.createElement('script')));
+        (function(s) {
+          s.dataset.zone = '12430220';
+          s.src = 'https://al5sm.com/tag.min.js';
+          s.async = true;
+        })(host.appendChild(document.createElement('script')));
+      }
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(loadMonetagAds, { timeout: 2200 });
+      } else {
+        setTimeout(loadMonetagAds, 1500);
+      }
+      ['mousemove', 'touchstart', 'scroll', 'keydown'].forEach(function(e) {
+        window.addEventListener(e, loadMonetagAds, { once: true, passive: true });
+      });
+    });
+  </script>
+
   <!-- Stylesheets (Loaded asynchronously with preload to eliminate 2,860ms render-blocking) -->
   <link rel="preload" href="css/design-tokens.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -2581,6 +2611,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=4.8.1"></script>
+  <script type="module" src="js/app.js?v=4.8.2"></script>
 </body>
 </html>

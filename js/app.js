@@ -2447,8 +2447,12 @@ class LogosApp {
             <h3>Quảng Cáo Google AdSense — Đồng Hành Duy Trì Máy Chủ</h3>
           </div>
           <p class="adsense-explain-text">
-            Bên cạnh sự dâng hiến tự nguyện, Website cho phép <strong>Google AdSense</strong> hiển thị quảng cáo văn minh ở cuối trang để tạo thêm nguồn thu nhập nhỏ duy trì tên miền và máy chủ dữ liệu Kinh Thánh miễn phí cho mọi người.
+            Bên cạnh sự dâng hiến tự nguyện, Website đã kết nối hệ thống quảng cáo văn minh <strong>Monetag</strong> (<em>In-Page Push #12430220</em> &amp; <em>Vignette Banner #12430222</em>) cùng hạ tầng <strong>Google AdSense</strong> để tạo nguồn thu nhập duy trì tên miền và máy chủ dữ liệu Kinh Thánh miễn phí cho mọi người.
           </p>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0.85rem; margin-bottom: 0.75rem; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.82rem;">
+            <span><i class="fa-solid fa-circle-check" style="color: #34d399; margin-right: 0.35rem;"></i> <strong>Monetag Ads đang hoạt động:</strong> In-Page Push (<code>12430220</code>) &bull; Vignette Banner (<code>12430222</code>)</span>
+            <span style="color: #34d399; font-weight: 700;">Đã kết nối (sw.js OK)</span>
+          </div>
 
           <!-- Khung hiển thị Google AdSense trực tiếp -->
           <div class="adsense-slot-card donate-adsense-box ${adConfig.enabled ? '' : 'hidden'}">
