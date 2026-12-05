@@ -26,6 +26,7 @@ export const ALL_TRANSLATIONS = [
   { id: 'DAO', code: 'IUMINR', name: 'Ging-Sou (Tiếng Dao)', lang: 'ium', category: 'Sắc Tộc', note: 'Kinh Thánh tiếng Dao (Iu Mien)' },
 
   // 3. Nhóm Quốc Tế & Nguyên Ngữ
+  { id: 'CSB', code: 'CSB', name: 'Christian Standard Bible (CSB)', lang: 'en', category: 'Quốc Tế', note: 'Bản dịch Kinh Thánh Anh ngữ chuẩn mực (biblia.com/bible/csb), cân bằng tối ưu giữa trung thực nguyên bản và dễ hiểu' },
   { id: 'NKJV', code: 'NKJV', name: 'New King James Version', lang: 'en', category: 'Quốc Tế', note: 'Chuẩn học thuật tiếng Anh hiện đại' },
   { id: 'NIV', code: 'NIV', name: 'New International Version', lang: 'en', category: 'Quốc Tế', note: 'Bản dịch quốc tế thông dụng số 1 thế giới' },
   { id: 'KJV', code: 'KJV', name: 'King James Version 1611', lang: 'en', category: 'Quốc Tế', note: 'Bản dịch kinh điển Anh ngữ 1611' },
@@ -124,13 +125,13 @@ export class AppState {
     // Primary Reading Bible Version (Bản Kinh Thánh đọc chính trên màn hình chính)
     this.primaryVersion = storage.getPreference('primary_version', 'BTT');
 
-    // Active Parallel Translations (Tự động bật sẵn KTHD - Kinh Thánh Hiện Đại trong danh sách đối chiếu)
-    const savedVersions = storage.getPreference('active_versions', ['BTT', 'KTHD', 'BDM', 'KJV', 'ESV']);
+    // Active Parallel Translations (Tự động bật sẵn KTHD và CSB trong danh sách đối chiếu)
+    const savedVersions = storage.getPreference('active_versions', ['BTT', 'KTHD', 'BDM', 'CSB', 'KJV', 'ESV']);
     this.activeVersions = Array.isArray(savedVersions)
       ? savedVersions.filter(v => v !== 'TSK_BTT' && v !== 'TSK')
-      : ['BTT', 'KTHD', 'BDM', 'KJV', 'ESV'];
+      : ['BTT', 'KTHD', 'BDM', 'CSB', 'KJV', 'ESV'];
     if (this.activeVersions.length === 0) {
-      this.activeVersions = ['BTT', 'KTHD', 'BDM', 'KJV', 'ESV'];
+      this.activeVersions = ['BTT', 'KTHD', 'BDM', 'CSB', 'KJV', 'ESV'];
     }
     if (!storage.getPreference('kthd_auto_added_v1', false)) {
       if (!this.activeVersions.includes('KTHD')) {
@@ -142,6 +143,17 @@ export class AppState {
         }
       }
       storage.savePreference('kthd_auto_added_v1', true);
+    }
+    if (!storage.getPreference('csb_auto_added_v1', false)) {
+      if (!this.activeVersions.includes('CSB')) {
+        const kjvIdx = this.activeVersions.indexOf('KJV');
+        if (kjvIdx !== -1) {
+          this.activeVersions.splice(kjvIdx, 0, 'CSB');
+        } else {
+          this.activeVersions.push('CSB');
+        }
+      }
+      storage.savePreference('csb_auto_added_v1', true);
     }
     storage.savePreference('active_versions', this.activeVersions);
 

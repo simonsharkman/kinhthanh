@@ -1343,11 +1343,36 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   .chapter-title {
-    font-size: 0.95rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    gap: 0.18rem !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 0.92rem !important;
     margin: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+  }
+
+  .chapter-title-book-btn {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .chapter-title-chap-btn,
+  .chapter-title-ver-btn,
+  .chapter-title-parallel-ver-btn,
+  .chapter-title-sep {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
 
   #focus-reader {
@@ -1571,25 +1596,51 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   .drawer-header {
-    padding: 0.35rem 0.65rem !important;
-    min-height: 36px !important;
+    padding: 0.35rem 0.6rem !important;
+    min-height: 38px !important;
+    gap: 0.4rem !important;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: var(--bg-card);
     flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .drawer-header-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .drawer-header-actions {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
   }
 
   .drawer-title {
-    font-size: 0.86rem !important;
+    font-size: 0.82rem !important;
     font-weight: 700;
     margin: 0 !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   .drawer-action-btn {
-    padding: 0.22rem 0.5rem !important;
+    padding: 0.22rem 0.48rem !important;
     font-size: 0.72rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .drawer-close-btn {
@@ -1686,7 +1737,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   #primary-version-trigger {
-    padding: 0.24rem 0.48rem !important;
+    padding: 0.24rem 0.44rem !important;
     font-size: 0.7rem !important;
     font-weight: 700 !important;
     flex-shrink: 0 !important;
@@ -1695,15 +1746,26 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   #book-nav-trigger {
-    padding: 0.24rem 0.45rem !important;
+    padding: 0.24rem 0.44rem !important;
     font-size: 0.7rem !important;
-    flex-shrink: 0 !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 118px !important;
+    overflow: hidden !important;
+  }
+
+  #book-nav-trigger #current-passage-label {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: block !important;
+    min-width: 0 !important;
   }
 
   #mobile-header-compare-btn,
   .nav-links .nav-btn[data-view="portal"],
   .nav-links .nav-btn[data-view="tsk"] {
-    padding: 0.24rem 0.45rem !important;
+    padding: 0.24rem 0.44rem !important;
     font-size: 0.7rem !important;
     flex-shrink: 0 !important;
   }
@@ -1718,9 +1780,44 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     flex-shrink: 0;
   }
 
+  /* Thu gọn nút chuyển đoạn trên thanh tiêu đề chương di động thành mũi tên tròn gọn để hiển thị đủ 100% Tên Sách + Đoạn + Bản Dịch */
+  .chapter-header .chapter-step-btn {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+  }
+
+  .chapter-header .chapter-step-btn span {
+    display: none !important;
+  }
+
   .chapter-title {
-    font-size: 0.88rem !important;
+    font-size: 0.84rem !important;
     margin: 0 !important;
+    gap: 0.14rem !important;
+  }
+
+  .chapter-title-btn {
+    padding: 0.14rem 0.32rem !important;
+    font-size: 0.82rem !important;
+  }
+
+  .chapter-footer-nav {
+    gap: 0.4rem !important;
+    padding: 0.65rem 0.35rem !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .chapter-footer-indicator {
+    font-size: 0.78rem !important;
+    text-align: center !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   .verse-item {

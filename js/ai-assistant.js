@@ -601,6 +601,7 @@ export class AIAssistant {
       if (q.includes('hiệu đính') || q.includes('bthd') || q.includes('rvv11')) targetVersions.push('BTHD');
       if (q.includes('bản mới') || q.includes('bdm') || q.includes('nvb')) targetVersions.push('BDM');
       if (q.includes('truyền thống') || q.includes('btt') || q.includes('1925')) targetVersions.push('BTT');
+      if (q.includes('csb') || q.includes('christian standard')) targetVersions.push('CSB');
       if (q.includes('kjv') || q.includes('king james')) targetVersions.push('KJV');
       if (q.includes('esv')) targetVersions.push('ESV');
       if (q.includes('niv')) targetVersions.push('NIV');

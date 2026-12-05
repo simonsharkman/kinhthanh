@@ -592,7 +592,7 @@ export class CrossRefEngine {
 
     const versionIds = isVi
       ? ['BTT', 'KTHD', 'BTHD', 'BDM', 'BD2011', 'BPT', 'CGKPV']
-      : ['KJV', 'ESV', 'NKJV', 'NIV', 'INTERLINEAR'];
+      : ['CSB', 'KJV', 'ESV', 'NKJV', 'NIV', 'INTERLINEAR'];
 
     const parallelItems = bibleEngine?.getParallelVerses
       ? bibleEngine.getParallelVerses(bookId, chapterNum, verseNum, versionIds)

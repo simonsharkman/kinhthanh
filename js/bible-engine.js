@@ -72,12 +72,32 @@ export class BibleEngine {
     if (!text || typeof text !== 'string') return text;
     let t = text.normalize('NFC');
     
-    // 0. Remove translation version prefix tags: [BTT 1925], [KJV 1611], [BDM 2002], [ESV], [BTT], etc.
-    t = t.replace(/^\s*\[(?:BTT|BDM|KJV|ESV|BTHD|RVV11|KTHD|NVB|VI1934|VIE|CGKPV|BPT|BD2011|INTERLINEAR|[A-Za-z0-9_\-]{2,10})(?:\s+\d{4})?\]\s*/g, '');
+    // 0. Remove translation version prefix tags: [BTT 1925], [KJV 1611], [BDM 2002], [CSB], [ESV], [BTT], etc.
+    t = t.replace(/^\s*\[(?:BTT|BDM|CSB|KJV|ESV|BTHD|RVV11|KTHD|NVB|VI1934|VIE|CGKPV|BPT|BD2011|INTERLINEAR|[A-Za-z0-9_\-]{2,10})(?:\s+\d{4})?\]\s*/g, '');
 
-    // 1. Old VNI/VPS artifact Aáy / aáy, Aù / aù, and k" -> kỳ
+    // 0b. Strip any leaked Next.js RSC payload fragments (e.g. 28:["$","div",...])
+    if (t.includes(':["$')) {
+      t = t.replace(/\s*\d+:\["\$[\s\S]*$/g, '').trim();
+    }
+
+    // 1. Old VNI/VPS uppercase vowel-diacritic artifacts (Aáy -> Ấy, Eùp-ra-im -> Ép-ra-im, Oâi -> Ôi, Oâng -> Ông, etc.) and k" -> kỳ
     t = t.replace(/\bAáy\b/g, 'Ấy').replace(/\baáy\b/g, 'ấy');
-    t = t.replace(/\bAù/g, 'Á').replace(/\baù/g, 'á');
+    const vniUpperPairs = [
+      ['Aá', 'Ấ'], ['Aà', 'Ầ'], ['Aả', 'Ẩ'], ['Aã', 'Ẫ'], ['Aạ', 'Ậ'], ['Aâ', 'Â'],
+      ['Aé', 'Ắ'], ['Aè', 'Ằ'], ['Aẻ', 'Ẳ'], ['Aẽ', 'Ẵ'], ['Aë', 'Ặ'], ['Aê', 'Ă'],
+      ['Aù', 'Á'], ['Aø', 'À'], ['Aû', 'Ả'], ['Aõ', 'Ã'], ['Aï', 'Ạ'],
+      ['Eá', 'Ế'], ['Eà', 'Ề'], ['Eả', 'Ể'], ['Eã', 'Ễ'], ['Eạ', 'Ệ'], ['Eâ', 'Ê'],
+      ['Eù', 'É'], ['Eø', 'È'], ['Eû', 'Ẻ'], ['Eõ', 'Ẽ'], ['Eï', 'Ẹ'],
+      ['Oá', 'Ố'], ['Oà', 'Ồ'], ['Oả', 'Ổ'], ['Oã', 'Ỗ'], ['Oạ', 'Ộ'], ['Oâ', 'Ô'],
+      ['Où', 'Ó'], ['Oø', 'Ò'], ['Oû', 'Ỏ'], ['Oõ', 'Õ'], ['Oï', 'Ọ'],
+      ['Uù', 'Ú'], ['Uø', 'Ù'], ['Uû', 'Ủ'], ['Uõ', 'Ũ'], ['Uï', 'Ụ'],
+      ['Iù', 'Í'], ['Iø', 'Ì'], ['Iû', 'Ỉ'], ['Iõ', 'Ĩ'], ['Iï', 'Ị']
+    ];
+    for (const [bad, good] of vniUpperPairs) {
+      if (t.includes(bad)) t = t.split(bad).join(good);
+    }
+    t = t.replace(/\baù/g, 'á');
+    t = t.replace(/(^|[\s\(\[\{])ỗ([a-zà-ỹ\-]+)/g, '$1Í$2');
     t = t.replace(/(^|[\s\(\[\{])([kK])\"([,\.\s:;!\?\)\]\—”]|$)/g, (m, p1, p2, p3) => `${p1}${p2 === 'K' ? 'Kỳ' : 'kỳ'}${p3}`);
 
     // 2. Diphthongs with detached acute/grave: iê´ -> iế, iê` -> iề, uô´ -> uố, uô` -> uồ
@@ -349,6 +369,7 @@ export class BibleEngine {
           BD2011: `[BD2011] ${book.name_vi} ${chapterNum}:${i} - Hãy suy ngẫm lời dạy của Đấng Hằng Sống ngày và đêm.`,
           BHD: `[BHD] ${book.name_vi} ${chapterNum}:${i} - Tiếng Chúa vang vọng trong lòng người tìm kiếm chân lý cứu rỗi.`,
           CGKPV: `[CGKPV] ${book.name_vi} ${chapterNum}:${i} - Lời Thiên Chúa là ngọn đèn soi bước, là ánh sáng chỉ đường cho con.`,
+          CSB: `[CSB] ${book.name_en} ${chapterNum}:${i} - The word of our God remains forever.`,
           KJV: `[KJV 1611] ${book.name_en} ${chapterNum}:${i} - The word of the Lord endures forever throughout all generations.`,
           ESV: `[ESV] ${book.name_en} ${chapterNum}:${i} - The revelation of the living God brings light and life unto all who believe.`,
           NIV: `[NIV] ${book.name_en} ${chapterNum}:${i} - Trust in the Lord with all your heart, and His peace will guard you.`,
@@ -452,7 +473,7 @@ export class BibleEngine {
         <button type="button" class="chapter-step-btn prev-ch" data-chapter-step="-1" ${chNum <= 1 ? 'disabled' : ''}>
           <i class="fa-solid fa-arrow-left"></i> Đoạn ${chNum > 1 ? chNum - 1 : 1}
         </button>
-        <span class="chapter-footer- indicator">${book.name_vi} • Đoạn ${chNum} / ${maxCh}</span>
+        <span class="chapter-footer-indicator">${book.name_vi} • Đoạn ${chNum} / ${maxCh}</span>
         <button type="button" class="chapter-step-btn next-ch" data-chapter-step="1" ${chNum >= maxCh ? 'disabled' : ''}>
           Đoạn ${chNum < maxCh ? chNum + 1 : maxCh} <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -601,8 +622,8 @@ export class BibleEngine {
         // Bản Dịch 2011 (Đặng Ngọc Báu)
         let text = cleanVi
           .replace(/Jêsus/g, 'Jêsus')
-          .replace(/Đức Chúa Trời/g, 'Ðức Chúa Trời')
-          .replace(/Đấng Christ/g, 'Ðấng Christ')
+          .replace(/Ðức Chúa Trời/g, 'Đức Chúa Trời')
+          .replace(/Ðấng Christ/g, 'Đấng Christ')
           .replace(/anh em/g, 'anh chị em')
           .replace(/dường ấy/g, 'như thế');
         return text;
@@ -651,6 +672,14 @@ export class BibleEngine {
       case 'IUMINR': {
         // Đang chờ nạp bản dịch nguyên văn từ máy chủ HTTLVN
         return `<span class="httlvn-loading-pulse" data-fetch-version="${versionId}"><i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-gold); margin-right: 0.4rem;"></i> Đang nạp nguyên văn bản dịch ${versionId} từ cổng dữ liệu Hội Thánh Tin Lành Việt Nam (kinhthanh.httlvn.org)...</span>`;
+      }
+
+      case 'CSB': {
+        // Christian Standard Bible (CSB — https://biblia.com/bible/csb)
+        if (verse.translations && verse.translations.CSB && typeof verse.translations.CSB === 'string') {
+          return verse.translations.CSB;
+        }
+        return `<span class="httlvn-loading-pulse" data-fetch-version="CSB"><i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-gold); margin-right: 0.4rem;"></i> Đang nạp nguyên văn Christian Standard Bible (CSB)...</span>`;
       }
 
       case 'NKJV': {
@@ -936,6 +965,23 @@ export class BibleEngine {
     return {};
   }
 
+  // Tải trọn vẹn bản dịch Christian Standard Bible (CSB — biblia.com/bible/csb) từ kho dữ liệu data/csb/{bookId}.json
+  async fetchCSBChapter(bookId, chapterNum) {
+    try {
+      const res = await fetch(`data/csb/${bookId}.json`);
+      if (res.ok) {
+        const data = await res.json();
+        const chStr = String(chapterNum);
+        if (data.chapters && data.chapters[chStr]) {
+          return data.chapters[chStr];
+        }
+      }
+    } catch (e) {
+      console.warn(`Fetch CSB chapter failed for ${bookId} ${chapterNum}:`, e);
+    }
+    return {};
+  }
+
   // Tải trọn vẹn dữ liệu Interlinear từ kho data/interlinear/{bookId}/{chapterNum}.json
   async fetchInterlinearChapter(bookId, chapterNum) {
     if (!this.interlinearCache) this.interlinearCache = {};
@@ -1148,6 +1194,27 @@ export class BibleEngine {
         return;
       }
 
+      // Nếu là CSB (Christian Standard Bible - biblia.com/bible/csb) và chưa có: nạp nguyên văn từ data/csb/{bookId}.json
+      if (!hasRealTrans && (transObj.id === 'CSB' || transObj.code === 'CSB')) {
+        fetchPromises.push(
+          this.fetchCSBChapter(bookId, chapterNum).then(csbMap => {
+            if (csbMap && Object.keys(csbMap).length > 0) {
+              hasLoadedAny = true;
+              passage.verses.forEach(v => {
+                if (!v.translations) v.translations = {};
+                const text = csbMap[String(v.verse_num)] || csbMap[v.verse_num];
+                if (text) {
+                  v.translations['CSB'] = text;
+                }
+              });
+            }
+          }).catch(err => {
+            console.warn(`Tải bản dịch CSB thất bại:`, err);
+          })
+        );
+        return;
+      }
+
       // Nếu là CGKPV (Bản Công Giáo) và chưa có: nạp nguyên văn từ data/cgkpv/{bookId}.json
       if (!hasRealTrans && (transObj.id === 'CGKPV' || transObj.code === 'CGKPV')) {
         fetchPromises.push(
@@ -1216,7 +1283,7 @@ export class BibleEngine {
       }
 
       // Nếu là bản dịch cần nạp từ HTTLVN và chưa có:
-      if (!hasRealTrans && transObj.code && transObj.code !== 'ORIGINAL' && transObj.code !== 'CGKPV' && transObj.code !== 'KTHD' && transObj.code !== 'TSK_BTT' && transObj.code !== 'TSK') {
+      if (!hasRealTrans && transObj.code && transObj.code !== 'ORIGINAL' && transObj.code !== 'CGKPV' && transObj.code !== 'KTHD' && transObj.code !== 'CSB' && transObj.code !== 'TSK_BTT' && transObj.code !== 'TSK') {
         fetchPromises.push(
           this.fetchHTTLVNChapter(bookId, chapterNum, transObj.code).then(versesMap => {
             if (versesMap && Object.keys(versesMap).length > 0) {

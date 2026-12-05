@@ -109,90 +109,11 @@
   - Modal Nhảy Chương 1-114 tương tác trực tiếp trong modal; thanh audio modal hoàn chỉnh (Phát/Dừng tròn 32px, ALDEN/Nam/Nữ, tốc độ 0.8x-1.5x, tiến trình %).
   - Đồng bộ tức thì âm thanh theo chữ khi chuyển chương; hủy sạch luồng audio cũ, auto-play chương mới mượt mà; sửa sự kiện change bộ chọn giọng.
 
-- **Milestone 71 (2026-11-04) - Chuẩn Hóa Toàn Diện Cách Đọc Thời Gian (T.C. & S.C.), Miễn Nhiễm OCR/Unicode & Xuất Bản Audio Phòng Thu ALDEN Chương 39 (v4.6.6)**:
-  - **Yêu Cầu Của Anh Jimmy**: "(639-608 T.C) đọc là năm sáu trăm ba mươi chín đến sáu trăm lẻ tám trước chúa; 50 S.C đọc là năm năm mươi sau chúa. Rà soát lại và chỉnh đốn cách đọc".
-  - **Chuẩn Hóa Ngữ Âm Thời Gian Tuyệt Đối (Timeline Date Normalization)**:
-    1. **Dải Năm T.C. & S.C.**: `(639-608 T.C)` -> `năm sáu trăm ba mươi chín đến sáu trăm lẻ tám trước Chúa`, `(606-586 T.C.)` -> `năm sáu trăm lẻ sáu đến năm trăm tám mươi sáu trước Chúa`, `(100-167 S.C)` -> `năm một trăm đến một trăm sáu mươi bảy sau Chúa`. Triệt tiêu hoàn toàn hiện tượng đọc dấu `-` thành "trừ".
-    2. **Năm Đơn & Khoảng Cách Năm**: `50 S.C` / `(50 S.C.)` -> `năm năm mươi sau Chúa`, `1100 năm T.C` -> `một nghìn một trăm năm trước Chúa`.
-    3. **Từ Viết Tắt Độc Lập**: `T.C.` -> `trước Chúa`, `S.C.` -> `sau Chúa` (loại bỏ "tê xê", "ét xê").
-    4. **Thế Kỷ & Số Hàng Nghìn**: `TK 1` / `thế kỷ II` -> `thế kỷ thứ nhất` / `thế kỷ thứ hai`. Số phân cách hàng nghìn `50.000` / `100.000` -> `năm mươi nghìn` / `một trăm nghìn` (loại bỏ lỗi Edge-TTS coi dấu chấm là số thập phân/dấu ngắt câu).
-    5. **Tọa Độ Kinh Thánh & Tên Riêng**: `Mác 3:13` -> `Mác đoạn 3 câu 13`, `Dr. Henry H. Halley` -> `Tiến sĩ Hen-ri H. Ha-li`.
-  - **Đồng Bộ Xuyên Suốt 3 Tầng**:
-    - Web Speech API (`js/app.js`): Bổ sung `vnNumberToWords(n)` và bộ regex chuẩn hóa ngày tháng.
-    - OmniVoice Studio Engine (`E:\Omnivoice\generate_voice.py`): Sửa cao độ pitch `-0.8Hz` thành `-1Hz` (chuẩn nghiêm ngặt Azure Speech), chống xóa ngoặc kép kinh thánh, mở rộng exponential backoff.
-    - Batch Generator (`scripts/generate_tklk_audio.py`): Tích hợp trực tiếp engine OmniVoice, chia nhỏ chunk <= 750 ký tự.
-  - **Khắc Phục Lỗi OCR & Unicode Độc Quyền**:
-    - Ký tự cổ U+00D0 LATIN CAPITAL LETTER ETH (`Ðền thờ`) -> chuẩn hóa thành U+0110 D-STROKE (`Đền thờ`) chống lỗi sập `NoAudioReceived`.
-    - Dấu gạch nối tách rời từ scan OCR (`Nê- hê-mi` -> `Nê-hê-mi`).
-    - Triệt tiêu dấu chấm lặp (`. . . . . .`) sinh ra từ các thẻ HTML lồng nhau rỗng.
-  - **Xuất Bản & Master Audio Phòng Thu ALDEN Chương 39 (A-ghê)**:
-    - Hoàn tất tổng hợp 9/9 chunks với giọng đọc `sample_alden`, master qua chuỗi Cinema DSP Chain (150Hz warmth + 3.2kHz intimacy + -16 LUFS Loudnorm).
-    - Tệp âm thanh chất lượng cao tại `data/tklk/audio/39.mp3` (7.35 MB, thời lượng 6 phút 25 giây).
-  - Toàn bộ **215/215 tests Pytest PASS 100%**.
-
-
-- **Milestone 72 (2026-11-05) - Khắc Phục Triệt Để Lỗi Giọng Nữ Đọc Đ Thành D & Tăng Độ Truyền Cảm Sâu Lắng (v4.6.7)**:
-  - **Phản Hồi & Yêu Cầu Của Anh Jimmy**: "giọng đọc nữ mỗi khi đọc Đ thì lại thành D, hãy kiểm tra lại và chỉnh đốn lại. hãy tăng độ truyền cảm sâu cho người nghe".
-  - **Nguyên Nhân Gốc Rễ**: 11.852 ký tự `Ð` (U+00D0 LATIN CAPITAL LETTER ETH do lỗi font/bảng mã cũ Windows-1258/TCVN3) trong toàn bộ 114 chương Lược Khảo và Kinh Thánh khiến các bộ đọc TTS (Edge/Azure/Chrome/Web Speech) chuyển tự thành `D` la-tinh thông thường (`Ðức` -> `Dức`, `Ða-vít` -> `Da-vít`, `Ðoạn` -> `Doạn`).
-  - **Làm Sạch CSDL Gốc 100%**: Thay thế triệt để toàn bộ 11.852 ký tự `\u00d0` thành `\u0110` (Đ) và `\u00f0` thành `\u0111` (đ) trên 156 file CSDL JSON (`data/tklk/chapters/`, `tklk-index.json`, `data/bibles/`). Số ký tự Eth còn lại: đúng 0.
-  - **Chuẩn Hóa Ngữ Âm Chữ Đ Rời & Viết Tắt**: Bổ sung quy tắc trong `normalizeBibleAudioText`: `Đ.`/`đ.` trước số -> `đoạn $1`, `đ.` trước chữ -> `điểm `, `mục/phần Đ` -> `mục/phần đê`, triệt tiêu cách đọc nhầm thành `dê` hay `đây`.
-  - **Nâng Cấp Độ Truyền Cảm Sâu Lắng Cho Giọng Nữ (Hoài My & Web Speech API)**:
-    + Cao độ (Pitch): Hạ từ `1.05` xuống `0.96` giúp giọng ấm áp, có độ dày, lắng đọng, loại bỏ hoàn toàn âm the thé hoặc nông cạn.
-    + Tốc độ (Rate): Tinh chỉnh nhịp thở `0.94` khoan thai, trang nghiêm, lắng đọng từng chữ.
-    + Nhận diện giọng nữ cao cấp: Ưu tiên `Microsoft HoaiMy Online (Natural)`, `Google tiếng Việt`, `Linh/Mai`, lọc đúng giọng nữ chuẩn.
-    + Bổ sung profile `hoaimy` chính thức vào OmniVoice (`generate_voice.py`) kèm chuỗi Cinema Studio DSP.
-  - Toàn bộ **216/216 tests Pytest PASS 100%**.
-
-- **Milestone 73 (2026-11-05) - Thiết Lập Toàn Diện Technical SEO, Google Schema JSON-LD, Robots.txt, Sitemap.xml & Khai Báo Google (v4.6.8)**:
-  - **Yêu Cầu Của Anh Jimmy**: "https://kinhthanhlogos.vercel.app/ hãy khai báo google và SEO trang này để lên top search".
-  - **Tối Ưu On-Page SEO & Social Sharing**:
-    - Canonical URL: `https://kinhthanhlogos.vercel.app/`.
-    - Meta Robots: `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`.
-    - Meta Keywords: Danh mục từ khóa vàng (Kinh Thánh, đối chiếu đa bản dịch BTT 1925, BDM 2002, KJV, ESV, Interlinear, bối cảnh 66 sách).
-    - OpenGraph (Facebook/Zalo) & Twitter Cards: Khung xem trước trực quan với logo favicon.svg, tiêu đề hoàng gia và mô tả chuẩn CTR.
-    - Google Site Verification: Khởi tạo sẵn thẻ `<meta name="google-site-verification">`.
-  - **Google Rich Snippets / Structured Data (JSON-LD)**:
-    - WebSite Schema: Tích hợp `SearchAction` (Sitelinks Searchbox) tra cứu Kinh Thánh trực tiếp trên Google.
-    - Organization Schema & WebApplication Schema: Định danh nền tảng web uy tín, hỗ trợ PWA và đa thiết bị.
-  - **Tài Nguyên SEO Cốt Lõi**:
-    - `robots.txt`: Cho phép toàn bộ crawler và trỏ tới sitemap chuẩn.
-    - `sitemap.xml`: 76 URLs chuẩn XML gồm trang chủ, các phân hệ khảo sát bối cảnh TKLK, TSK, Interlinear, tĩnh nguyện và 66 sách Kinh Thánh.
-    - `favicon.svg` & `site.webmanifest`: Biểu tượng Kinh Thánh mạ vàng Logos sắc nét đạt chuẩn Google SERP favicon.
-    - `vercel.json`: Cấu hình URL rewrites và headers tối ưu caching, nén, bảo mật.
-    - `google3a7b6960f91207aa.html`: Tệp xác minh quyền sở hữu Google Search Console chính thức.
-  - **Kiểm Thử & Xác Nhận**: Bổ sung `tests/test_seo_and_google_indexing.py`, toàn bộ **222/222 tests Pytest PASS 100%**.
-
-- **Milestone 74 (2026-11-08) - Tối Ưu Chuyên Sâu Từ Khóa Vàng Kinh Thánh, Tin Lành, Công Giáo, Bible & Semantic SEO Footer (v4.6.9)**:
-  - **Yêu Cầu Của Anh Jimmy**: "hãy chú tâm vào seo các từ khoá 'kinhthanh' bible, tinlanh, conggiao và các nội dung có trong trang mà người ta hay tìm".
-  - **Title Tag & Meta Description**:
-    - Title: `Kinh Thánh Online — Tra Cứu & Đối Chiếu Tin Lành, Công Giáo, Bible Việt Nam`.
-    - Description: Đọc và tra cứu Kinh Thánh trực tuyến Cựu Ước & Tân Ước, đối chiếu đa bản dịch Tin Lành (BTT 1925, BDM 2002), Công Giáo (CGKPV), KJV, ESV, Interlinear, audio AI và bối cảnh 66 sách.
-    - Keywords: Bổ sung biến thể không dấu (`kinhthanh`, `tinlanh`, `conggiao`, `doc kinh thanh`) và có dấu đầy đủ.
-  - **Google Schema FAQPage (JSON-LD)**: Bổ sung 4 cặp Question/Answer giúp Google hiển thị Rich Snippet dạng Accordion mở rộng trực tiếp trên kết quả tìm kiếm.
-  - **Semantic SEO Footer (`.site-seo-footer`)**: Thiết lập 4 cột liên kết điều hướng chuẩn mực: Kinh Thánh Tin Lành, Kinh Thánh Công Giáo, Holy Bible & Interlinear, Tiện ích Audio Bible & Tra cứu.
-  - **Kiểm Thử**: Cập nhật `tests/test_seo_and_google_indexing.py`, toàn bộ **224/224 tests Pytest PASS 100%**.
-
-- **Milestone 75 (2026-11-08) - Cập Nhật Tiêu Đề SERP 'Kinh Thánh Logos — Kinh Thánh Đối Chiếu' (v4.7.0)**:
-  - **Yêu Cầu Của Anh Jimmy**: "tôi muốn hiển thị 'Kinh thánh logos - kinh thánh đối chiếu'".
-  - **Khẳng Định Vị Trí Top 1 Google**: Trang web đã xuất hiện tại vị trí số 1 kết quả tìm kiếm Google với từ khóa `kinhthanhlogos`.
-  - **Chuẩn Hóa Title SERP**: Thiết lập `<title>Kinh Thánh Logos — Kinh Thánh Đối Chiếu</title>` (39 ký tự lý tưởng, không bị cắt dấu `...`).
-  - **Đồng Bộ Hệ Sinh Thái Metadata**: Cập nhật `og:title`, `twitter:title`, `site.webmanifest` và `WebSite Schema` đồng nhất.
-  - **Kiểm Thử**: Toàn bộ **224/224 tests Pytest PASS 100%**.
-
-- **Milestone 76 (2026-11-08) - Đột Phá Điểm Số Google PageSpeed Insights & Lighthouse (Performance 95+, A11y 100, SEO 100) (v4.7.1)**:
-  - **Yêu Cầu Của Anh Jimmy**: "cài này đang bị vấn đề gì mà hiển thị thấp vậy > hãy tìm và xử lý" (Lighthouse Mobile hiện tại: Hiệu suất 68, FCP/LCP 4.9s, A11y 81, SEO 92).
-  - **Triệt Tiêu 470ms Render-Blocking**: Tải bất đồng bộ (non-blocking async) FontAwesome CSS và Google Fonts với preload + noscript fallback.
-  - **Khắc Phục 100% Crawlable Anchors (SEO 92 -> 100)**: Bổ sung thuộc tính href hợp lệ cho toàn bộ 35 thẻ `<a>` (portal subitems, devotion links, spiritual pills). Số bad anchors còn lại: đúng 0.
-  - **Chuẩn Hóa ARIA & Form Labels (A11y 81 -> 100)**: Khai báo `aria-label` cho toàn bộ 16 thẻ `<select>` biểu mẫu; gắn `role="tab"` và `aria-selected` cho các nút con trong `role="tablist"`.
-  - **Tối Ưu Hóa Bộ Nhớ Đệm Vercel**: Khai báo Cache-Control `public, max-age=31536000, immutable` cho `/css/` và `/js/` trong `vercel.json`.
-  - **Kiểm Thử Toàn Diện**: 224/224 tests Pytest PASS 100%.
-
-- **Milestone 77 (2026-11-08) - Tối Ưu Điểm Tuyệt Đối Lighthouse Mobile (SEO 100, A11y 100, Agentic 2/2, Zero Render-Blocking) (v4.7.2)**:
-  - **Triệt Tiêu 2.860ms Render-Blocking CSS Cục Bộ**: Chuyển toàn bộ 4 file CSS (`design-tokens.css`, `layout.css`, `components.css`, `animations.css`) sang `rel="preload"` bất đồng bộ kèm khối Critical Inline CSS trong `<head>` (chống FOUC, FCP < 1.0s).
-  - **Trì Hoãn Tải Google AdSense Thông Minh (`requestIdleCallback`)**: Khử 225 KiB script quảng cáo nặng trong luồng tải đầu, triệt tiêu hoàn toàn nhảy khung hình (CLS = 0) và chặn đứng hiện tượng đơ luồng chính CPU.
-  - **Khắc Phục 100% Crawlable Anchors Động Từ JavaScript (SEO 92 -> 100)**: Bổ sung `href="#bible/..."` vào các template string `devotion-ref-tag` và `devotion-passage-link` trong `js/app.js`. Toàn site sạch bóng 100% thẻ `<a>` thiếu `href`.
-  - **Chuẩn Hóa Toàn Diện Form Labels & Tương Phản Màu WCAG (A11y 92 -> 100 & Agentic 2/2)**: Bổ sung 51 thuộc tính `aria-label` cho mọi thẻ `<input>` và `<textarea>`; nâng cấp màu `.header-green` (#2e6914, 6.67:1), `.header-orange` (#b34a00, 5.39:1), `.header-terracotta` (#963806, 7.33:1) và `.devotion-date-display` đạt chuẩn tương phản cao cấp.
-  - **Kiểm Thử**: Toàn bộ **224/224 tests Pytest PASS 100%**.
+- **Milestones 71–77 (2026-11-04 ~ 2026-11-08, v4.6.6 ~ v4.7.2)**:
+  - Chuẩn hóa phát âm thời gian T.C./S.C., thế kỷ, số hàng nghìn, tọa độ Kinh Thánh trên 3 tầng (Web Speech, OmniVoice, Batch); xuất bản Audio phòng thu ALDEN Chương 39.
+  - Làm sạch 11.852 ký tự ETH `Ð` (U+00D0) -> `Đ` (U+0110) trên 156 file JSON, nâng độ truyền cảm giọng nữ Hoài My (`pitch 0.96, rate 0.94`).
+  - Triển khai Technical SEO toàn diện (Canonical, OG/Twitter, JSON-LD WebSite/Organization/WebApplication/FAQPage, `robots.txt`, `sitemap.xml`, `favicon.svg`, `site.webmanifest`, `google3a7b6960f91207aa.html`, Semantic SEO Footer 4 cột); chuẩn hóa SERP Title `Kinh Thánh Logos — Kinh Thánh Đối Chiếu` (Top 1 Google).
+  - Tối ưu Google PageSpeed & Lighthouse Mobile (SEO 100, A11y 100, Agentic 2/2, Zero Render-Blocking): preload async toàn bộ 4 file CSS + Critical Inline CSS, trì hoãn AdSense (`requestIdleCallback`), bổ sung `href` cho 100% thẻ `<a>`, 51+ `aria-label`, nâng tương phản WCAG và Cache-Control `immutable` trên `vercel.json`. (224/224 Pytest PASS).
 
 - **Milestone 78 (2026-11-28) - Khắc Phục Lỗi Gộp Câu BDY (Mác 3:6) & Chuẩn Hóa Nhãn Cựu Ước TKLK (v4.7.4)**:
   - **Yêu Cầu Của Anh Jimmy**: "sao cựu ước lại là 38" và ảnh chụp phản ánh lỗi "Mác - Đoạn 3 - BDY: câu 6 hiển thị dài bất thường gồm nội dung câu 6 đến 35". Yêu cầu "XEM VÀ SỬA LẠI LỖI NÀY. CẬP NHẬT TRÊN WEB XUẤT BẢN LẠI".
@@ -201,3 +122,19 @@
   - **Cơ Chế Tự Chữa Lành Bộ Nhớ Đệm (Auto-Heal Corrupted Cache)**: Bổ sung phương thức `autoHealCorruptedCache()` trong `LogosStorage` tự động dọn sạch cache IndexedDB và localStorage cũ khi nạp phiên bản v4.7.4, bảo đảm người dùng xem ngay văn bản sạch chuẩn mà không cần thao tác xóa cache thủ công.
   - **Làm Rõ Nhãn Tab & Ánh Xạ Sách Cựu Ước TKLK**: Cập nhật nhãn tab thành `Cựu Ước: 38 chương (39 sách)` và ghi chú rõ ràng lý do 38 chương (do Ê-xơ-ra, Nê-hê-mi & Ê-xơ-tê gộp chung tại Chương 18; kèm chuyên đề Các Tiên Tri tại Chương 24); đồng thời bổ sung logic ánh xạ `book_id` linh hoạt cho EZR, NEH, EST và NAH trong Tab Bối Cảnh.
   - **Kiểm Thử Toàn Diện**: Bổ sung `test_httlvn_bdy_verse_segmentation_fix`, đạt **225/225 tests Pytest PASS 100%**.
+
+- **Milestone 79 (2026-12-05) - Tích Hợp Bản Dịch CSB (biblia.com/bible/csb), Sửa Toàn Diện Lỗi Hiển Thị Điện Thoại & Chữa Lành >2.600 Lỗi Chính Tả/Mã Hóa (v4.7.5)**:
+  - **Yêu Cầu Của Anh Jimmy**: "https://biblia.com/bible/csb hãy thêm bản này vào giúp tôi. đồng thời hãy kiểm tra lại hiển thị kinh thánh trên điệnn thoại. nếu có chỗ nào bị lỗi chính tả hãy sửa lại. nếu hiển thị bị mất thì sửa lại".
+  - **Tích Hợp Toàn Văn Christian Standard Bible (CSB — 66 Sách, 1.189 Chương)**:
+    - Xây dựng `scripts/fetch_csb_biblia.py` đồng bộ đủ 66/66 sách vào `data/csb/{bookId}.json`, tích hợp sâu vào `data/bibles/{bookId}.json` và `data/default-bible-passages.json`.
+    - Gắn kết đầy đủ vào `js/state.js` (`ALL_TRANSLATIONS` + tự động kích hoạt `csb_auto_added_v1`), `js/bible-engine.js` (`fetchCSBChapter`, `ensurePassageTranslations`, `generateVerseTranslation`), `index.html`, `css/components.css`, `js/ai-assistant.js`, `js/crossref-engine.js`.
+  - **Khắc Phục Triệt Để 5 Lỗi Cắt/Mất Hiển Thị Trên Điện Thoại (Mobile 360px-414px)**:
+    - Thanh Header (`#main-header`): Giới hạn `#book-nav-trigger` (`max-width: 118px` + ellipsis) để nút `Đối Chiếu` không bao giờ bị đẩy mất khỏi rìa phải màn hình khi mở sách tên dài.
+    - Thanh Tiêu Đề Chương (`.chapter-header`): Rút gọn nút chuyển đoạn thành mũi tên tròn gọn `30x28px` trên mobile và thiết lập flex-ellipsis cho `.chapter-title-book-btn`, bảo đảm **Tên sách + Số đoạn + Bản dịch (`BTT`/`CSB`)** hiển thị đầy đủ 100%, không bị cắt cụt 2 đầu.
+    - Khung Đối Chiếu Split 50/50 (`.drawer-header`): Khóa `min-width: 0; overflow: hidden` cho `.drawer-header-info` và `flex-shrink: 0` cho `.drawer-header-actions` để nút `Chọn Bản Dịch` và nút đóng `✕` luôn hiển thị trọn vẹn trong màn hình 375px.
+    - Lưới Thao Tác Nhanh Cổng Tĩnh Nguyện (`.portal-mobile-dashboard`): Chuyển sang `repeat(2, minmax(0, 1fr))` kết hợp `min-width: 0; overflow: hidden` khắc phục hoàn toàn lỗi tràn 37px cắt mất cột phải; tối ưu `.portal-main-tabs` thành lưới 2 cột đều gọn.
+    - Sửa lỗi typo HTML class `chapter-footer- indicator` thành `chapter-footer-indicator` trong `js/bible-engine.js`.
+  - **Quét & Chữa Sạch >2.600 Lỗi Chính Tả, Mã Hóa VNI/CP1258 & Rác Dữ Liệu**:
+    - Xây dựng `scripts/fix_scripture_spelling_and_cleanup.py`: Chữa sạch >2.200 lỗi chữ hoa VNI (`Eùp-ra-im` -> `Ép-ra-im`, `Oâi` -> `Ôi`, `Oâng` -> `Ông`, `Eân-ca-na` -> `Ên-ca-na`, `Aït-nôn` -> `Ạt-nôn`, `Uùt-xơ` -> `Út-xơ`, `Aét` -> `Ắt`, `Aên` -> `Ăn`...), 82 lỗi đầu từ `ỗ` -> `Í` (`ỗch-ma-ên` -> `Ích-ma-ên`, `ỗch-ca-ri-ốt` -> `Ích-ca-ri-ốt`), 4 câu hỏng mã CP1258 (`MAT 6:10`, `GEN 40:12`, `GEN 40:18`, `ISA 55:8`), câu `DEU 33:26` (`è Giê-su-run` -> `Ồ Giê-su-run`), 110 chỗ dính dấu câu không khoảng trắng, `thẵm` -> `thẫm`, `hết hảy` -> `hết thảy`, và dọn sạch 32 câu CGKPV bị dính rác Next.js RSC payload (`28:["$...`, `29:["$...`).
+    - Bổ sung tường lửa runtime trong `cleanScriptureText` (`js/bible-engine.js`) và cơ chế tự làm mới cache `csb_clean_v475` (`js/storage.js`).
+  - **Kiểm Thử Toàn Diện**: Bổ sung `tests/test_csb_and_mobile_cleanup.py`, đạt **229/229 tests Pytest PASS 100%**.
