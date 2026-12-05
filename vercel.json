@@ -26,7 +26,7 @@
       "destination": "/google3a7b6960f91207aa.html"
     },
     {
-      "source": "/((?!.*\\.[\\w]+$).*)",
+      "source": "/((?!api/|.*\\.[\\w]+$).*)",
       "destination": "/index.html"
     }
   ],

@@ -146,3 +146,13 @@
     - Sử dụng 100% kho CSDL 66 sách nội bộ (0ms độ trễ script ngoài, bảo toàn Lighthouse Performance), hỗ trợ Hover trên Desktop & Tap trên Mobile (capture-phase event tránh kích hoạt nhầm audio đoạn văn TKLK).
     - Tooltip Hoàng Gia thích ứng 6 theme màu, có thanh chuyển nhanh 5 bản dịch (`BTT`, `KTHD`, `CGKPV`, `CSB`, `KJV`), nút sao chép nhanh và nút `Đọc & Đối Chiếu` mở thẳng phân đoạn ngay trên `kinhthanhlogos.vercel.app`.
   - **Kiểm Thử**: Bổ sung `tests/test_reftagger_engine.py`, đạt **231/231 tests Pytest PASS 100%**.
+
+- **Milestone 81 (2026-12-05) - Khắc Phục Lỗi Chọn Giọng TKLK & Nâng Cấp Động Cơ Sách Nói Thổi Hồn Neural HD + Studio EQ (v4.8.0)**:
+  - **Yêu Cầu Của Anh Jimmy**: "chọn giọng chưa hoạt động. hãy kiểm tra lại và cố gắng thổi hồn vào khi đọc".
+  - **Sửa Triệt Để Bug Chọn Giọng (`js/app.js`)**:
+    - Khắc phục lỗi `startSurveyAudioNarration` đọc nhầm giá trị mặc định `'alden'` từ `#tklk-modal-voice-mode` đang ẩn khiến thay đổi trên `#survey-audio-voice-mode` bị bỏ qua; bổ sung `syncSurveyVoiceUI()` đồng bộ 2 chiều cả trang & modal + cập nhật badge `#survey-audio-voice-badge` và thông báo Toast ngay lập tức khi đổi giọng.
+    - Bổ sung `ImportMap` cache-busting `?v=4.8.0` và gỡ `max-age=31536000, immutable` trong `vercel.json` (bảo đảm mọi trình duyệt tải bản mới tức thì).
+  - **Động Cơ Sách Nói Thổi Hồn (`api/tts.py` + `js/soulful-tts-engine.js`)**:
+    - Triển khai Vercel Serverless Neural TTS `/api/tts` (`vi-VN-NamMinhNeural` & `vi-VN-HoaiMyNeural`) với 4 phong cách rõ rệt trên mọi trình duyệt (Chrome, Safari, iOS, Android): `alden` (Nam Trầm Sâu Tự Sự), `namminh` (Nam Trầm Đĩnh Đạc), `hoaimy` (Nữ Truyền Cảm Hoài My), `hoaimy_soft` (Nữ Tĩnh Nguyện Sâu Lắng).
+    - Tự động phân tích ngữ cảnh cảm xúc (tiêu đề trang nghiêm, trích dẫn Lời Chúa tha thiết, câu hỏi suy ngẫm, câu cảm thán), chia cụm câu theo **nhịp thở tự nhiên (organic breathing pauses)**, pre-fetch 2 cụm kế tiếp không độ trễ (gapless), kết hợp chuỗi **Web Audio Studio Mastering** (Warm Radio EQ + Presence + De-ess + Soft Compressor) và fallback Web Speech API thông minh khi offline.
+  - **Kiểm Thử**: Bổ sung `tests/test_soulful_tts_voice_selector.py`, đạt **234/234 tests Pytest PASS 100%**.

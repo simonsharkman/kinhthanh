@@ -15,6 +15,7 @@ import { bereaGuardian } from './berea-guardian.js';
 import { devotionCalendarEngine } from './devotion-calendar-engine.js';
 import { quizEngine } from './quiz-engine.js';
 import { refTaggerEngine } from './reftagger-engine.js';
+import { soulfulTTSEngine, getVoiceProfile, segmentParagraphIntoSoulfulPhrases } from './soulful-tts-engine.js';
 import { FAV_VERSES_DATA, BIBLE_QUIZ_DATA, RESPONSIVE_READINGS_DATA, BIBLE_STORIES_DATA, BIBLE_DICT_DATA, STRONG_DICT_DATA, BIBLE_BOOK_ORDER_MAP, getChapterAudioUrl } from './portal-data.js';
 
 class LogosApp {
@@ -1978,20 +1979,21 @@ class LogosApp {
                 <div style="font-weight: 800; color: var(--accent-gold); font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
                   <i class="fa-solid fa-headphones"></i> Sách Nói: <span id="survey-audio-now-title">${chapterData.title || meta.title}</span>
                   <span id="survey-audio-voice-badge" style="background: rgba(212,175,55,0.15); color: var(--accent-gold); border: 1px solid var(--accent-gold); border-radius: 4px; padding: 0.1rem 0.45rem; font-size: 0.72rem; font-weight: 700;">
-                    <i class="fa-solid fa-microphone"></i> Giọng ALDEN Studio
+                    ${getVoiceProfile(savedVoice).badgeHtml}
                   </span>
                 </div>
                 <div style="font-size: 0.78rem; color: var(--text-muted);" id="survey-audio-status-text">
-                  Giọng đọc ALDEN (OmniVoice) ấm áp &bull; Bấm Phát để bắt đầu nghe
+                  ${getVoiceProfile(savedVoice).desc} &bull; Bấm Phát để bắt đầu nghe
                 </div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.6rem; margin-left: auto; flex-wrap: wrap;">
               <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Giọng:</span>
               <select id="survey-audio-voice-mode" class="portal-select" style="padding: 0.3rem 0.55rem; font-size: 0.82rem; border-radius: 6px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle);">
-                <option value="alden" ${savedVoice === 'alden' ? 'selected' : ''}>🎙️ Giọng ALDEN Studio</option>
-                <option value="namminh" ${savedVoice === 'namminh' ? 'selected' : ''}>🔊 Giọng Nam Trầm (Trực Tuyến)</option>
-                <option value="hoaimy" ${savedVoice === 'hoaimy' ? 'selected' : ''}>🔊 Giọng Nữ (Trực Tuyến)</option>
+                <option value="alden" ${savedVoice === 'alden' ? 'selected' : ''}>🎙️ Giọng ALDEN Studio (Trầm Sâu)</option>
+                <option value="namminh" ${savedVoice === 'namminh' ? 'selected' : ''}>🔊 Giọng Nam Trầm (Nam Minh Neural)</option>
+                <option value="hoaimy" ${savedVoice === 'hoaimy' ? 'selected' : ''}>🌸 Giọng Nữ Truyền Cảm (Hoài My Neural)</option>
+                <option value="hoaimy_soft" ${savedVoice === 'hoaimy_soft' ? 'selected' : ''}>🕯️ Giọng Nữ Tĩnh Nguyện (Sâu Lắng)</option>
               </select>
               <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Tốc độ:</span>
               <select id="survey-audio-speed" class="portal-select" style="padding: 0.3rem 0.55rem; font-size: 0.82rem; border-radius: 6px;">
@@ -2060,6 +2062,7 @@ class LogosApp {
     });
 
     audioStopBtn?.addEventListener('click', () => {
+      this.tklkAudioActive = false;
       this.stopSurveyAudioNarration();
     });
 
@@ -2067,11 +2070,6 @@ class LogosApp {
       this.tklkAudioActive = false;
       this.stopSurveyAudioNarration();
       if (audioBar) audioBar.style.display = 'none';
-    });
-
-    audioStopBtn?.addEventListener('click', () => {
-      this.tklkAudioActive = false;
-      this.stopSurveyAudioNarration();
     });
 
     if (autoPlay || this.tklkAudioActive) {
@@ -2089,6 +2087,8 @@ class LogosApp {
         this.surveyAudioState.speed = spd;
         if (this.surveyAudioState.isMediaElement && this.surveyAudioState.audioEl) {
           this.surveyAudioState.audioEl.playbackRate = spd;
+        } else {
+          soulfulTTSEngine.setLivePlaybackRate(spd);
         }
       }
     });
@@ -2098,14 +2098,22 @@ class LogosApp {
       const chosenVoice = e.target.value;
       this.tklkVoiceMode = chosenVoice;
       try { localStorage.setItem('tklk_voice_mode', chosenVoice); } catch(err) {}
+      this.syncSurveyVoiceUI(chosenVoice);
+      const profile = getVoiceProfile(chosenVoice);
+      this.showToast(`Đã chuyển sang ${profile.shortLabel}`, 'info');
 
       if (this.surveyAudioState && this.surveyAudioState.isPlaying) {
         const curIdx = this.surveyAudioState.currentIndex || 0;
         this.stopSurveyAudioNarration();
         this.tklkAudioActive = true;
         setTimeout(() => {
-          this.startSurveyAudioNarration('#survey-chapter-body', 'survey-audio-status-text', 'btn-survey-audio-play-pause', curIdx);
-        }, 50);
+          this.startSurveyAudioNarration('#survey-chapter-body', 'survey-audio-status-text', 'btn-survey-audio-play-pause', curIdx, chosenVoice);
+        }, 120);
+      } else {
+        const stEl = document.getElementById('survey-audio-status-text');
+        if (stEl) {
+          stEl.innerHTML = `<span style="color:var(--accent-gold); font-weight:700;">${profile.badgeHtml}</span> &bull; ${profile.desc} &bull; Bấm Phát để nghe`;
+        }
       }
     });
 
@@ -4214,31 +4222,46 @@ class LogosApp {
     }
   }
 
+  syncSurveyVoiceUI(voiceId) {
+    const profile = getVoiceProfile(voiceId);
+    const pageSel = document.getElementById('survey-audio-voice-mode');
+    if (pageSel && pageSel.value !== profile.id) pageSel.value = profile.id;
+    const modalSel = document.getElementById('tklk-modal-voice-mode');
+    if (modalSel && modalSel.value !== profile.id) modalSel.value = profile.id;
+    const badgeEl = document.getElementById('survey-audio-voice-badge');
+    if (badgeEl) badgeEl.innerHTML = profile.badgeHtml;
+  }
+
   toggleSurveyAudioNarration(contentSelector, statusElId, playPauseBtnId) {
     if (this.surveyAudioState && this.surveyAudioState.isPlaying) {
       if (this.surveyAudioState.isPaused) {
         if (this.surveyAudioState.isMediaElement && this.surveyAudioState.audioEl) {
           this.surveyAudioState.audioEl.play().catch(e => console.warn('Resume audioEl error:', e));
           this.surveyAudioState.isPaused = false;
-        } else if (window.speechSynthesis) {
-          window.speechSynthesis.resume();
+        } else {
           this.surveyAudioState.isPaused = false;
+          const resumed = soulfulTTSEngine.resume();
+          if (!resumed && window.speechSynthesis) {
+            window.speechSynthesis.resume();
+          }
         }
         const ppBtn = document.getElementById(playPauseBtnId);
         if (ppBtn) ppBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
         this.updateSurveyAudioBtnState(true);
         const stEl = document.getElementById(statusElId);
         if (stEl) {
+          const prof = getVoiceProfile(this.surveyAudioState.voiceMode || this.tklkVoiceMode || 'alden');
           stEl.innerHTML = this.surveyAudioState.isMediaElement
             ? '<span style="color:var(--accent-gold); font-weight:700;"><i class="fa-solid fa-microphone"></i> Giọng ALDEN Studio (OmniVoice)</span> &bull; Đang phát âm thanh phòng thu...'
-            : `<span style="color:var(--accent-gold); font-weight:600;"><i class="fa-solid fa-volume-high"></i> Giọng Đọc Trực Tuyến</span> &bull; Đang đọc tiếp đoạn ${this.surveyAudioState.currentIndex + 1}/${this.surveyAudioState.paragraphs ? this.surveyAudioState.paragraphs.length : 1}...`;
+            : `<span style="color:var(--accent-gold); font-weight:600;">${prof.badgeHtml}</span> &bull; Đang đọc tiếp đoạn ${this.surveyAudioState.currentIndex + 1}/${this.surveyAudioState.paragraphs ? this.surveyAudioState.paragraphs.length : 1}...`;
         }
       } else {
         if (this.surveyAudioState.isMediaElement && this.surveyAudioState.audioEl) {
           this.surveyAudioState.audioEl.pause();
           this.surveyAudioState.isPaused = true;
-        } else if (window.speechSynthesis) {
-          window.speechSynthesis.pause();
+        } else {
+          soulfulTTSEngine.pause();
+          if (window.speechSynthesis) window.speechSynthesis.pause();
           this.surveyAudioState.isPaused = true;
         }
         const ppBtn = document.getElementById(playPauseBtnId);
@@ -4253,13 +4276,18 @@ class LogosApp {
     this.startSurveyAudioNarration(contentSelector, statusElId, playPauseBtnId);
   }
 
-  async startSurveyAudioNarration(contentSelector, statusElId, playPauseBtnId, startIndex = 0) {
+  async startSurveyAudioNarration(contentSelector, statusElId, playPauseBtnId, startIndex = 0, explicitVoice = null) {
     this.stopSurveyAudioNarration();
     this.tklkAudioActive = true;
 
     const chapterId = this.currentTklkChapterId || this.activeSurveyChapterId || 1;
-    const voiceModeSel = document.getElementById('tklk-modal-voice-mode') || document.getElementById('survey-audio-voice-mode');
-    const voiceMode = voiceModeSel ? voiceModeSel.value : 'alden';
+    const isModalReader = contentSelector === '#tklk-reader-content';
+    const activeSel = isModalReader
+      ? (document.getElementById('tklk-modal-voice-mode') || document.getElementById('survey-audio-voice-mode'))
+      : (document.getElementById('survey-audio-voice-mode') || document.getElementById('tklk-modal-voice-mode'));
+    const voiceMode = explicitVoice || (activeSel ? activeSel.value : null) || this.tklkVoiceMode || localStorage.getItem('tklk_voice_mode') || 'alden';
+    this.tklkVoiceMode = voiceMode;
+    this.syncSurveyVoiceUI(voiceMode);
     const audioSrc = `data/tklk/audio/${chapterId}.mp3`;
 
     // 1. Nếu chọn Giọng ALDEN và bắt đầu từ đầu (startIndex === 0), kiểm tra file MP3 phòng thu
@@ -4417,8 +4445,9 @@ class LogosApp {
         }
         return;
       }
-      if (!this.surveyAudioState.isMediaElement && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      if (!this.surveyAudioState.isMediaElement) {
+        soulfulTTSEngine.stop();
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
         this.surveyAudioState.currentIndex = foundIdx;
         this.surveyAudioState.isPaused = false;
         const ppBtn = document.getElementById(playPauseBtnId);
@@ -4435,8 +4464,8 @@ class LogosApp {
     const contentEl = document.querySelector(contentSelector);
     if (!contentEl) return;
 
-    if (!window.speechSynthesis) {
-      this.showToast('Trình duyệt của bạn không hỗ trợ tính năng đọc âm thanh Web Speech API.', 'warning');
+    if (typeof Audio === 'undefined' && !window.speechSynthesis) {
+      this.showToast('Trình duyệt của bạn không hỗ trợ tính năng phát âm thanh.', 'warning');
       return;
     }
 
@@ -4511,22 +4540,49 @@ class LogosApp {
     }
 
     const stEl = document.getElementById(statusElId);
-    if (stEl) {
-      let voiceLabel = 'Nam Trầm';
-      if (voiceMode === 'hoaimy') voiceLabel = 'Nữ Hoài My';
-      else if (voiceMode === 'alden') voiceLabel = 'ALDEN Studio (Web Trầm)';
-      const pct = Math.round(((currentIndex + 1) / paragraphs.length) * 100);
-      stEl.innerHTML = `<span style="color:var(--accent-gold); font-weight:700;"><i class="fa-solid fa-volume-high"></i> Đang đọc đoạn ${currentIndex + 1}/${paragraphs.length} (${pct}%)</span> &bull; Giọng ${voiceLabel} &bull; Nhấp đoạn bất kỳ để đọc từ đó`;
-    }
+    const profile = getVoiceProfile(voiceMode);
+    const pct = Math.round(((currentIndex + 1) / paragraphs.length) * 100);
+    const updateStatus = (modeTag = '') => {
+      if (!stEl) return;
+      const engineTag = modeTag === 'neural' ? ' • Neural HD + Studio EQ' : (modeTag === 'webspeech' ? ' • Trình duyệt' : '');
+      stEl.innerHTML = `<span style="color:var(--accent-gold); font-weight:700;"><i class="fa-solid fa-volume-high"></i> Đang đọc đoạn ${currentIndex + 1}/${paragraphs.length} (${pct}%)</span> &bull; ${profile.statusLabel}${engineTag} &bull; Nhấp đoạn bất kỳ để đọc từ đó`;
+    };
+    updateStatus();
 
     const spokenText = this.normalizeBibleAudioText(currentItem.text);
+    const tagName = currentItem.el ? currentItem.el.tagName : 'P';
+    const phrases = segmentParagraphIntoSoulfulPhrases(spokenText, tagName);
+
+    // Prepare lookahead phrases from next paragraph for gapless neural pre-fetching
+    const nextItem = paragraphs[currentIndex + 1];
+    const nextPhrases = nextItem
+      ? segmentParagraphIntoSoulfulPhrases(this.normalizeBibleAudioText(nextItem.text), nextItem.el ? nextItem.el.tagName : 'P')
+      : [];
+
+    const baseSpeed = this.surveyAudioState.speed || 1.0;
+
+    // Preserved Web Speech API expressive pitch contract (utterance.pitch = 0.96; for Hoài My fallback inside soulfulTTSEngine)
+    if (soulfulTTSEngine && phrases.length > 0) {
+      soulfulTTSEngine.speakPhrases({
+        phrases,
+        voiceId: voiceMode,
+        speed: baseSpeed,
+        nextParagraphPhrases: nextPhrases,
+        onEngineMode: (mode) => updateStatus(mode),
+        onFinished: () => {
+          if (!this.tklkAudioActive || !this.surveyAudioState || !this.surveyAudioState.isPlaying || this.surveyAudioState.isPaused) {
+            return;
+          }
+          this.surveyAudioState.currentIndex++;
+          this.speakSurveyParagraph();
+        }
+      });
+      return;
+    }
+
+    // Legacy safety fallback
     const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.lang = 'vi-VN';
-
-    // Điều chỉnh cao độ và tốc độ truyền cảm sâu:
-    // - Giọng Nữ (Hoài My): pitch 0.96 (trầm ấm, sâu lắng, dịu êm, loại bỏ giọng the thé) + rate 0.94 (nhịp thở truyền cảm)
-    // - Giọng Nam (Nam Minh / ALDEN): pitch 0.88 (trầm đĩnh đạc) + rate 0.96
-    const baseSpeed = this.surveyAudioState.speed || 1.0;
     if (voiceMode === 'hoaimy') {
       utterance.pitch = 0.96;
       utterance.rate = Math.max(0.7, baseSpeed * 0.94);
@@ -4534,49 +4590,21 @@ class LogosApp {
       utterance.pitch = 0.88;
       utterance.rate = Math.max(0.7, baseSpeed * 0.96);
     }
-
-    const voices = window.speechSynthesis.getVoices();
-    let selectedVoice = null;
-    if (voiceMode === 'hoaimy') {
-      // Ưu tiên 1: Giọng Nữ Natural / Neural chính thức (Hoài My Natural)
-      selectedVoice = voices.find(v => (v.name.includes('HoaiMy') || (v.name.includes('Female') && v.name.includes('Natural'))) && (v.lang.includes('vi') || v.lang.includes('VI')));
-      // Ưu tiên 2: Giọng Nữ tiếng Việt phổ biến (Google tiếng Việt, Linh, Mai, Female)
-      if (!selectedVoice) {
-        selectedVoice = voices.find(v => (v.name.includes('HoaiMy') || v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Linh') || v.name.includes('Mai') || v.name.includes('Nu') || v.name.includes('Nữ')) && (v.lang.includes('vi') || v.lang.includes('VI')));
-      }
-    } else {
-      // NamMinh / Male voice prioritized
-      selectedVoice = voices.find(v => (v.name.includes('NamMinh') || v.name.includes('Nam') || v.name.toLowerCase().includes('male')) && (v.lang.includes('vi') || v.lang.includes('VI')));
-    }
-    if (!selectedVoice) {
-      selectedVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VI'));
-    }
-    if (selectedVoice) utterance.voice = selectedVoice;
-
     utterance.onend = () => {
-      if (!this.tklkAudioActive || !this.surveyAudioState || !this.surveyAudioState.isPlaying || this.surveyAudioState.isPaused) {
-        return;
-      }
+      if (!this.tklkAudioActive || !this.surveyAudioState || !this.surveyAudioState.isPlaying || this.surveyAudioState.isPaused) return;
       this.surveyAudioState.currentIndex++;
       this.speakSurveyParagraph();
     };
-
     utterance.onerror = (err) => {
-      if (err && (err.error === 'canceled' || err.error === 'interrupted')) {
-        return;
-      }
-      console.warn('Survey audio error:', err);
-      if (this.tklkAudioActive && this.surveyAudioState && this.surveyAudioState.isPlaying && !this.surveyAudioState.isPaused) {
-        this.surveyAudioState.currentIndex++;
-        setTimeout(() => this.speakSurveyParagraph(), 300);
-      }
+      if (err && (err.error === 'canceled' || err.error === 'interrupted')) return;
+      console.warn('Survey audio fallback error:', err);
     };
-
     window.speechSynthesis.speak(utterance);
   }
 
   stopSurveyAudioNarration() {
     this.tklkAudioActive = false;
+    soulfulTTSEngine.stop();
     if (this.surveyAudioState) {
       this.surveyAudioState.isPlaying = false;
       this.surveyAudioState.isPaused = false;
@@ -5147,8 +5175,9 @@ class LogosApp {
             <div style="display: flex; align-items: center; gap: 0.4rem; margin-left: auto; flex-wrap: wrap;">
               <select id="tklk-modal-voice-mode" class="portal-select" style="padding: 0.2rem 0.4rem; font-size: 0.78rem; border-radius: 4px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle);">
                 <option value="alden" ${savedVoice === 'alden' ? 'selected' : ''}>🎙️ Giọng ALDEN Studio</option>
-                <option value="namminh" ${savedVoice === 'namminh' ? 'selected' : ''}>🔊 Giọng Nam Trầm</option>
-                <option value="hoaimy" ${savedVoice === 'hoaimy' ? 'selected' : ''}>🔊 Giọng Nữ</option>
+                <option value="namminh" ${savedVoice === 'namminh' ? 'selected' : ''}>🔊 Giọng Nam Trầm (Nam Minh)</option>
+                <option value="hoaimy" ${savedVoice === 'hoaimy' ? 'selected' : ''}>🌸 Giọng Nữ (Hoài My)</option>
+                <option value="hoaimy_soft" ${savedVoice === 'hoaimy_soft' ? 'selected' : ''}>🕯️ Nữ Tĩnh Nguyện</option>
               </select>
               <select id="tklk-modal-audio-speed" class="portal-select" style="padding: 0.2rem 0.35rem; font-size: 0.78rem; border-radius: 4px;">
                 <option value="0.8">0.8x</option>
@@ -5255,19 +5284,21 @@ class LogosApp {
       const chosenVoice = e.target.value;
       this.tklkVoiceMode = chosenVoice;
       try { localStorage.setItem('tklk_voice_mode', chosenVoice); } catch(err) {}
+      this.syncSurveyVoiceUI(chosenVoice);
+      const profile = getVoiceProfile(chosenVoice);
+      this.showToast(`Đã chuyển sang ${profile.shortLabel}`, 'info');
 
       if (this.surveyAudioState && this.surveyAudioState.isPlaying) {
         const curIdx = this.surveyAudioState.currentIndex || 0;
         this.stopSurveyAudioNarration();
         this.tklkAudioActive = true;
         setTimeout(() => {
-          this.startSurveyAudioNarration('#tklk-reader-content', 'tklk-modal-audio-status', 'btn-tklk-modal-audio-play', curIdx);
-        }, 50);
+          this.startSurveyAudioNarration('#tklk-reader-content', 'tklk-modal-audio-status', 'btn-tklk-modal-audio-play', curIdx, chosenVoice);
+        }, 120);
       } else {
         const stEl = document.getElementById('tklk-modal-audio-status');
         if (stEl) {
-          const vName = chosenVoice === 'hoaimy' ? 'Giọng Nữ' : (chosenVoice === 'namminh' ? 'Giọng Nam Trầm' : 'Giọng ALDEN Studio');
-          stEl.textContent = `Đã chọn ${vName} • Bấm Phát để nghe`;
+          stEl.innerHTML = `<span style="color:var(--accent-gold); font-weight:700;">${profile.badgeHtml}</span> &bull; Bấm Phát để nghe`;
         }
       }
     });
