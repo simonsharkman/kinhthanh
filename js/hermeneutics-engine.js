@@ -4,6 +4,42 @@
    ========================================================================== */
 
 export class HermeneuticsEngine {
+  static THREE_ERA_STUDY_RULE = {
+    title: 'QUY TẮC NGHIÊN CỨU KINH THÁNH TAM KỲ',
+    statement: 'Kinh Thánh đang học phải đúng và nhất quán với cả 3 thời kỳ: Thời Kỳ Cựu Ước, Thời Kỳ Giáng Trần và Thời Kỳ Tái Lâm. Khi nghiên cứu bất kỳ hình ảnh nào, hãy tìm kiếm và truy xuất hình ảnh đó trong toàn bộ 66 sách Kinh Thánh để đối chiếu rõ ràng.',
+    eras: [
+      { id: 'ot', num: '1', name: 'Thời Kỳ Cựu Ước', subtitle: 'Hình Bóng & Lời Hứa Tiên Tri (39 sách Cựu Ước)', icon: 'fa-scroll', color: '#f59e0b' },
+      { id: 'incarnation', num: '2', name: 'Thời Kỳ Giáng Trần', subtitle: 'Nhập Thể, Thập Tự Giá & Ứng Nghiệm (Phúc Âm – Thư Tín)', icon: 'fa-cross', color: '#10b981' },
+      { id: 'parousia', num: '3', name: 'Thời Kỳ Tái Lâm', subtitle: 'Vinh Hiển Đời Đời & Hoàn Tất (Cánh Chung & Khải Huyền)', icon: 'fa-crown', color: '#c084fc' }
+    ]
+  };
+
+  static OT_BOOK_IDS = new Set([
+    'GEN', 'EXO', 'LEV', 'NUM', 'DEU', 'JOS', 'JDG', 'RUT', '1SA', '2SA',
+    '1KI', '2KI', '1CH', '2CH', 'EZR', 'NEH', 'EST', 'JOB', 'PSA', 'PRO',
+    'ECC', 'SNG', 'ISA', 'JER', 'LAM', 'EZK', 'DAN', 'HOS', 'JOL', 'AMO',
+    'OBA', 'JON', 'MIC', 'NAH', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL'
+  ]);
+
+  static PAROUSIA_PASSAGES = {
+    MAT: new Set([24, 25]),
+    MRK: new Set([13]),
+    LUK: new Set([21]),
+    '1CO': new Set([15]),
+    '1TH': new Set([4, 5]),
+    '2TH': new Set([1, 2]),
+    '2PE': new Set([3]),
+    REV: 'ALL'
+  };
+
+  static PAROUSIA_KEYWORDS = [
+    'tái lâm', 'ngày sau rốt', 'ngày của chúa', 'ngày đức chúa', 'chúa giê-xu đến',
+    'đến trên mây', 'đến giữa đám mây', 'ngự trên mây', 'trời mới đất mới',
+    'giê-ru-sa-lem mới', 'tiệc cưới chiên con', 'ngàn năm', 'kèn chót', 'kèn sau cùng',
+    'phán xét cuối cùng', 'ngày phán xét', 'lần thứ hai', 'khi ngài hiện ra',
+    'hồ lửa', 'sách sự sống', 'sống lại trong ngày sau rốt', 'nước đời đời'
+  ];
+
   static METAPHOR_SIGNATURES = {
     lamb_of_god: {
       id: 'lamb_of_god',
@@ -277,6 +313,327 @@ export class HermeneuticsEngine {
     return this.genres[genreId] || null;
   }
 
+  // Chuẩn hóa tiếng Việt không dấu để tìm kiếm hình ảnh linh hoạt
+  normalizeVietnamese(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Phân loại chính xác câu Kinh Thánh thuộc 1 trong 3 Thời Kỳ: 'ot' | 'incarnation' | 'parousia'
+  classifyVerseEpoch(bookId, chapterNum, verseNum = 1, text = '') {
+    const bId = String(bookId || '').toUpperCase();
+    const ch = parseInt(chapterNum, 10) || 1;
+    const v = parseInt(verseNum, 10) || 1;
+
+    // 1. Thời Kỳ Cựu Ước (39 sách Cựu Ước)
+    if (HermeneuticsEngine.OT_BOOK_IDS.has(bId)) {
+      return 'ot';
+    }
+
+    // 3. Thời Kỳ Tái Lâm (Khải Huyền + các phân đoạn Cánh Chung / Tái Lâm trong Tân Ước)
+    const pRule = HermeneuticsEngine.PAROUSIA_PASSAGES[bId];
+    if (pRule === 'ALL' || (pRule instanceof Set && pRule.has(ch))) {
+      return 'parousia';
+    }
+    if (
+      (bId === 'JHN' && ch === 14 && v <= 3) ||
+      (bId === 'ACT' && ch === 1 && v === 11) ||
+      (bId === 'MAT' && ch === 16 && v === 27) ||
+      (bId === 'MAT' && ch === 26 && (v === 29 || v === 64)) ||
+      (bId === 'HEB' && ch === 9 && v === 28) ||
+      (bId === 'JUD' && ch === 1 && (v === 14 || v === 15))
+    ) {
+      return 'parousia';
+    }
+    const lowerText = (text || '').toLowerCase();
+    if (HermeneuticsEngine.PAROUSIA_KEYWORDS.some(kw => lowerText.includes(kw))) {
+      return 'parousia';
+    }
+
+    // 2. Thời Kỳ Giáng Trần (Phúc Âm, Công Vụ, Thư Tín ứng nghiệm lần thứ nhất)
+    return 'incarnation';
+  }
+
+  // Tìm kiếm và truy xuất bất kỳ hình ảnh nào trong TOÀN BỘ 66 sách Kinh Thánh và đối chiếu theo 3 Thời Kỳ
+  searchImageryAcrossThreeEras(query, searchIndex = [], matchedMetaphor = null, options = {}) {
+    const rawQ = (query || '').trim();
+    const maxPerEra = options.maxPerEra || 80;
+    const empty = {
+      query: rawQ,
+      termsUsed: [],
+      matchedMetaphor: matchedMetaphor || null,
+      total: 0,
+      isAllThreeErasMatched: false,
+      eras: { ot: [], incarnation: [], parousia: [] },
+      counts: { ot: 0, incarnation: 0, parousia: 0 }
+    };
+    const isCompactPayload = searchIndex && !Array.isArray(searchIndex) && Array.isArray(searchIndex.verses);
+    const rows = isCompactPayload ? searchIndex.verses : (Array.isArray(searchIndex) ? searchIndex : []);
+    const booksMap = isCompactPayload ? (searchIndex.books || {}) : {};
+    if (!rawQ || rows.length === 0) return empty;
+
+    // Hỗ trợ nhiều từ khóa phân tách bởi dấu phẩy hoặc mở rộng theo từ khóa biểu tượng
+    const qLower = rawQ.toLowerCase();
+    const qNorm = this.normalizeVietnamese(rawQ);
+    const allowAccentInsensitive = (qLower === qNorm) && qNorm.length >= 4;
+
+    const searchTerms = new Set([qLower]);
+    const searchTermsNorm = new Set([qNorm]);
+
+    if (rawQ.includes(',')) {
+      rawQ.split(',').map(s => s.trim()).filter(s => s.length >= 2).forEach(t => {
+        searchTerms.add(t.toLowerCase());
+        searchTermsNorm.add(this.normalizeVietnamese(t));
+      });
+    } else if (matchedMetaphor && Array.isArray(matchedMetaphor.search_keywords)) {
+      matchedMetaphor.search_keywords.forEach(kw => {
+        if (kw && kw.trim().length >= 2) {
+          searchTerms.add(kw.trim().toLowerCase());
+          searchTermsNorm.add(this.normalizeVietnamese(kw));
+        }
+      });
+    }
+
+    const termsArr = Array.from(searchTerms).filter(t => t.length >= 2);
+    const termsNormArr = Array.from(searchTermsNorm).filter(t => t.length >= 2);
+
+    const escapeReg = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const vnBoundary = '[a-zA-Z\\u00C0-\\u1EF9\\-]';
+    const matchRegexes = termsArr.map(term => new RegExp(`(?<!${vnBoundary})${escapeReg(term)}(?!${vnBoundary})`, 'i'));
+    const matchNormRegexes = allowAccentInsensitive
+      ? termsNormArr.map(term => new RegExp(`(?<![a-z])${escapeReg(term)}(?![a-z])`, 'i'))
+      : [];
+
+    const highlightTerms = Array.from(new Set(termsArr)).sort((a, b) => b.length - a.length);
+    const hlRegex = highlightTerms.length > 0
+      ? new RegExp(`(?<!${vnBoundary})(${highlightTerms.map(escapeReg).join('|')})(?!${vnBoundary})`, 'gi')
+      : null;
+
+    const highlightText = (txt) => {
+      if (!txt || !hlRegex) return txt || '';
+      return txt.replace(hlRegex, '<mark class="imagery-match-hl">$1</mark>');
+    };
+
+    const eras = { ot: [], incarnation: [], parousia: [] };
+    const counts = { ot: 0, incarnation: 0, parousia: 0 };
+
+    for (let i = 0; i < rows.length; i++) {
+      const item = rows[i];
+      if (!item) continue;
+      const bookId = isCompactPayload ? item[0] : item.book_id;
+      const chapter = isCompactPayload ? item[1] : item.chapter;
+      const verse = isCompactPayload ? item[2] : item.verse;
+      const text = isCompactPayload ? item[3] : item.text;
+      if (!text) continue;
+
+      let matched = matchRegexes.some(re => re.test(text));
+      if (!matched && matchNormRegexes.length > 0) {
+        const tNorm = this.normalizeVietnamese(text);
+        matched = matchNormRegexes.some(re => re.test(tNorm));
+      }
+      if (!matched) continue;
+
+      const era = this.classifyVerseEpoch(bookId, chapter, verse, text);
+      counts[era]++;
+      if (eras[era].length < maxPerEra) {
+        const ref = isCompactPayload ? `${booksMap[bookId] || bookId} ${chapter}:${verse}` : item.ref;
+        eras[era].push({
+          book_id: bookId,
+          chapter,
+          verse,
+          ref,
+          text,
+          highlighted: highlightText(text),
+          era
+        });
+      }
+    }
+
+    const total = counts.ot + counts.incarnation + counts.parousia;
+    const isAllThreeErasMatched = counts.ot > 0 && counts.incarnation > 0 && counts.parousia > 0;
+
+    return {
+      query: rawQ,
+      termsUsed: highlightTerms,
+      matchedMetaphor: matchedMetaphor || null,
+      total,
+      isAllThreeErasMatched,
+      eras,
+      counts
+    };
+  }
+
+  // Render Khung Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ (3 Thời Kỳ)
+  renderThreeEraRuleBanner() {
+    const rule = HermeneuticsEngine.THREE_ERA_STUDY_RULE;
+    const eraPills = rule.eras.map(e => `
+      <div class="three-era-pill era-${e.id}" style="--era-color: ${e.color};">
+        <span class="era-num-badge">${e.num}</span>
+        <div class="era-pill-info">
+          <strong><i class="fa-solid ${e.icon}"></i> ${e.name}</strong>
+          <span>${e.subtitle}</span>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="three-era-rule-banner" id="three-era-study-rule-banner">
+        <div class="three-era-rule-header">
+          <span class="three-era-rule-badge"><i class="fa-solid fa-scale-balanced"></i> ${rule.title}</span>
+        </div>
+        <p class="three-era-rule-statement">
+          Kinh Thánh đang học phải đúng và nhất quán với cả <strong>3 Thời Kỳ</strong>:
+          <strong>Thời Kỳ Cựu Ước</strong> → <strong>Thời Kỳ Giáng Trần</strong> → <strong>Thời Kỳ Tái Lâm</strong>.
+        </p>
+        <div class="three-era-pills-grid">
+          ${eraPills}
+        </div>
+      </div>
+    `;
+  }
+
+  // Render Hộp Tìm Kiếm & Truy Xuất Hình Ảnh Xuyên Suốt Toàn Bộ 66 Sách Kinh Thánh
+  renderImagerySearchBox(activeMetaphor = null, currentQuery = '') {
+    const quickChips = [
+      { q: 'chiên con', label: 'Chiên Con' },
+      { q: 'cây nho', label: 'Cây Nho' },
+      { q: 'bánh', label: 'Bánh' },
+      { q: 'nước sống', label: 'Nước Sống' },
+      { q: 'men', label: 'Men' },
+      { q: 'ánh sáng', label: 'Ánh Sáng' },
+      { q: 'lửa', label: 'Lửa' },
+      { q: 'đá góc nhà', label: 'Đá Góc Nhà' },
+      { q: 'đền thờ', label: 'Đền Thờ' },
+      { q: 'sư tử', label: 'Sư Tử' },
+      { q: 'rắn', label: 'Con Rắn' },
+      { q: 'mây', label: 'Đám Mây' }
+    ].map(c => `<button type="button" class="imagery-quick-chip" data-imagery-q="${c.q}">${c.label}</button>`).join('');
+
+    const placeholder = activeMetaphor
+      ? `Nhập hình ảnh cần truy xuất toàn Kinh Thánh (vd: ${(activeMetaphor.search_keywords || ['chiên con'])[0]})...`
+      : 'Nhập bất kỳ hình ảnh nào (vd: chiên con, nước sống, men, cây nho, lửa...)';
+
+    return `
+      <div class="imagery-3era-search-box" id="imagery-3era-search-box">
+        <div class="imagery-search-title">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          <span>Truy Xuất Hình Ảnh Trong Toàn Bộ 66 Sách &amp; Đối Chiếu 3 Thời Kỳ</span>
+        </div>
+        <div class="imagery-search-input-row">
+          <input
+            type="text"
+            id="imagery-3era-search-input"
+            class="imagery-3era-input"
+            value="${(currentQuery || '').replace(/"/g, '&quot;')}"
+            placeholder="${placeholder}"
+            aria-label="Tìm kiếm và truy xuất hình ảnh trong toàn bộ Kinh Thánh theo 3 thời kỳ"
+            autocomplete="off"
+          >
+          <button type="button" id="imagery-3era-search-btn" class="imagery-3era-submit-btn">
+            <i class="fa-solid fa-magnifying-glass"></i> Truy xuất
+          </button>
+        </div>
+        <div class="imagery-quick-chips-row">
+          <span class="imagery-quick-label">Gợi ý nhanh:</span>
+          ${quickChips}
+        </div>
+        <div id="imagery-3era-results-container" class="imagery-3era-results-container"></div>
+      </div>
+    `;
+  }
+
+  // Render Kết Quả Truy Xuất Hình Ảnh Đối Chiếu Rõ Ràng Theo 3 Thời Kỳ
+  renderImagerySearchResultsHTML(result, activeEraFilter = 'all') {
+    if (!result || !result.query) return '';
+
+    const { query, total, isAllThreeErasMatched, eras, counts, termsUsed } = result;
+
+    if (total === 0) {
+      return `
+        <div class="imagery-empty-result">
+          <i class="fa-solid fa-circle-info"></i>
+          Không tìm thấy câu nào chứa hình ảnh <strong>"${query}"</strong> trong 66 sách Kinh Thánh. Hãy thử từ khóa ngắn gọn hơn (ví dụ: <em>chiên, nho, nước, bánh, lửa, đá, mây, đền thờ</em>).
+        </div>
+      `;
+    }
+
+    const statusHTML = isAllThreeErasMatched
+      ? `<div class="imagery-verify-badge verified"><i class="fa-solid fa-circle-check"></i> Xác nhận Tam Kỳ: Hình ảnh <strong>"${query}"</strong> xuất hiện xuyên suốt và nhất quán cả 3 Thời Kỳ (Cựu Ước • Giáng Trần • Tái Lâm)</div>`
+      : `<div class="imagery-verify-badge partial"><i class="fa-solid fa-compass"></i> Đã truy xuất <strong>${total}</strong> câu chứa <strong>"${query}"</strong> — Đối chiếu hiện diện: ${counts.ot > 0 ? '✓ Cựu Ước' : '○ Cựu Ước (0)'} • ${counts.incarnation > 0 ? '✓ Giáng Trần' : '○ Giáng Trần (0)'} • ${counts.parousia > 0 ? '✓ Tái Lâm' : '○ Tái Lâm (0)'}</div>`;
+
+    const termsHint = (termsUsed && termsUsed.length > 1)
+      ? `<div class="imagery-terms-hint"><i class="fa-solid fa-tags"></i> Từ khóa mở rộng: ${termsUsed.slice(0, 6).map(t => `<span>${t}</span>`).join('')}</div>`
+      : '';
+
+    const renderEraGroup = (eraId, title, badgeText, icon, items, totalCount) => {
+      if (activeEraFilter !== 'all' && activeEraFilter !== eraId) return '';
+      const displayLimit = activeEraFilter === 'all' ? 8 : 50;
+      const shown = items.slice(0, displayLimit);
+      const bodyRows = shown.length > 0
+        ? shown.map(v => `
+            <div class="imagery-verse-row" data-book="${v.book_id}" data-ch="${v.chapter}" data-v="${v.verse}">
+              <div class="imagery-verse-head">
+                <button type="button" class="imagery-verse-ref-btn" data-book="${v.book_id}" data-ch="${v.chapter}" data-v="${v.verse}" title="Mở đọc ${v.ref}">
+                  <i class="fa-solid fa-book-open"></i> ${v.ref}
+                </button>
+                <span class="imagery-era-mini-tag era-${eraId}">${badgeText}</span>
+              </div>
+              <p class="imagery-verse-text">${v.highlighted}</p>
+            </div>
+          `).join('')
+        : `<p class="imagery-era-empty">Chưa ghi nhận câu chứa từ khóa trực tiếp ở thời kỳ này — có thể thử mở rộng từ đồng nghĩa.</p>`;
+
+      const moreBtn = (activeEraFilter === 'all' && totalCount > displayLimit)
+        ? `<button type="button" class="imagery-show-all-era-btn" data-era-filter="${eraId}">Xem thêm tất cả ${totalCount} câu ${title} <i class="fa-solid fa-chevron-right"></i></button>`
+        : '';
+
+      return `
+        <div class="imagery-era-column era-${eraId}">
+          <div class="imagery-era-col-header">
+            <span><i class="fa-solid ${icon}"></i> ${title}</span>
+            <span class="imagery-era-count-badge">${totalCount} câu</span>
+          </div>
+          <div class="imagery-era-verses-list">
+            ${bodyRows}
+          </div>
+          ${moreBtn}
+        </div>
+      `;
+    };
+
+    return `
+      <div class="imagery-results-panel animate-fade-in">
+        ${statusHTML}
+        ${termsHint}
+        <div class="imagery-era-filter-tabs" role="tablist">
+          <button type="button" class="imagery-era-tab ${activeEraFilter === 'all' ? 'active' : ''}" data-era-filter="all">
+            Tất cả (${total})
+          </button>
+          <button type="button" class="imagery-era-tab era-ot ${activeEraFilter === 'ot' ? 'active' : ''}" data-era-filter="ot">
+            ① Cựu Ước (${counts.ot})
+          </button>
+          <button type="button" class="imagery-era-tab era-incarnation ${activeEraFilter === 'incarnation' ? 'active' : ''}" data-era-filter="incarnation">
+            ② Giáng Trần (${counts.incarnation})
+          </button>
+          <button type="button" class="imagery-era-tab era-parousia ${activeEraFilter === 'parousia' ? 'active' : ''}" data-era-filter="parousia">
+            ③ Tái Lâm (${counts.parousia})
+          </button>
+        </div>
+
+        <div class="imagery-3era-matrix ${activeEraFilter === 'all' ? 'mode-compare' : 'mode-single'}">
+          ${renderEraGroup('ot', '① Thời Kỳ Cựu Ước', 'Cựu Ước', 'fa-scroll', eras.ot, counts.ot)}
+          ${renderEraGroup('incarnation', '② Thời Kỳ Giáng Trần', 'Giáng Trần', 'fa-cross', eras.incarnation, counts.incarnation)}
+          ${renderEraGroup('parousia', '③ Thời Kỳ Tái Lâm', 'Tái Lâm', 'fa-crown', eras.parousia, counts.parousia)}
+        </div>
+      </div>
+    `;
+  }
+
   // Tự động nhận diện biểu tượng theo sách, chương và câu đang mở
   detectPassageMetaphors({ book, chapterNum, verses = [], selectedVerseNum = null, preferredMetaphorId = null }) {
     const bookId = ((book && (book.id || book.book_id)) || '').toUpperCase();
@@ -453,6 +810,8 @@ export class HermeneuticsEngine {
       `;
     }
 
+    const ruleBannerHTML = this.renderThreeEraRuleBanner();
+    const imagerySearchHTML = this.renderImagerySearchBox(activeMetaphor);
     const cardHTML = this.renderMetaphorCard(activeMetaphor);
 
     // Khu vực khám phá các biểu tượng khác
@@ -482,6 +841,8 @@ export class HermeneuticsEngine {
 
     return `
       <div class="passage-metaphors-wrapper animate-fade-in">
+        ${ruleBannerHTML}
+        ${imagerySearchHTML}
         ${headerHTML}
         ${cardHTML}
         ${exploreOthersHTML}
@@ -489,27 +850,90 @@ export class HermeneuticsEngine {
     `;
   }
 
-  // Render Metaphor Breakdown Card (Typology)
+  // Render Metaphor Breakdown Card (3-Era Typology: Cựu Ước -> Giáng Trần -> Tái Lâm)
   renderMetaphorCard(metaphor) {
     if (!metaphor) {
       return `
         <div class="empty-state">
           <i class="fa-solid fa-dove" style="font-size: 2rem; color: var(--text-muted); margin-bottom: 0.5rem;"></i>
-          <p>Chọn câu có ký hiệu ✦ hoặc tra cứu từ khóa ẩn dụ để xem giải nghĩa chuyên sâu.</p>
+          <p>Chọn câu có ký hiệu ✦ hoặc tra cứu từ khóa ẩn dụ để xem giải nghĩa chuyên sâu theo 3 Thời Kỳ.</p>
         </div>
       `;
     }
 
-    const keyPassagesHTML = (metaphor.key_passages || []).map(p =>
+    const renderEpochPassages = (list = []) => (list || []).map(p =>
       `<span class="crossref-pill" data-passage="${p}"><i class="fa-solid fa-bookmark"></i> ${p}</span>`
     ).join(' ');
 
+    const keyPassagesHTML = renderEpochPassages(metaphor.key_passages || []);
+    const primaryKeyword = (metaphor.search_keywords && metaphor.search_keywords[0]) || metaphor.title_vi.split('(')[0].trim();
+
+    const hasThreeEpochs = metaphor.epoch_1_ot && metaphor.epoch_2_incarnation && metaphor.epoch_3_parousia;
+    const epochsHTML = hasThreeEpochs ? `
+      <div class="metaphor-three-eras-stack">
+        <div class="metaphor-epoch-block era-ot">
+          <div class="metaphor-epoch-head">
+            <span class="era-step-circle">1</span>
+            <div>
+              <div class="metaphor-epoch-title"><i class="fa-solid fa-scroll"></i> ${metaphor.epoch_1_ot.name || 'Thời Kỳ Cựu Ước'}</div>
+              <div class="metaphor-epoch-sub">${metaphor.epoch_1_ot.phase_type || 'Hình Bóng & Lời Hứa Tiên Tri'}</div>
+            </div>
+          </div>
+          <p class="metaphor-epoch-desc">${metaphor.epoch_1_ot.description}</p>
+          <div class="metaphor-epoch-passages">${renderEpochPassages(metaphor.epoch_1_ot.passages)}</div>
+        </div>
+
+        <div class="metaphor-epoch-block era-incarnation">
+          <div class="metaphor-epoch-head">
+            <span class="era-step-circle">2</span>
+            <div>
+              <div class="metaphor-epoch-title"><i class="fa-solid fa-cross"></i> ${metaphor.epoch_2_incarnation.name || 'Thời Kỳ Giáng Trần'}</div>
+              <div class="metaphor-epoch-sub">${metaphor.epoch_2_incarnation.phase_type || 'Nhập Thể, Thập Tự & Ứng Nghiệm'}</div>
+            </div>
+          </div>
+          <p class="metaphor-epoch-desc">${metaphor.epoch_2_incarnation.description}</p>
+          <div class="metaphor-epoch-passages">${renderEpochPassages(metaphor.epoch_2_incarnation.passages)}</div>
+        </div>
+
+        <div class="metaphor-epoch-block era-parousia">
+          <div class="metaphor-epoch-head">
+            <span class="era-step-circle">3</span>
+            <div>
+              <div class="metaphor-epoch-title"><i class="fa-solid fa-crown"></i> ${metaphor.epoch_3_parousia.name || 'Thời Kỳ Tái Lâm'}</div>
+              <div class="metaphor-epoch-sub">${metaphor.epoch_3_parousia.phase_type || 'Vinh Hiển Đời Đời & Hoàn Tất'}</div>
+            </div>
+          </div>
+          <p class="metaphor-epoch-desc">${metaphor.epoch_3_parousia.description}</p>
+          <div class="metaphor-epoch-passages">${renderEpochPassages(metaphor.epoch_3_parousia.passages)}</div>
+        </div>
+      </div>
+    ` : `
+        <div class="metaphor-section">
+          <div class="metaphor-section-label">
+            <i class="fa-solid fa-scroll"></i> Hình Bóng Cựu Ước (Old Testament Shadow)
+          </div>
+          <p style="color: var(--text-secondary); line-height: 1.7;">${metaphor.ot_shadow || ''}</p>
+        </div>
+
+        <div class="metaphor-section">
+          <div class="metaphor-section-label">
+            <i class="fa-solid fa-sun"></i> Ứng Nghiệm Tân Ước (New Testament Fulfillment)
+          </div>
+          <p style="color: var(--text-secondary); line-height: 1.7;">${metaphor.nt_fulfillment || ''}</p>
+        </div>
+    `;
+
     return `
       <div class="metaphor-card animate-fade-in">
-        <h4 class="metaphor-card-title">
-          <i class="fa-solid ${metaphor.icon || 'fa-dove'}"></i>
-          <span>${metaphor.title_vi}</span>
-        </h4>
+        <div class="metaphor-card-top-bar">
+          <h4 class="metaphor-card-title">
+            <i class="fa-solid ${metaphor.icon || 'fa-dove'}"></i>
+            <span>${metaphor.title_vi}</span>
+          </h4>
+          <button type="button" class="btn-trace-imagery-whole-bible" data-metaphor-id="${metaphor.id}" data-imagery-q="${primaryKeyword.replace(/"/g, '&quot;')}">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> Truy Xuất Toàn Bộ Kinh Thánh
+          </button>
+        </div>
         <span class="banner-badge" style="margin-bottom: 0.75rem; display: inline-block;">
           Phân loại: ${metaphor.symbol_category}
         </span>
@@ -523,16 +947,9 @@ export class HermeneuticsEngine {
 
         <div class="metaphor-section">
           <div class="metaphor-section-label">
-            <i class="fa-solid fa-scroll"></i> Hình Bóng Cựu Ước (Old Testament Shadow)
+            <i class="fa-solid fa-layer-group"></i> Đối Chiếu Xuyên Suốt 3 Thời Kỳ (Cựu Ước → Giáng Trần → Tái Lâm)
           </div>
-          <p style="color: var(--text-secondary); line-height: 1.7;">${metaphor.ot_shadow}</p>
-        </div>
-
-        <div class="metaphor-section">
-          <div class="metaphor-section-label">
-            <i class="fa-solid fa-sun"></i> Ứng Nghiệm Tân Ước (New Testament Fulfillment)
-          </div>
-          <p style="color: var(--text-secondary); line-height: 1.7;">${metaphor.nt_fulfillment}</p>
+          ${epochsHTML}
         </div>
 
         <div class="metaphor-section">
@@ -701,6 +1118,7 @@ export class HermeneuticsEngine {
 
     return `
       <div class="genre-guide-container animate-fade-in">
+        ${this.renderThreeEraRuleBanner()}
         ${bookContextHTML}
 
         <div class="metaphor-card" style="border-left: 4px solid ${genre.color};">

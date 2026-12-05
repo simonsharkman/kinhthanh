@@ -156,3 +156,11 @@
     - Triển khai Vercel Serverless Neural TTS `/api/tts` (`vi-VN-NamMinhNeural` & `vi-VN-HoaiMyNeural`) với 4 phong cách rõ rệt trên mọi trình duyệt (Chrome, Safari, iOS, Android): `alden` (Nam Trầm Sâu Tự Sự), `namminh` (Nam Trầm Đĩnh Đạc), `hoaimy` (Nữ Truyền Cảm Hoài My), `hoaimy_soft` (Nữ Tĩnh Nguyện Sâu Lắng).
     - Tự động phân tích ngữ cảnh cảm xúc (tiêu đề trang nghiêm, trích dẫn Lời Chúa tha thiết, câu hỏi suy ngẫm, câu cảm thán), chia cụm câu theo **nhịp thở tự nhiên (organic breathing pauses)**, pre-fetch 2 cụm kế tiếp không độ trễ (gapless), kết hợp chuỗi **Web Audio Studio Mastering** (Warm Radio EQ + Presence + De-ess + Soft Compressor) và fallback Web Speech API thông minh khi offline.
   - **Kiểm Thử**: Bổ sung `tests/test_soulful_tts_voice_selector.py`, đạt **234/234 tests Pytest PASS 100%**.
+
+- **Milestone 82 (2026-12-05) - Monetag Live + Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ & Truy Xuất Hình Ảnh Toàn Bộ 66 Sách (v4.9.0)**:
+  - **Monetag Monetization (v4.8.2)**: Tích hợp `sw.js` (`zoneId: 12430164`), **Vignette Banner `#12430222`** & **In-Page Push `#12430220`** tải trì hoãn không chặn render (xác nhận HTTP 200 & impression live trên `kinhthanhlogos.vercel.app`), giữ nguyên nút gỡ native title tooltip RefTagger (v4.8.1).
+  - **Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ (v4.9.0)**:
+    - Hiển thị khung **Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ** xuyên suốt Tab Ẩn Dụ, Tab Bối Cảnh và System Prompt của Trợ Lý Thánh Kinh AI (`js/ai-assistant.js`): Mọi phân đoạn & biểu tượng đang học phải nhất quán cả 3 thời kỳ — **① Thời Kỳ Cựu Ước** (Hình bóng & lời hứa) → **② Thời Kỳ Giáng Trần** (Nhập thể & ứng nghiệm) → **③ Thời Kỳ Tái Lâm** (Vinh hiển & hoàn tất).
+    - Nâng cấp `renderMetaphorCard()` hiển thị đủ 3 khối thời kỳ (`epoch_1_ot`, `epoch_2_incarnation`, `epoch_3_parousia`) kèm nút **"Truy Xuất Toàn Bộ Kinh Thánh"**, sửa lỗi chính tả `rằn chiên` → `ràn chiên`.
+    - Xây dựng chỉ mục đầy đủ **66 sách / 31.102 câu** (`data/bible-full-index.json`, tải on-demand qua `bibleEngine.loadFullBibleIndex()`) + động cơ `searchImageryAcrossThreeEras()` có bảo vệ ranh giới từ tiếng Việt (`men` không khớp nhầm `a-men`/`mến`), tự động phân loại & đối chiếu trực quan 3 thời kỳ, bấm vào bất kỳ câu nào nhảy thẳng đến phân đoạn gốc.
+  - **Kiểm Thử**: Bổ sung `tests/test_three_era_imagery.py`, đạt **238/238 tests Pytest PASS 100%**.

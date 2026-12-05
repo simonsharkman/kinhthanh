@@ -983,6 +983,9 @@ class LogosApp {
             this.openPassagePreviewDialog(passage);
           });
         });
+
+        // Gắn sự kiện Tìm Kiếm & Truy Xuất Hình Ảnh Xuyên Suốt Toàn Bộ 66 Sách Kinh Thánh Theo 3 Thời Kỳ
+        this.bindThreeEraImagerySearch(drawerBody, detectionResult.activeMetaphor);
         break;
       }
 
@@ -1228,6 +1231,90 @@ class LogosApp {
         break;
       }
     }
+  }
+
+  bindThreeEraImagerySearch(drawerBody, activeMetaphor = null) {
+    if (!drawerBody) return;
+    const inputEl = drawerBody.querySelector('#imagery-3era-search-input');
+    const submitBtn = drawerBody.querySelector('#imagery-3era-search-btn');
+    const resultsContainer = drawerBody.querySelector('#imagery-3era-results-container');
+    const searchBox = drawerBody.querySelector('#imagery-3era-search-box');
+    if (!inputEl || !resultsContainer) return;
+
+    let lastResult = null;
+
+    const renderWithFilter = (eraFilter = 'all') => {
+      if (!lastResult) return;
+      resultsContainer.innerHTML = hermeneuticsEngine.renderImagerySearchResultsHTML(lastResult, eraFilter);
+
+      resultsContainer.querySelectorAll('.imagery-era-tab, .imagery-show-all-era-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextFilter = btn.dataset.eraFilter || 'all';
+          renderWithFilter(nextFilter);
+        });
+      });
+
+      resultsContainer.querySelectorAll('.imagery-verse-ref-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const bId = btn.dataset.book;
+          const ch = parseInt(btn.dataset.ch, 10) || 1;
+          const v = parseInt(btn.dataset.v, 10) || 1;
+          if (bId) {
+            this.navigateToPassage(bId, ch, v);
+          }
+        });
+      });
+    };
+
+    const runImagerySearch = async (queryText, metaphorObj = null, scrollIntoView = false) => {
+      const q = (queryText || '').trim();
+      if (!q) {
+        resultsContainer.innerHTML = '';
+        return;
+      }
+      inputEl.value = q;
+      if (scrollIntoView && searchBox) {
+        searchBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      if (!bibleEngine.fullBibleIndex) {
+        resultsContainer.innerHTML = `
+          <div class="imagery-loading-state">
+            <i class="fa-solid fa-spinner fa-spin"></i> Đang tải chỉ mục toàn bộ 66 sách (31.102 câu Kinh Thánh)...
+          </div>
+        `;
+      }
+      const corpus = await bibleEngine.loadFullBibleIndex();
+      lastResult = hermeneuticsEngine.searchImageryAcrossThreeEras(q, corpus, metaphorObj);
+      renderWithFilter('all');
+    };
+
+    if (submitBtn) {
+      submitBtn.addEventListener('click', () => runImagerySearch(inputEl.value, null, false));
+    }
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runImagerySearch(inputEl.value, null, false);
+      }
+    });
+
+    drawerBody.querySelectorAll('.imagery-quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const q = chip.dataset.imageryQ || '';
+        runImagerySearch(q, null, false);
+      });
+    });
+
+    drawerBody.querySelectorAll('.btn-trace-imagery-whole-bible').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mId = btn.dataset.metaphorId;
+        const q = btn.dataset.imageryQ || '';
+        const matched = (mId && hermeneuticsEngine.getMetaphorById(mId)) || activeMetaphor || null;
+        runImagerySearch(q, matched, true);
+      });
+    });
   }
 
   toggleDrawer(isOpen) {

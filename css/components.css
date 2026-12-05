@@ -9783,4 +9783,555 @@
   }
 }
 
+/* ==========================================================================
+   THREE-ERA BIBLE STUDY RULE & WHOLE-BIBLE IMAGERY SEARCH (v4.9.0)
+   Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ: Cựu Ước → Giáng Trần → Tái Lâm
+   ========================================================================== */
+.three-era-rule-banner {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(16, 185, 129, 0.08) 50%, rgba(192, 132, 252, 0.1));
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  border-left: 4px solid var(--accent-gold, #d4af37);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.three-era-rule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.three-era-rule-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-gold, #d4af37);
+}
+
+.three-era-rule-statement {
+  margin: 0 0 0.7rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.three-era-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.three-era-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid var(--era-color, var(--accent-gold));
+}
+
+.era-num-badge {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0b0f17;
+  background: var(--era-color, var(--accent-gold));
+}
+
+.era-pill-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.era-pill-info strong {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.era-pill-info strong i {
+  color: var(--era-color, var(--accent-gold));
+}
+
+.era-pill-info span {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* Whole-Bible Imagery Search Box */
+.imagery-3era-search-box {
+  background: var(--bg-card, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.12));
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.imagery-search-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent-gold, #d4af37);
+  margin-bottom: 0.6rem;
+}
+
+.imagery-search-input-row {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.imagery-3era-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+  background: var(--bg-primary, #0f141c);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.imagery-3era-input:focus {
+  border-color: var(--accent-gold, #d4af37);
+}
+
+.imagery-3era-submit-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent-gold, #d4af37);
+  color: #0b0f17;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.imagery-3era-submit-btn:hover {
+  filter: brightness(1.08);
+}
+
+.imagery-quick-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.imagery-quick-label {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-right: 0.15rem;
+}
+
+.imagery-quick-chip {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.imagery-quick-chip:hover {
+  border-color: var(--accent-gold, #d4af37);
+  color: var(--accent-gold, #d4af37);
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.imagery-loading-state,
+.imagery-empty-result {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border-medium, rgba(255, 255, 255, 0.18));
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.imagery-results-panel {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+.imagery-verify-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin-bottom: 0.6rem;
+}
+
+.imagery-verify-badge.verified {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.imagery-verify-badge.partial {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+.imagery-terms-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.imagery-terms-hint span {
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.imagery-era-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.imagery-era-tab {
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.imagery-era-tab.active {
+  background: var(--accent-gold, #d4af37);
+  border-color: var(--accent-gold, #d4af37);
+  color: #0b0f17;
+}
+
+.imagery-era-tab.era-ot.active {
+  background: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.imagery-era-tab.era-incarnation.active {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.imagery-era-tab.era-parousia.active {
+  background: #c084fc;
+  border-color: #c084fc;
+}
+
+.imagery-3era-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.imagery-era-column {
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.imagery-era-column.era-ot { border-left: 3px solid #f59e0b; }
+.imagery-era-column.era-incarnation { border-left: 3px solid #10b981; }
+.imagery-era-column.era-parousia { border-left: 3px solid #c084fc; }
+
+.imagery-era-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.52rem 0.75rem;
+  font-size: 0.79rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.imagery-era-column.era-ot .imagery-era-col-header { color: #fbbf24; }
+.imagery-era-column.era-incarnation .imagery-era-col-header { color: #34d399; }
+.imagery-era-column.era-parousia .imagery-era-col-header { color: #d8b4fe; }
+
+.imagery-era-count-badge {
+  font-size: 0.71rem;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.imagery-era-verses-list {
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.imagery-verse-row {
+  padding: 0.48rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.imagery-verse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.imagery-verse-ref-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent-gold, #d4af37);
+  font-size: 0.79rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.imagery-verse-ref-btn:hover {
+  text-decoration: underline;
+}
+
+.imagery-era-mini-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+}
+
+.imagery-era-mini-tag.era-ot { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+.imagery-era-mini-tag.era-incarnation { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.imagery-era-mini-tag.era-parousia { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; }
+
+.imagery-verse-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.imagery-match-hl {
+  background: rgba(212, 175, 55, 0.28);
+  color: var(--text-primary);
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.imagery-era-empty {
+  margin: 0.2rem 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.imagery-show-all-era-btn {
+  width: 100%;
+  padding: 0.45rem;
+  border: none;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--accent-gold, #d4af37);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.imagery-show-all-era-btn:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+/* 3-Era Metaphor Card Upgrade */
+.metaphor-card-top-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
+}
+
+.btn-trace-imagery-whole-bible {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--accent-gold, #d4af37);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-trace-imagery-whole-bible:hover {
+  background: var(--accent-gold, #d4af37);
+  color: #0b0f17;
+}
+
+.metaphor-three-eras-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+}
+
+.metaphor-epoch-block {
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.09));
+}
+
+.metaphor-epoch-block.era-ot { border-left: 3.5px solid #f59e0b; }
+.metaphor-epoch-block.era-incarnation { border-left: 3.5px solid #10b981; }
+.metaphor-epoch-block.era-parousia { border-left: 3.5px solid #c084fc; }
+
+.metaphor-epoch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.4rem;
+}
+
+.era-step-circle {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0b0f17;
+}
+
+.metaphor-epoch-block.era-ot .era-step-circle { background: #f59e0b; }
+.metaphor-epoch-block.era-incarnation .era-step-circle { background: #10b981; }
+.metaphor-epoch-block.era-parousia .era-step-circle { background: #c084fc; }
+
+.metaphor-epoch-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.metaphor-epoch-block.era-ot .metaphor-epoch-title { color: #fbbf24; }
+.metaphor-epoch-block.era-incarnation .metaphor-epoch-title { color: #34d399; }
+.metaphor-epoch-block.era-parousia .metaphor-epoch-title { color: #d8b4fe; }
+
+.metaphor-epoch-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.metaphor-epoch-desc {
+  margin: 0 0 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.metaphor-epoch-passages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+[data-theme="light"] .imagery-verse-row,
+[data-theme="sepia"] .imagery-verse-row {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .imagery-verify-badge.verified,
+[data-theme="sepia"] .imagery-verify-badge.verified {
+  color: #065f46;
+}
+
+[data-theme="light"] .imagery-verify-badge.partial,
+[data-theme="sepia"] .imagery-verify-badge.partial {
+  color: #92400e;
+}
+
+[data-theme="light"] .metaphor-epoch-block.era-ot .metaphor-epoch-title,
+[data-theme="sepia"] .metaphor-epoch-block.era-ot .metaphor-epoch-title { color: #b45309; }
+[data-theme="light"] .metaphor-epoch-block.era-incarnation .metaphor-epoch-title,
+[data-theme="sepia"] .metaphor-epoch-block.era-incarnation .metaphor-epoch-title { color: #047857; }
+[data-theme="light"] .metaphor-epoch-block.era-parousia .metaphor-epoch-title,
+[data-theme="sepia"] .metaphor-epoch-block.era-parousia .metaphor-epoch-title { color: #7e22ce; }
+
+@media (max-width: 640px) {
+  .three-era-pills-grid {
+    grid-template-columns: 1fr;
+  }
+  .imagery-search-input-row {
+    flex-direction: column;
+  }
+  .imagery-3era-submit-btn {
+    justify-content: center;
+  }
+}
+
+
 

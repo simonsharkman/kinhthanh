@@ -13,8 +13,28 @@ export class BibleEngine {
     this.tskBookCache = {};
     this.aiTopics = [];
     this.searchIndex = [];
+    this.fullBibleIndex = null;
     this.isLoaded = false;
     this.isSearchDataLoaded = false;
+  }
+
+  async loadFullBibleIndex() {
+    if (this.fullBibleIndex && Array.isArray(this.fullBibleIndex.verses) && this.fullBibleIndex.verses.length > 0) {
+      return this.fullBibleIndex;
+    }
+    try {
+      const res = await fetch('data/bible-full-index.json');
+      if (res.ok) {
+        this.fullBibleIndex = await res.json();
+        return this.fullBibleIndex;
+      }
+    } catch (e) {
+      console.warn('Load full 66-book Bible index warning:', e);
+    }
+    if (!this.isSearchDataLoaded || this.searchIndex.length === 0) {
+      await this.loadSearchData();
+    }
+    return this.searchIndex;
   }
 
   async init() {
