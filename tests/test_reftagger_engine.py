@@ -25,7 +25,7 @@ def test_reftagger_wired_and_styled():
     assert "api.reftagger.com" not in rt_js
 
     app_js = (ROOT_DIR / "js" / "app.js").read_text(encoding="utf-8")
-    assert "import { refTaggerEngine } from './reftagger-engine.js';" in app_js
+    assert "import { refTaggerEngine } from './reftagger-engine.js" in app_js
     assert "refTaggerEngine.init(" in app_js
 
     comp_css = (ROOT_DIR / "css" / "components.css").read_text(encoding="utf-8")

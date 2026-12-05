@@ -261,7 +261,7 @@ export class BibleEngine {
     // 1. Load full authentic text from Bible.com standard database (data/bibles/{bookId}.json)
     try {
       const [bookRes] = await Promise.all([
-        fetch(`data/bibles/${bookId}.json`),
+        fetch(`data/bibles/${bookId}.json?v=4.7.7`),
         tskPromise
       ]);
       if (bookRes && bookRes.ok) {
@@ -293,7 +293,7 @@ export class BibleEngine {
 
     // 2. Fallback to default-bible-passages.json
     try {
-      const res = await fetch('data/default-bible-passages.json');
+      const res = await fetch('data/default-bible-passages.json?v=4.7.7');
       const allPassages = await res.json();
       if (allPassages[key]) {
         allPassages[key].verses = this.sanitizePassageVerses(allPassages[key].verses);
@@ -968,7 +968,7 @@ export class BibleEngine {
   // Tải trọn vẹn bản dịch Christian Standard Bible (CSB — biblia.com/bible/csb) từ kho dữ liệu data/csb/{bookId}.json
   async fetchCSBChapter(bookId, chapterNum) {
     try {
-      const res = await fetch(`data/csb/${bookId}.json`);
+      const res = await fetch(`data/csb/${bookId}.json?v=4.7.7`);
       if (res.ok) {
         const data = await res.json();
         const chStr = String(chapterNum);

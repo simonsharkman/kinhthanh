@@ -199,15 +199,15 @@
   </script>
 
   <!-- Stylesheets (Loaded asynchronously with preload to eliminate 2,860ms render-blocking) -->
-  <link rel="preload" href="css/design-tokens.css?v=4.7.6" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/animations.css?v=4.7.6" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/layout.css?v=4.7.6" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/components.css?v=4.7.6" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/design-tokens.css?v=4.7.7" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/animations.css?v=4.7.7" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/layout.css?v=4.7.7" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/components.css?v=4.7.7" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="css/design-tokens.css?v=4.7.6">
-    <link rel="stylesheet" href="css/animations.css?v=4.7.6">
-    <link rel="stylesheet" href="css/layout.css?v=4.7.6">
-    <link rel="stylesheet" href="css/components.css?v=4.7.6">
+    <link rel="stylesheet" href="css/design-tokens.css?v=4.7.7">
+    <link rel="stylesheet" href="css/animations.css?v=4.7.7">
+    <link rel="stylesheet" href="css/layout.css?v=4.7.7">
+    <link rel="stylesheet" href="css/components.css?v=4.7.7">
   </noscript>
 </head>
 <body>
@@ -2560,7 +2560,26 @@
   <!-- Toast Notification Container -->
   <div id="app-toast-container" class="app-toast-container" aria-live="polite"></div>
 
-  <!-- Scripts: ES6 Modules Architecture -->
-  <script type="module" src="js/app.js?v=4.7.6"></script>
+  <!-- Scripts: ES6 Modules Architecture with ImportMap Cache-Busting (Breaks legacy immutable cache cleanly while preserving singletons) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/state.js": "./js/state.js?v=4.7.7",
+      "./js/storage.js": "./js/storage.js?v=4.7.7",
+      "./js/bible-engine.js": "./js/bible-engine.js?v=4.7.7",
+      "./js/hermeneutics-engine.js": "./js/hermeneutics-engine.js?v=4.7.7",
+      "./js/crossref-engine.js": "./js/crossref-engine.js?v=4.7.7",
+      "./js/media-engine.js": "./js/media-engine.js?v=4.7.7",
+      "./js/ai-assistant.js": "./js/ai-assistant.js?v=4.7.7",
+      "./js/blog-community.js": "./js/blog-community.js?v=4.7.7",
+      "./js/berea-guardian.js": "./js/berea-guardian.js?v=4.7.7",
+      "./js/devotion-calendar-engine.js": "./js/devotion-calendar-engine.js?v=4.7.7",
+      "./js/quiz-engine.js": "./js/quiz-engine.js?v=4.7.7",
+      "./js/portal-data.js": "./js/portal-data.js?v=4.7.7",
+      "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=4.7.7"
+    }
+  }
+  </script>
+  <script type="module" src="js/app.js?v=4.7.7"></script>
 </body>
 </html>
