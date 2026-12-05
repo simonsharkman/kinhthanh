@@ -449,7 +449,7 @@ export class LogosRefTagger {
         span.dataset.chapter = String(ref.chapter);
         span.dataset.verseStart = String(ref.verseStart);
         span.dataset.verseEnd = String(ref.verseEnd);
-        span.title = `Xem nhanh ${ref.raw} (Logos RefTagger)`;
+        span.setAttribute('aria-label', `Xem nhanh ${ref.raw}`);
         span.textContent = ref.raw;
         frag.appendChild(span);
         cursor = ref.index + ref.length;
