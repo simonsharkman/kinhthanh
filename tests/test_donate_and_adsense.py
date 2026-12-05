@@ -62,3 +62,17 @@ def test_donate_compact_layout_styling():
     assert "max-width: 165px" in css
     assert ".contact-quick-actions" in css
 
+
+def test_no_intrusive_popup_or_vignette_ads():
+    """Bảo vệ sự tôn nghiêm của Kinh Thánh: tuyệt đối không nhúng quảng cáo popup/vignette/push chặn click"""
+    with open("index.html", "r", encoding="utf-8") as f:
+        html = f.read()
+    with open("sw.js", "r", encoding="utf-8") as f:
+        sw = f.read()
+
+    forbidden = ["vignette.min.js", "n6wxm.com", "al5sm.com", "3nbf4.com", "12430222", "12430220"]
+    for token in forbidden:
+        assert token not in html, f"Forbidden intrusive ad token found in index.html: {token}"
+        assert token not in sw, f"Forbidden intrusive ad token found in sw.js: {token}"
+
+

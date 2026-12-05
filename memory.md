@@ -158,7 +158,7 @@
   - **Kiểm Thử**: Bổ sung `tests/test_soulful_tts_voice_selector.py`, đạt **234/234 tests Pytest PASS 100%**.
 
 - **Milestone 82 (2026-12-05) - Monetag Live + Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ & Truy Xuất Hình Ảnh Toàn Bộ 66 Sách (v4.9.0)**:
-  - **Monetag Monetization (v4.8.2)**: Tích hợp `sw.js` (`zoneId: 12430164`), **Vignette Banner `#12430222`** & **In-Page Push `#12430220`** tải trì hoãn không chặn render (xác nhận HTTP 200 & impression live trên `kinhthanhlogos.vercel.app`), giữ nguyên nút gỡ native title tooltip RefTagger (v4.8.1).
+  - **Chế Độ Tôn Nghiêm Kinh Thánh — Gỡ Bỏ Quảng Cáo Popup/Vignette (v4.9.1)**: Theo quyết định của anh Jimmy giữ trọn sự tôn nghiêm của Kinh Thánh (không cho phép bấm đâu cũng bật quảng cáo), gỡ bỏ hoàn toàn Monetag Vignette `#12430222` & In-Page Push `#12430220`, chuyển `sw.js` sang self-unregistering worker để dọn sạch cache cũ, chỉ giữ duy nhất khung tĩnh Google AdSense cuối trang + Dâng hiến tự nguyện; bổ sung test khóa vĩnh viễn không tái nhúng script popup/vignette (`tests/test_donate_and_adsense.py`).
   - **Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ (v4.9.0)**:
     - Hiển thị khung **Quy Tắc Nghiên Cứu Kinh Thánh Tam Kỳ** xuyên suốt Tab Ẩn Dụ, Tab Bối Cảnh và System Prompt của Trợ Lý Thánh Kinh AI (`js/ai-assistant.js`): Mọi phân đoạn & biểu tượng đang học phải nhất quán cả 3 thời kỳ — **① Thời Kỳ Cựu Ước** (Hình bóng & lời hứa) → **② Thời Kỳ Giáng Trần** (Nhập thể & ứng nghiệm) → **③ Thời Kỳ Tái Lâm** (Vinh hiển & hoàn tất).
     - Nâng cấp `renderMetaphorCard()` hiển thị đủ 3 khối thời kỳ (`epoch_1_ot`, `epoch_2_incarnation`, `epoch_3_parousia`) kèm nút **"Truy Xuất Toàn Bộ Kinh Thánh"**, sửa lỗi chính tả `rằn chiên` → `ràn chiên`.

@@ -2534,11 +2534,11 @@ class LogosApp {
             <h3>Quảng Cáo Google AdSense — Đồng Hành Duy Trì Máy Chủ</h3>
           </div>
           <p class="adsense-explain-text">
-            Bên cạnh sự dâng hiến tự nguyện, Website đã kết nối hệ thống quảng cáo văn minh <strong>Monetag</strong> (<em>In-Page Push #12430220</em> &amp; <em>Vignette Banner #12430222</em>) cùng hạ tầng <strong>Google AdSense</strong> để tạo nguồn thu nhập duy trì tên miền và máy chủ dữ liệu Kinh Thánh miễn phí cho mọi người.
+            Nhằm giữ trọn <strong>sự tôn nghiêm của Kinh Thánh</strong>, Website tuyệt đối <strong>không sử dụng quảng cáo bật lên (popup/vignette), không chặn cú nhấp chuột và không đẩy thông báo nổi</strong>. Bên cạnh sự dâng hiến tự nguyện, Website chỉ dành duy nhất một khung quảng cáo tĩnh gọn gàng ở cuối trang (<strong>Google AdSense</strong>) để duy trì máy chủ miễn phí cho cộng đồng.
           </p>
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0.85rem; margin-bottom: 0.75rem; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.82rem;">
-            <span><i class="fa-solid fa-circle-check" style="color: #34d399; margin-right: 0.35rem;"></i> <strong>Monetag Ads đang hoạt động:</strong> In-Page Push (<code>12430220</code>) &bull; Vignette Banner (<code>12430222</code>)</span>
-            <span style="color: #34d399; font-weight: 700;">Đã kết nối (sw.js OK)</span>
+            <span><i class="fa-solid fa-shield-heart" style="color: #34d399; margin-right: 0.35rem;"></i> <strong>Chế độ Tôn Nghiêm Đang Bật:</strong> 0 Popup &bull; 0 Quảng cáo che Kinh Thánh &bull; Chỉ khung tĩnh cuối trang</span>
+            <span style="color: #34d399; font-weight: 700;">Sạch &amp; Văn Minh</span>
           </div>
 
           <!-- Khung hiển thị Google AdSense trực tiếp -->
