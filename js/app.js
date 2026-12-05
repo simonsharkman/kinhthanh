@@ -14,6 +14,7 @@ import { blogSystem } from './blog-community.js';
 import { bereaGuardian } from './berea-guardian.js';
 import { devotionCalendarEngine } from './devotion-calendar-engine.js';
 import { quizEngine } from './quiz-engine.js';
+import { refTaggerEngine } from './reftagger-engine.js';
 import { FAV_VERSES_DATA, BIBLE_QUIZ_DATA, RESPONSIVE_READINGS_DATA, BIBLE_STORIES_DATA, BIBLE_DICT_DATA, STRONG_DICT_DATA, BIBLE_BOOK_ORDER_MAP, getChapterAudioUrl } from './portal-data.js';
 
 class LogosApp {
@@ -121,6 +122,14 @@ class LogosApp {
         state.selectVerse(state.currentVerse || 1, true);
       }
     }
+
+    // 9. Khởi tạo Logos Native Bilingual RefTagger (Tự động gắn thẻ & xem nhanh câu Kinh Thánh song ngữ Việt/Anh)
+    refTaggerEngine.init({
+      onNavigate: (bookId, chapter, verseStart) => {
+        state.setActiveView('bible');
+        this.navigateToPassage(bookId, chapter, verseStart);
+      }
+    });
 
     console.log('✨ Logos MultiVerse đã sẵn sàng phục vụ học viên!');
   }

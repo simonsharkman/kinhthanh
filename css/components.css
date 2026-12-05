@@ -9573,3 +9573,214 @@
   }
 }
 
+/* ==========================================================================
+   LOGOS NATIVE BILINGUAL REFTAGGER (Inline Citation Tag & Hover/Tap Tooltip)
+   ========================================================================== */
+.logos-reftag {
+  color: var(--accent-gold, #d4af37);
+  border-bottom: 1.5px dotted var(--accent-gold, #d4af37);
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.logos-reftag:hover,
+.logos-reftag:focus {
+  background: rgba(212, 175, 55, 0.16);
+  outline: none;
+}
+
+.logos-reftagger-tooltip {
+  position: fixed;
+  z-index: 3200;
+  width: min(370px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  background: var(--bg-card, #121824);
+  color: var(--text-primary, #f1f5f9);
+  border: 1.5px solid var(--accent-gold-border, rgba(212, 175, 55, 0.45));
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: fadeInToast 0.16s ease-out;
+}
+
+.logos-reftagger-tooltip.hidden {
+  display: none !important;
+}
+
+.reftag-tip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-surface, #182030);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.reftag-tip-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.reftag-tip-icon {
+  color: var(--accent-gold, #d4af37);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.reftag-tip-ref {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent-gold, #d4af37);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reftag-tip-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #94a3b8);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reftag-tip-close:hover {
+  color: var(--accent-gold, #d4af37);
+}
+
+.reftag-tip-versions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.38rem 0.75rem;
+  background: rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.reftag-ver-pill {
+  background: transparent;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15));
+  color: var(--text-muted, #94a3b8);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.reftag-ver-pill:hover {
+  border-color: var(--accent-gold, #d4af37);
+  color: var(--text-primary, #f1f5f9);
+}
+
+.reftag-ver-pill.active {
+  background: var(--accent-gold, #d4af37);
+  border-color: var(--accent-gold, #d4af37);
+  color: #0a0d14;
+}
+
+.reftag-tip-body {
+  padding: 0.65rem 0.85rem;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-primary, #f1f5f9);
+}
+
+.reftag-verse-line {
+  margin: 0 0 0.45rem 0;
+}
+
+.reftag-verse-line:last-child {
+  margin-bottom: 0;
+}
+
+.reftag-vnum {
+  color: var(--accent-gold, #d4af37);
+  font-weight: 800;
+  font-size: 0.74rem;
+  margin-right: 0.25rem;
+}
+
+.reftag-more-note,
+.reftag-tip-loading,
+.reftag-tip-empty {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+  font-style: italic;
+}
+
+.reftag-tip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--bg-surface, #182030);
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.reftag-tip-copy-btn,
+.reftag-tip-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 7px;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.reftag-tip-copy-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.18));
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.reftag-tip-copy-btn:hover {
+  border-color: var(--accent-gold, #d4af37);
+  color: var(--accent-gold, #d4af37);
+}
+
+.reftag-tip-open-btn {
+  background: var(--accent-gold, #d4af37);
+  border: 1px solid var(--accent-gold, #d4af37);
+  color: #0a0d14;
+}
+
+.reftag-tip-open-btn:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 640px) {
+  .logos-reftagger-tooltip {
+    width: calc(100vw - 20px);
+  }
+  .reftag-tip-body {
+    max-height: 190px;
+    font-size: 0.88rem;
+  }
+}
+
+

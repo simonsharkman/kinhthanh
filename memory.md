@@ -138,3 +138,11 @@
     - Xây dựng `scripts/fix_scripture_spelling_and_cleanup.py`: Chữa sạch >2.200 lỗi chữ hoa VNI (`Eùp-ra-im` -> `Ép-ra-im`, `Oâi` -> `Ôi`, `Oâng` -> `Ông`, `Eân-ca-na` -> `Ên-ca-na`, `Aït-nôn` -> `Ạt-nôn`, `Uùt-xơ` -> `Út-xơ`, `Aét` -> `Ắt`, `Aên` -> `Ăn`...), 82 lỗi đầu từ `ỗ` -> `Í` (`ỗch-ma-ên` -> `Ích-ma-ên`, `ỗch-ca-ri-ốt` -> `Ích-ca-ri-ốt`), 4 câu hỏng mã CP1258 (`MAT 6:10`, `GEN 40:12`, `GEN 40:18`, `ISA 55:8`), câu `DEU 33:26` (`è Giê-su-run` -> `Ồ Giê-su-run`), 110 chỗ dính dấu câu không khoảng trắng, `thẵm` -> `thẫm`, `hết hảy` -> `hết thảy`, và dọn sạch 32 câu CGKPV bị dính rác Next.js RSC payload (`28:["$...`, `29:["$...`).
     - Bổ sung tường lửa runtime trong `cleanScriptureText` (`js/bible-engine.js`) và cơ chế tự làm mới cache `csb_clean_v475` (`js/storage.js`).
   - **Kiểm Thử Toàn Diện**: Bổ sung `tests/test_csb_and_mobile_cleanup.py`, đạt **229/229 tests Pytest PASS 100%**.
+
+- **Milestone 80 (2026-12-05) - Tích Hợp Logos Native Bilingual RefTagger Engine (v4.7.6)**:
+  - **Yêu Cầu Của Anh Jimmy**: Đánh giá & tích hợp chức năng của `https://www.logos.com/reftagger` nếu có ích.
+  - **Giải Pháp Vượt Trội (Native Bilingual Engine thay vì nhúng script ngoài tiếng Anh)**:
+    - Xây dựng `js/reftagger-engine.js` (`LogosRefTagger` + `extractScriptureReferences`) tự động nhận diện địa chỉ Kinh Thánh 66 sách song ngữ Tiếng Việt & Tiếng Anh (`Sáng-thế Ký 3:15`, `1 Cô-rinh-tô 13:4-7`, `Mác đoạn 3 câu 13`, `John 3:16`, `Rom. 8:28`...) qua `MutationObserver` trên Thánh Kinh Lược Khảo (114 chương), Blog, Cộng Đồng, Tĩnh Nguyện, AI Copilot và Drawer Ẩn Dụ/Bối Cảnh (loại trừ hoàn toàn `#focus-reader` và header/controls).
+    - Sử dụng 100% kho CSDL 66 sách nội bộ (0ms độ trễ script ngoài, bảo toàn Lighthouse Performance), hỗ trợ Hover trên Desktop & Tap trên Mobile (capture-phase event tránh kích hoạt nhầm audio đoạn văn TKLK).
+    - Tooltip Hoàng Gia thích ứng 6 theme màu, có thanh chuyển nhanh 5 bản dịch (`BTT`, `KTHD`, `CGKPV`, `CSB`, `KJV`), nút sao chép nhanh và nút `Đọc & Đối Chiếu` mở thẳng phân đoạn ngay trên `kinhthanhlogos.vercel.app`.
+  - **Kiểm Thử**: Bổ sung `tests/test_reftagger_engine.py`, đạt **231/231 tests Pytest PASS 100%**.
