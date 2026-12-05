@@ -25,8 +25,9 @@ def test_vercel_tts_api_and_routing():
     assert req_file.exists() and "edge-tts" in req_file.read_text(encoding="utf-8")
 
     vercel_cfg = json.loads((ROOT_DIR / "vercel.json").read_text(encoding="utf-8"))
-    catch_all = [r["source"] for r in vercel_cfg.get("rewrites", []) if "index.html" in r.get("destination", "")]
-    assert catch_all and "api/" in catch_all[0], "vercel.json catch-all rewrite must exclude api/"
+    api_rewrites = [r for r in vercel_cfg.get("rewrites", []) if "/api/" in r.get("source", "")]
+    assert api_rewrites, "vercel.json must route /api/* before catch-all index.html"
+    assert "api/tts.py" in vercel_cfg.get("functions", {}), "vercel.json must exclude large data/ from api/tts.py lambda"
 
     from api.tts import compute_prosody, sanitize_tts_text
     v_alden, r_alden, p_alden = compute_prosody("alden", "heading", 1.0)

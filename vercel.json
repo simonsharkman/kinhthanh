@@ -1,6 +1,16 @@
 {
   "cleanUrls": false,
+  "functions": {
+    "api/tts.py": {
+      "excludeFiles": "{data/**,tests/**,scripts/**,docs/**,scratch/**,css/**,js/**}",
+      "maxDuration": 15
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
     {
       "source": "/robots.txt",
       "destination": "/robots.txt"
@@ -26,7 +36,7 @@
       "destination": "/google3a7b6960f91207aa.html"
     },
     {
-      "source": "/((?!api/|.*\\.[\\w]+$).*)",
+      "source": "/((?!.*\\.[\\w]+$).*)",
       "destination": "/index.html"
     }
   ],
