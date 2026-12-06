@@ -364,6 +364,10 @@ class LogosApp {
       view = 'quiz';
     } else if (['seminary', 'vtkth', 'vien-thanh-kinh-than-hoc', 'vien-than-hoc', 'than-hoc'].includes(prefix)) {
       view = 'seminary';
+      if (parts[1] && parts[1].toLowerCase() === 'read' && parts[2]) {
+        bookPart = parts[2]; // Reuse field to carry courseId cleanly
+        chPart = parts[3] || '1';
+      }
     } else if (['survey', 'tklk', 'luockhao', 'thanh-kinh-luoc-khao', 'luoc-khao'].includes(prefix)) {
       view = 'survey';
       chPart = parts[1];
@@ -380,7 +384,9 @@ class LogosApp {
       }
     }
 
-    const resolvedBook = bookPart ? ((this && typeof this.resolveBookId === 'function') ? this.resolveBookId(bookPart) : String(bookPart).toUpperCase()) : null;
+    const resolvedBook = (view === 'seminary')
+      ? (bookPart || null)
+      : (bookPart ? ((this && typeof this.resolveBookId === 'function') ? this.resolveBookId(bookPart) : String(bookPart).toUpperCase()) : null);
     const chapter = chPart ? parseInt(chPart, 10) : null;
     const verse = vPart ? parseInt(vPart, 10) : null;
     const subtab = parts[1] ? parts[1].toLowerCase() : null;
@@ -425,9 +431,15 @@ class LogosApp {
     } else if (viewName === 'survey') {
       targetHash = this.activeSurveyChapterId ? `#survey/${this.activeSurveyChapterId}` : '#survey';
     } else if (viewName === 'seminary') {
-      targetHash = (seminaryEngine.activeTab && seminaryEngine.activeTab !== 'overview')
-        ? `#seminary/${seminaryEngine.activeTab}`
-        : '#seminary';
+      if (seminaryEngine.activeReaderCourse && seminaryEngine.activeReaderCourse.payload) {
+        const cid = seminaryEngine.activeReaderCourse.courseMeta?.course?.id || seminaryEngine.activeReaderCourse.payload.id;
+        const chNum = (seminaryEngine.activeReaderCourse.chapterIndex || 0) + 1;
+        targetHash = chNum > 1 ? `#seminary/read/${cid}/${chNum}` : `#seminary/read/${cid}`;
+      } else {
+        targetHash = (seminaryEngine.activeTab && seminaryEngine.activeTab !== 'overview')
+          ? `#seminary/${seminaryEngine.activeTab}`
+          : '#seminary';
+      }
     }
 
     if (window.location.hash === targetHash) return;
@@ -476,8 +488,16 @@ class LogosApp {
       }
 
       // 3. Chuyển View nếu khác
-      if (route.view === 'seminary' && route.subtab && ['overview', 'bth', 'mdiv', 'mam', 'dmin', 'dce'].includes(route.subtab)) {
-        seminaryEngine.activeTab = route.subtab;
+      if (route.view === 'seminary') {
+        if (route.subtab === 'read' && route.book) {
+          this._pendingSeminaryRead = { courseId: route.book, chapterIndex: Math.max(0, (route.chapter || 1) - 1) };
+        } else {
+          this._pendingSeminaryRead = null;
+          seminaryEngine.activeReaderCourse = null;
+          if (route.subtab && ['overview', 'bth', 'mdiv', 'mam', 'dmin', 'dce'].includes(route.subtab)) {
+            seminaryEngine.activeTab = route.subtab;
+          }
+        }
       }
       if (currentView !== route.view) {
         state.setActiveView(route.view);
@@ -1846,7 +1866,7 @@ class LogosApp {
   }
 
   // ==========================================================================
-  // VIỆN THÁNH KINH THẦN HỌC (SEMINARY PROGRAMS: B.Th., M.Div., M.A.M., D.Min., D.C.E.)
+  // VIỆN THÁNH KINH THẦN HỌC (SEMINARY PROGRAMS + BUILT-IN TEXTBOOK READER)
   // ==========================================================================
   async renderSeminaryView(tabId = null) {
     const container = document.getElementById('seminary-container');
@@ -1854,6 +1874,7 @@ class LogosApp {
 
     if (tabId && ['overview', 'bth', 'mdiv', 'mam', 'dmin', 'dce'].includes(tabId)) {
       seminaryEngine.activeTab = tabId;
+      seminaryEngine.activeReaderCourse = null;
     }
 
     if (!seminaryEngine.data) {
@@ -1861,13 +1882,154 @@ class LogosApp {
       await seminaryEngine.loadData();
     }
 
+    if (this._pendingSeminaryRead) {
+      const pending = this._pendingSeminaryRead;
+      this._pendingSeminaryRead = null;
+      const meta = seminaryEngine.findCourseMetaById(pending.courseId);
+      const localId = meta?.course?.local_course_id || pending.courseId;
+      const cFile = meta?.course?.course_file || null;
+      await this.openSeminaryCourseReader(pending.courseId, localId, cFile, pending.chapterIndex || 0);
+      return;
+    }
+
     container.innerHTML = seminaryEngine.renderFullViewHTML();
     this.bindSeminaryEvents(container);
+  }
+
+  async openSeminaryCourseReader(courseId, localCourseId, courseFile = null, chapterIndex = 0) {
+    const container = document.getElementById('seminary-container');
+    if (!container) return;
+
+    if (!seminaryEngine.data) {
+      await seminaryEngine.loadData();
+    }
+
+    const courseMeta = seminaryEngine.findCourseMetaById(courseId) || seminaryEngine.findCourseMetaById(localCourseId);
+    const resolvedLocalId = localCourseId || courseMeta?.course?.local_course_id;
+    if (!resolvedLocalId) return;
+
+    container.innerHTML = `
+      <div class="sem-loading-box">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--accent-gold); margin-bottom: 0.5rem;"></i>
+        <div>Đang mở giáo trình nội bộ <strong>${seminaryEngine.escapeHtml(courseMeta?.course?.title_vi || resolvedLocalId)}</strong>...</div>
+      </div>
+    `;
+
+    const payload = await seminaryEngine.loadCourseContent(resolvedLocalId, courseFile || courseMeta?.course?.course_file || null);
+    if (!payload) {
+      seminaryEngine.activeReaderCourse = null;
+      container.innerHTML = seminaryEngine.renderFullViewHTML();
+      this.bindSeminaryEvents(container);
+      return;
+    }
+
+    const safeChapterIdx = Math.max(0, Math.min((payload.chapters?.length || 1) - 1, chapterIndex));
+    seminaryEngine.activeReaderCourse = {
+      courseMeta,
+      payload,
+      chapterIndex: safeChapterIdx
+    };
+
+    container.innerHTML = seminaryEngine.renderFullViewHTML();
+    this.updateUrlHash('seminary');
+    this.bindSeminaryEvents(container);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Kích hoạt Logos RefTagger tự động gắn thẻ câu Kinh Thánh ngay trong giáo trình
+    const articleEl = container.querySelector('#sem-reader-article');
+    if (articleEl && refTaggerEngine && typeof refTaggerEngine.scanElement === 'function') {
+      refTaggerEngine.scanElement(articleEl);
+    }
   }
 
   bindSeminaryEvents(container) {
     if (!container) return;
 
+    // 1. Sự kiện cho Trình Đọc Giáo Trình Nội Bộ
+    if (seminaryEngine.activeReaderCourse) {
+      const backBtn = container.querySelector('#sem-reader-back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          seminaryEngine.activeReaderCourse = null;
+          this.updateUrlHash('seminary');
+          this.renderSeminaryView();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const switchChapter = (idx) => {
+        const totalCh = seminaryEngine.activeReaderCourse?.payload?.chapters?.length || 1;
+        const clamped = Math.max(0, Math.min(totalCh - 1, idx));
+        seminaryEngine.activeReaderCourse.chapterIndex = clamped;
+        container.innerHTML = seminaryEngine.renderFullViewHTML();
+        this.updateUrlHash('seminary');
+        this.bindSeminaryEvents(container);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const articleEl = container.querySelector('#sem-reader-article');
+        if (articleEl && refTaggerEngine && typeof refTaggerEngine.scanElement === 'function') {
+          refTaggerEngine.scanElement(articleEl);
+        }
+      };
+
+      container.querySelectorAll('.sem-toc-item, .sem-ch-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const idx = parseInt(btn.dataset.semChIdx, 10);
+          if (!Number.isNaN(idx)) switchChapter(idx);
+        });
+      });
+
+      const mobileSelect = container.querySelector('#sem-mobile-chapter-select');
+      if (mobileSelect) {
+        mobileSelect.addEventListener('change', () => {
+          const idx = parseInt(mobileSelect.value, 10);
+          if (!Number.isNaN(idx)) switchChapter(idx);
+        });
+      }
+
+      const fontDec = container.querySelector('#sem-reader-font-dec');
+      const fontInc = container.querySelector('#sem-reader-font-inc');
+      const applyFont = (delta) => {
+        const nextSize = seminaryEngine.adjustReaderFontSize(delta);
+        const articleEl = container.querySelector('#sem-reader-article');
+        const fontValEl = container.querySelector('.sem-reader-font-val');
+        if (articleEl) articleEl.style.fontSize = `${nextSize}px`;
+        if (fontValEl) fontValEl.textContent = `${nextSize}px`;
+      };
+      if (fontDec) fontDec.addEventListener('click', () => applyFont(-1));
+      if (fontInc) fontInc.addEventListener('click', () => applyFont(1));
+
+      const doneBtn = container.querySelector('#sem-reader-toggle-done');
+      if (doneBtn) {
+        doneBtn.addEventListener('click', () => {
+          const cId = doneBtn.dataset.courseId;
+          seminaryEngine.toggleCourseCompleted(cId);
+          container.innerHTML = seminaryEngine.renderFullViewHTML();
+          this.bindSeminaryEvents(container);
+        });
+      }
+
+      const openBibleBtn = container.querySelector('#sem-reader-open-bible-btn');
+      if (openBibleBtn) {
+        openBibleBtn.addEventListener('click', () => {
+          const book = openBibleBtn.dataset.book;
+          const ch = parseInt(openBibleBtn.dataset.ch, 10) || 1;
+          if (book) this.navigateToPassage(book, ch, 1);
+        });
+      }
+
+      container.querySelectorAll('.sem-reader-ai-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prompt = btn.dataset.aiPrompt;
+          if (prompt && typeof this.openFloatingAI === 'function') {
+            this.openFloatingAI(prompt);
+          }
+        });
+      });
+      return;
+    }
+
+    // 2. Sự kiện cho Màn Hình Danh Sách Chương Trình & Môn Học
     const bindDynamicCourseActions = (scopeEl) => {
       if (!scopeEl) return;
 
@@ -1883,13 +2045,22 @@ class LogosApp {
         });
       });
 
+      scopeEl.querySelectorAll('.sem-btn-read-local').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const courseId = btn.dataset.readCourse;
+          const localId = btn.dataset.localCourse;
+          const cFile = btn.dataset.courseFile || null;
+          this.openSeminaryCourseReader(courseId, localId, cFile, 0);
+        });
+      });
+
       scopeEl.querySelectorAll('.sem-course-checkbox').forEach(chk => {
         chk.addEventListener('change', () => {
           const courseId = chk.dataset.courseId;
           const isNowDone = seminaryEngine.toggleCourseCompleted(courseId);
           const row = chk.closest('.sem-course-row');
           if (row) row.classList.toggle('is-completed', isNowDone);
-          // Re-render cleanly to update credit/progress counters without jarring scroll
           const scrollY = window.scrollY;
           container.innerHTML = seminaryEngine.renderFullViewHTML();
           this.bindSeminaryEvents(container);

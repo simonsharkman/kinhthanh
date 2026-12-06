@@ -3,7 +3,6 @@
     "name_vi": "Viện Thánh Kinh Thần Học",
     "partner_vi": "Viện Thần Học Khải Tượng",
     "partner_en": "Vision International University",
-    "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc",
     "tagline": "Đào tạo Cử Nhân, Cao Học và Tiến Sĩ Thần Học — Đồng lao cộng tác xây dựng Hội Thánh Chúa Vững Mạnh (Healthy) & Tăng Trưởng (Growing)",
     "objectives_intro": "Viện Thần Học Khải Tượng theo đuổi những mục tiêu cụ thể như sau:",
     "objectives": [
@@ -69,7 +68,6 @@
       "requirement_summary": "Hoàn thành 46 môn • 121 Tín chỉ",
       "required_courses_count": 46,
       "required_credits": 121,
-      "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-c%E1%BB%AD-nh%C3%A2n",
       "description": "Chương trình bậc đại học gồm 5 chuyên ngành nền tảng từ Phát Triển Hội Thánh, Lãnh Đạo & Quản Trị, Cơ Đốc Giáo Dục, Kiến Thức Thần Học đến Kiến Thức Kinh Thánh chuyên sâu 66 sách.",
       "groups": [
         {
@@ -77,17 +75,117 @@
           "title": "I. Chuyên Ngành Phát Triển Hội Thánh",
           "type": "major",
           "courses": [
-            { "id": "bth-101", "code": "I.01", "title_vi": "Triết Học Đông Phương", "title_en": "Eastern Philosophy", "credits": 3, "resource_url": "http://tailieu.vn/xem-tai-lieu/he-thong-pham-tru-triet-hoc-phuong-dong-part-1.1066448.html" },
-            { "id": "bth-102", "code": "I.02", "title_vi": "Đại Cương Văn Hóa Việt Nam", "title_en": "Intro. to Vietnamese Culture", "credits": 3 },
-            { "id": "bth-103", "code": "I.03", "title_vi": "Lịch Sử Việt Nam", "title_en": "History of Vietnam", "credits": 3 },
-            { "id": "bth-104", "code": "I.04", "title_vi": "Các Tôn Giáo Tại Việt Nam", "title_en": "Religions in Vietnam", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/c%C3%A1c-t%C3%B4n-gi%C3%A1o-tr%C3%AAn-th%E1%BA%BF-gi%E1%BB%9Bi" },
-            { "id": "bth-105", "code": "I.05", "title_vi": "Chứng Đạo", "title_en": "Evangelism", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/ch%E1%BB%A9ng-%C4%91%E1%BA%A1o" },
-            { "id": "bth-106", "code": "I.06", "title_vi": "Phương Cách Chứng Đạo", "title_en": "Strategy of Evangelism", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/ph%C6%B0%C6%A1ng-c%C3%A1ch-rao-gi%E1%BA%A3ng-l%E1%BB%9Di-ch%C3%BAa" },
-            { "id": "bth-107", "code": "I.07", "title_vi": "Chứng Đạo Cá Nhân", "title_en": "Personal Evangelism", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/truy%E1%BB%81n-gi%E1%BA%A3ng-c%C3%A1-nh%C3%A2n" },
-            { "id": "bth-108", "code": "I.08", "title_vi": "Biện Giáo", "title_en": "Apologetics", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/bi%E1%BB%87n-gi%C3%A1o" },
-            { "id": "bth-109", "code": "I.09", "title_vi": "Nguyên Tắc Tăng Trưởng Hội Thánh", "title_en": "Church Growth Principles", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/nguy%C3%AAn-t%E1%BA%AFc-t%C4%83ng-tr%C6%B0%E1%BB%9Fng-ht" },
-            { "id": "bth-110", "code": "I.10", "title_vi": "Nguyên Tắc Thăm Viếng Chăm Sóc", "title_en": "Nurturing New Members Principles", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/nguy%C3%AAn-t%E1%BA%AFc-th%C4%83m-vi%E1%BA%BFng-ch%C4%83m-s%C3%B3c" },
-            { "id": "bth-111", "code": "I.11", "title_vi": "Mở Mang Hội Thánh Mới", "title_en": "Church Planting", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/g%C3%A2y-d%E1%BB%B1ng-h%E1%BB%99i-th%C3%A1nh-m%E1%BB%9Bi" }
+            {
+              "id": "bth-101",
+              "code": "I.01",
+              "title_vi": "Triết Học Đông Phương",
+              "title_en": "Eastern Philosophy",
+              "credits": 3
+            },
+            {
+              "id": "bth-102",
+              "code": "I.02",
+              "title_vi": "Đại Cương Văn Hóa Việt Nam",
+              "title_en": "Intro. to Vietnamese Culture",
+              "credits": 3
+            },
+            {
+              "id": "bth-103",
+              "code": "I.03",
+              "title_vi": "Lịch Sử Việt Nam",
+              "title_en": "History of Vietnam",
+              "credits": 3
+            },
+            {
+              "id": "bth-104",
+              "code": "I.04",
+              "title_vi": "Các Tôn Giáo Tại Việt Nam",
+              "title_en": "Religions in Vietnam",
+              "credits": 3,
+              "local_course_id": "bth-104",
+              "course_file": "data/seminary/courses/bth-104.json",
+              "chapter_count": 14,
+              "word_count": 70007,
+              "author": "Thomas F.Harrison"
+            },
+            {
+              "id": "bth-105",
+              "code": "I.05",
+              "title_vi": "Chứng Đạo",
+              "title_en": "Evangelism",
+              "credits": 3,
+              "local_course_id": "bth-105",
+              "course_file": "data/seminary/courses/bth-105.json",
+              "chapter_count": 18,
+              "word_count": 65374,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "bth-106",
+              "code": "I.06",
+              "title_vi": "Phương Cách Chứng Đạo",
+              "title_en": "Strategy of Evangelism",
+              "credits": 3,
+              "local_course_id": "bth-106",
+              "course_file": "data/seminary/courses/bth-106.json",
+              "chapter_count": 13,
+              "word_count": 47232,
+              "author": "Dr. Paul Kauffman"
+            },
+            {
+              "id": "bth-107",
+              "code": "I.07",
+              "title_vi": "Chứng Đạo Cá Nhân",
+              "title_en": "Personal Evangelism",
+              "credits": 3,
+              "local_course_id": "bth-107",
+              "course_file": "data/seminary/courses/bth-107.json",
+              "chapter_count": 32,
+              "word_count": 108487,
+              "author": "Ray Comfort"
+            },
+            {
+              "id": "bth-108",
+              "code": "I.08",
+              "title_vi": "Biện Giáo",
+              "title_en": "Apologetics",
+              "credits": 3,
+              "local_course_id": "bth-108",
+              "course_file": "data/seminary/courses/bth-108.json",
+              "chapter_count": 8,
+              "word_count": 42258
+            },
+            {
+              "id": "bth-109",
+              "code": "I.09",
+              "title_vi": "Nguyên Tắc Tăng Trưởng Hội Thánh",
+              "title_en": "Church Growth Principles",
+              "credits": 3,
+              "local_course_id": "bth-109",
+              "course_file": "data/seminary/courses/bth-109.json",
+              "chapter_count": 21,
+              "word_count": 131291,
+              "author": "Benjamin P. Shinde"
+            },
+            {
+              "id": "bth-110",
+              "code": "I.10",
+              "title_vi": "Nguyên Tắc Thăm Viếng Chăm Sóc",
+              "title_en": "Nurturing New Members Principles",
+              "credits": 3
+            },
+            {
+              "id": "bth-111",
+              "code": "I.11",
+              "title_vi": "Mở Mang Hội Thánh Mới",
+              "title_en": "Church Planting",
+              "credits": 3,
+              "local_course_id": "bth-111",
+              "course_file": "data/seminary/courses/bth-111.json",
+              "chapter_count": 11,
+              "word_count": 7744,
+              "author": "Jim Feeney"
+            }
           ]
         },
         {
@@ -95,16 +193,108 @@
           "title": "II. Chuyên Ngành Lãnh Đạo & Quản Trị Hội Thánh",
           "type": "major",
           "courses": [
-            { "id": "bth-201", "code": "II.01", "title_vi": "Nhập Môn Quản Trị Học", "title_en": "Introduction to Management", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-c%E1%BB%AD-nh%C3%A2n/nh%E1%BA%ADp-m%C3%B4n-qu%E1%BA%A3n-tr%E1%BB%8B-h%E1%BB%8Dc" },
-            { "id": "bth-202", "code": "II.02", "title_vi": "Quản Trị Hội Thánh", "title_en": "Church Administration", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/l%C3%A3nh-%C4%91%E1%BA%A1o" },
-            { "id": "bth-203", "code": "II.03", "title_vi": "Đạo Đức Cơ Đốc", "title_en": "Christian Ethics", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/%C4%91%E1%BA%A1o-%C4%91%E1%BB%A9c-trong-m%E1%BB%99t-x%C3%A3-h%E1%BB%99i-ph%C3%B3ng-t%C3%BAng-william-barclay" },
-            { "id": "bth-204", "code": "II.04", "title_vi": "Tăng Trưởng Tâm Linh", "title_en": "Spiritual Growth", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/n%E1%BB%81n-t%E1%BA%A3ng-t%C4%83ng-tr%C6%B0%E1%BB%9Fng-t%C3%A2m-linh" },
-            { "id": "bth-205", "code": "II.05", "title_vi": "Mục Vụ Tư Vấn", "title_en": "Pastoral Counseling", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/m%E1%BB%A5c-v%E1%BB%A5-t%C6%B0-v%E1%BA%A5n" },
-            { "id": "bth-206", "code": "II.06", "title_vi": "Phương Pháp Hướng Dẫn Học Kinh Thánh", "title_en": "Methods of Leading Bible Study Groups", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/ph%C6%B0%C6%A1ng-ph%C3%A1p-nghi%C3%AAn-c%E1%BB%A9u-kinh-th%C3%A1nh" },
-            { "id": "bth-207", "code": "II.07", "title_vi": "Chức Vụ Chăn Bầy", "title_en": "Pastoral Ministry", "credits": 3 },
-            { "id": "bth-208", "code": "II.08", "title_vi": "Nói Trước Công Chúng", "title_en": "Public Speaking", "credits": 3 },
-            { "id": "bth-209", "code": "II.09", "title_vi": "Nhóm Nhỏ", "title_en": "Cell-group", "credits": 3 },
-            { "id": "bth-210", "code": "II.10", "title_vi": "Công Tác Mục Sư", "title_en": "The Work of Pastor", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/c%C3%B4ng-t%C3%A1c-c%E1%BB%A7a-m%E1%BB%A5c-s%C6%B0" }
+            {
+              "id": "bth-201",
+              "code": "II.01",
+              "title_vi": "Nhập Môn Quản Trị Học",
+              "title_en": "Introduction to Management",
+              "credits": 3
+            },
+            {
+              "id": "bth-202",
+              "code": "II.02",
+              "title_vi": "Quản Trị Hội Thánh",
+              "title_en": "Church Administration",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "bth-203",
+              "code": "II.03",
+              "title_vi": "Đạo Đức Cơ Đốc",
+              "title_en": "Christian Ethics",
+              "credits": 3,
+              "local_course_id": "bth-203",
+              "course_file": "data/seminary/courses/bth-203.json",
+              "chapter_count": 19,
+              "word_count": 102607
+            },
+            {
+              "id": "bth-204",
+              "code": "II.04",
+              "title_vi": "Tăng Trưởng Tâm Linh",
+              "title_en": "Spiritual Growth",
+              "credits": 3,
+              "local_course_id": "bth-204",
+              "course_file": "data/seminary/courses/bth-204.json",
+              "chapter_count": 21,
+              "word_count": 55874,
+              "author": "Richard Patterson"
+            },
+            {
+              "id": "bth-205",
+              "code": "II.05",
+              "title_vi": "Mục Vụ Tư Vấn",
+              "title_en": "Pastoral Counseling",
+              "credits": 3,
+              "local_course_id": "bth-205",
+              "course_file": "data/seminary/courses/bth-205.json",
+              "chapter_count": 10,
+              "word_count": 57773
+            },
+            {
+              "id": "bth-206",
+              "code": "II.06",
+              "title_vi": "Phương Pháp Hướng Dẫn Học Kinh Thánh",
+              "title_en": "Methods of Leading Bible Study Groups",
+              "credits": 3,
+              "local_course_id": "bth-206",
+              "course_file": "data/seminary/courses/bth-206.json",
+              "chapter_count": 8,
+              "word_count": 44492,
+              "author": "T. Norton Sterrett"
+            },
+            {
+              "id": "bth-207",
+              "code": "II.07",
+              "title_vi": "Chức Vụ Chăn Bầy",
+              "title_en": "Pastoral Ministry",
+              "credits": 3,
+              "local_course_id": "bth-210",
+              "course_file": "data/seminary/courses/bth-210.json",
+              "chapter_count": 22,
+              "word_count": 131360,
+              "author": "Eleaser E. Javier"
+            },
+            {
+              "id": "bth-208",
+              "code": "II.08",
+              "title_vi": "Nói Trước Công Chúng",
+              "title_en": "Public Speaking",
+              "credits": 3
+            },
+            {
+              "id": "bth-209",
+              "code": "II.09",
+              "title_vi": "Nhóm Nhỏ",
+              "title_en": "Cell-group",
+              "credits": 3
+            },
+            {
+              "id": "bth-210",
+              "code": "II.10",
+              "title_vi": "Công Tác Mục Sư",
+              "title_en": "The Work of Pastor",
+              "credits": 3,
+              "local_course_id": "bth-210",
+              "course_file": "data/seminary/courses/bth-210.json",
+              "chapter_count": 22,
+              "word_count": 131360,
+              "author": "Eleaser E. Javier"
+            }
           ]
         },
         {
@@ -112,16 +302,93 @@
           "title": "III. Chuyên Ngành Kiến Thức Cơ Đốc Giáo Dục",
           "type": "major",
           "courses": [
-            { "id": "bth-301", "code": "III.01", "title_vi": "Nền Tảng Giáo Dục", "title_en": "Foundations for Education", "credits": 3 },
-            { "id": "bth-302", "code": "III.02", "title_vi": "Các Nền Giáo Dục Thế Giới", "title_en": "Educational Philosophy in a Global Society", "credits": 3 },
-            { "id": "bth-303", "code": "III.03", "title_vi": "Tiếng Việt Thực Hành", "title_en": "Practical Vietnamese", "credits": 3 },
-            { "id": "bth-304", "code": "III.04", "title_vi": "Phương Pháp Viết Luận Văn", "title_en": "Vietnamese Composition", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/ph%C6%B0%C6%A1ng-ph%C3%A1p-vi%E1%BA%BFt-lu%E1%BA%ADn-v%C4%83n" },
-            { "id": "bth-305", "code": "III.05", "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam", "title_en": "History of Christianity in Vietnam", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/l%E1%BB%8Bch-s%E1%BB%AD-c%C6%A1-%C4%91%E1%BB%91c-gi%C3%A1o-vi%E1%BB%87t-nam" },
-            { "id": "bth-306", "code": "III.06", "title_vi": "Lược Sử Hội Thánh", "title_en": "Church History Survey", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/l%E1%BB%8Bch-s%E1%BB%AD-h%E1%BB%99i-th%C3%A1nh" },
-            { "id": "bth-307", "code": "III.07", "title_vi": "Đại Cương Cơ Đốc Giáo Dục", "title_en": "Intro. to Christian Education", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/c%C6%A1-%C4%91%E1%BB%91c-gi%C3%A1o-d%E1%BB%A5c" },
-            { "id": "bth-308", "code": "III.08", "title_vi": "Giảng Dạy", "title_en": "Teaching & Preaching", "credits": 3 },
-            { "id": "bth-309", "code": "III.09", "title_vi": "Giảng Giải Kinh", "title_en": "Expository Preaching", "credits": 3 },
-            { "id": "bth-310", "code": "III.10", "title_vi": "Tuyên Đạo Pháp", "title_en": "Sermon Preaching", "credits": 3 }
+            {
+              "id": "bth-301",
+              "code": "III.01",
+              "title_vi": "Nền Tảng Giáo Dục",
+              "title_en": "Foundations for Education",
+              "credits": 3
+            },
+            {
+              "id": "bth-302",
+              "code": "III.02",
+              "title_vi": "Các Nền Giáo Dục Thế Giới",
+              "title_en": "Educational Philosophy in a Global Society",
+              "credits": 3
+            },
+            {
+              "id": "bth-303",
+              "code": "III.03",
+              "title_vi": "Tiếng Việt Thực Hành",
+              "title_en": "Practical Vietnamese",
+              "credits": 3
+            },
+            {
+              "id": "bth-304",
+              "code": "III.04",
+              "title_vi": "Phương Pháp Viết Luận Văn",
+              "title_en": "Vietnamese Composition",
+              "credits": 3,
+              "local_course_id": "bth-304",
+              "course_file": "data/seminary/courses/bth-304.json",
+              "chapter_count": 1,
+              "word_count": 1669
+            },
+            {
+              "id": "bth-305",
+              "code": "III.05",
+              "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam",
+              "title_en": "History of Christianity in Vietnam",
+              "credits": 3,
+              "local_course_id": "bth-305",
+              "course_file": "data/seminary/courses/bth-305.json",
+              "chapter_count": 11,
+              "word_count": 18063
+            },
+            {
+              "id": "bth-306",
+              "code": "III.06",
+              "title_vi": "Lược Sử Hội Thánh",
+              "title_en": "Church History Survey",
+              "credits": 3,
+              "local_course_id": "bth-306",
+              "course_file": "data/seminary/courses/bth-306.json",
+              "chapter_count": 28,
+              "word_count": 161374
+            },
+            {
+              "id": "bth-307",
+              "code": "III.07",
+              "title_vi": "Đại Cương Cơ Đốc Giáo Dục",
+              "title_en": "Intro. to Christian Education",
+              "credits": 3,
+              "local_course_id": "bth-307",
+              "course_file": "data/seminary/courses/bth-307.json",
+              "chapter_count": 26,
+              "word_count": 37399,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "bth-308",
+              "code": "III.08",
+              "title_vi": "Giảng Dạy",
+              "title_en": "Teaching & Preaching",
+              "credits": 3
+            },
+            {
+              "id": "bth-309",
+              "code": "III.09",
+              "title_vi": "Giảng Giải Kinh",
+              "title_en": "Expository Preaching",
+              "credits": 3
+            },
+            {
+              "id": "bth-310",
+              "code": "III.10",
+              "title_vi": "Tuyên Đạo Pháp",
+              "title_en": "Sermon Preaching",
+              "credits": 3
+            }
           ]
         },
         {
@@ -129,18 +396,102 @@
           "title": "IV. Chuyên Ngành Kiến Thức Thần Học",
           "type": "major",
           "courses": [
-            { "id": "bth-401", "code": "IV.01", "title_vi": "Thánh Kinh Nhập Môn", "title_en": "Introduction to the Bible", "credits": 3, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/th%C3%A1nh-kinh-nh%E1%BA%ADp-m%C3%B4n" },
-            { "id": "bth-402", "code": "IV.02", "title_vi": "Cựu Ước Lược Khảo I", "title_en": "Old Testament Survey I", "credits": 3, "survey_chapter": 1 },
-            { "id": "bth-403", "code": "IV.03", "title_vi": "Cựu Ước Lược Khảo II", "title_en": "Old Testament Survey II", "credits": 3, "survey_chapter": 30 },
-            { "id": "bth-404", "code": "IV.04", "title_vi": "Tân Ước Lược Khảo", "title_en": "New Testament Survey", "credits": 3, "survey_chapter": 51 },
-            { "id": "bth-405", "code": "IV.05", "title_vi": "Giải Nghĩa Kinh Thánh", "title_en": "Biblical Hermeneutics", "credits": 3 },
-            { "id": "bth-406", "code": "IV.06", "title_vi": "Sứ Điệp Cựu Ước", "title_en": "Old Testament Message", "credits": 3 },
-            { "id": "bth-407", "code": "IV.07", "title_vi": "Sứ Điệp Tân Ước", "title_en": "New Testament Message", "credits": 3 },
-            { "id": "bth-408", "code": "IV.08", "title_vi": "Thần Học Hệ Thống I", "title_en": "Systematic Theology I", "credits": 3 },
-            { "id": "bth-409", "code": "IV.09", "title_vi": "Thần Học Hệ Thống II", "title_en": "Systematic Theology II", "credits": 3 },
-            { "id": "bth-410", "code": "IV.10", "title_vi": "Phong Tục Trong Kinh Thánh", "title_en": "Biblical Heritage and Customs", "credits": 3 },
-            { "id": "bth-411", "code": "IV.11", "title_vi": "Thánh Linh Học", "title_en": "Pneumatology — A Study of the Holy Spirit", "credits": 3 },
-            { "id": "bth-412", "code": "IV.12", "title_vi": "Thần Học Căn Bản / Nhập Môn", "title_en": "Introduction to Theological Studies", "credits": 3 }
+            {
+              "id": "bth-401",
+              "code": "IV.01",
+              "title_vi": "Thánh Kinh Nhập Môn",
+              "title_en": "Introduction to the Bible",
+              "credits": 3,
+              "local_course_id": "bth-401",
+              "course_file": "data/seminary/courses/bth-401.json",
+              "chapter_count": 11,
+              "word_count": 36801
+            },
+            {
+              "id": "bth-402",
+              "code": "IV.02",
+              "title_vi": "Cựu Ước Lược Khảo I",
+              "title_en": "Old Testament Survey I",
+              "credits": 3,
+              "survey_chapter": 1
+            },
+            {
+              "id": "bth-403",
+              "code": "IV.03",
+              "title_vi": "Cựu Ước Lược Khảo II",
+              "title_en": "Old Testament Survey II",
+              "credits": 3,
+              "survey_chapter": 30
+            },
+            {
+              "id": "bth-404",
+              "code": "IV.04",
+              "title_vi": "Tân Ước Lược Khảo",
+              "title_en": "New Testament Survey",
+              "credits": 3,
+              "survey_chapter": 51
+            },
+            {
+              "id": "bth-405",
+              "code": "IV.05",
+              "title_vi": "Giải Nghĩa Kinh Thánh",
+              "title_en": "Biblical Hermeneutics",
+              "credits": 3,
+              "local_course_id": "bth-206",
+              "course_file": "data/seminary/courses/bth-206.json",
+              "chapter_count": 8,
+              "word_count": 44492,
+              "author": "T. Norton Sterrett"
+            },
+            {
+              "id": "bth-406",
+              "code": "IV.06",
+              "title_vi": "Sứ Điệp Cựu Ước",
+              "title_en": "Old Testament Message",
+              "credits": 3
+            },
+            {
+              "id": "bth-407",
+              "code": "IV.07",
+              "title_vi": "Sứ Điệp Tân Ước",
+              "title_en": "New Testament Message",
+              "credits": 3
+            },
+            {
+              "id": "bth-408",
+              "code": "IV.08",
+              "title_vi": "Thần Học Hệ Thống I",
+              "title_en": "Systematic Theology I",
+              "credits": 3
+            },
+            {
+              "id": "bth-409",
+              "code": "IV.09",
+              "title_vi": "Thần Học Hệ Thống II",
+              "title_en": "Systematic Theology II",
+              "credits": 3
+            },
+            {
+              "id": "bth-410",
+              "code": "IV.10",
+              "title_vi": "Phong Tục Trong Kinh Thánh",
+              "title_en": "Biblical Heritage and Customs",
+              "credits": 3
+            },
+            {
+              "id": "bth-411",
+              "code": "IV.11",
+              "title_vi": "Thánh Linh Học",
+              "title_en": "Pneumatology — A Study of the Holy Spirit",
+              "credits": 3
+            },
+            {
+              "id": "bth-412",
+              "code": "IV.12",
+              "title_vi": "Thần Học Căn Bản / Nhập Môn",
+              "title_en": "Introduction to Theological Studies",
+              "credits": 3
+            }
           ]
         },
         {
@@ -148,24 +499,217 @@
           "title": "V. Chuyên Ngành Kiến Thức Kinh Thánh",
           "type": "major",
           "courses": [
-            { "id": "bth-501", "code": "V.01", "title_vi": "Ngũ Kinh", "title_en": "Pentateuch", "credits": 3, "bible_ref": { "book": "GEN", "chapter": 1 } },
-            { "id": "bth-502", "code": "V.02", "title_vi": "Các Sách Lịch Sử", "title_en": "Historical Books", "credits": 3, "bible_ref": { "book": "JOS", "chapter": 1 } },
-            { "id": "bth-503", "code": "V.03", "title_vi": "Các Sách Văn Thơ", "title_en": "Poetical Books", "credits": 3, "bible_ref": { "book": "JOB", "chapter": 1 } },
-            { "id": "bth-504", "code": "V.04", "title_vi": "Các Sách Đại Tiên Tri", "title_en": "Major Prophets", "credits": 3, "bible_ref": { "book": "ISA", "chapter": 1 } },
-            { "id": "bth-505", "code": "V.05", "title_vi": "Các Sách Tiểu Tiên Tri", "title_en": "Minor Prophets", "credits": 3, "bible_ref": { "book": "HOS", "chapter": 1 } },
-            { "id": "bth-506", "code": "V.06", "title_vi": "Thi Thiên", "title_en": "The Book of Psalms", "credits": 3, "bible_ref": { "book": "PSA", "chapter": 1 } },
-            { "id": "bth-507", "code": "V.07", "title_vi": "Phúc Âm Cộng Quan", "title_en": "The Synoptic Gospels", "credits": 3, "bible_ref": { "book": "MAT", "chapter": 1 }, "resource_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-c%E1%BB%AD-nh%C3%A2n/ph%C3%BAc-%C3%A2m-c%E1%BB%99ng-quan" },
-            { "id": "bth-508", "code": "V.08", "title_vi": "Phúc Âm Ma-thi-ơ", "title_en": "The Gospel of Matthew", "credits": 3, "bible_ref": { "book": "MAT", "chapter": 1 } },
-            { "id": "bth-509", "code": "V.09", "title_vi": "Phúc Âm Mác", "title_en": "The Gospel of Mark", "credits": 3, "bible_ref": { "book": "MRK", "chapter": 1 } },
-            { "id": "bth-510", "code": "V.10", "title_vi": "Phúc Âm Lu-ca", "title_en": "The Gospel of Luke", "credits": 3, "bible_ref": { "book": "LUK", "chapter": 1 }, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/ph%C3%BAc-%C3%A2m-lu-ca" },
-            { "id": "bth-511", "code": "V.11", "title_vi": "Phúc Âm Giăng", "title_en": "The Gospel of John", "credits": 3, "bible_ref": { "book": "JHN", "chapter": 1 } },
-            { "id": "bth-512", "code": "V.12", "title_vi": "Công Vụ Các Sứ Đồ", "title_en": "Acts of the Apostles", "credits": 3, "bible_ref": { "book": "ACT", "chapter": 1 }, "resource_url": "https://sites.google.com/site/codocnhandn/kinh-th%C3%A1nh/tra-c%E1%BB%A9u/c%C3%B4ng-v%E1%BB%A5-c%C3%A1c-s%E1%BB%A9-%C4%91%E1%BB%93-john-hargreaves" },
-            { "id": "bth-513", "code": "V.13", "title_vi": "Thư Rô-ma", "title_en": "Romans", "credits": 3, "bible_ref": { "book": "ROM", "chapter": 1 } },
-            { "id": "bth-514", "code": "V.14", "title_vi": "Thư Cô-rinh-tô I & II", "title_en": "I and II Corinthians", "credits": 3, "bible_ref": { "book": "1CO", "chapter": 1 } },
-            { "id": "bth-515", "code": "V.15", "title_vi": "Thư Ga-la-ti", "title_en": "Galatians", "credits": 3, "bible_ref": { "book": "GAL", "chapter": 1 } },
-            { "id": "bth-516", "code": "V.16", "title_vi": "Thư Tín Trong Tù", "title_en": "Prison Epistles", "credits": 3, "bible_ref": { "book": "EPH", "chapter": 1 } },
-            { "id": "bth-517", "code": "V.17", "title_vi": "Thư Tín Mục Vụ", "title_en": "Pastoral Epistles", "credits": 3, "bible_ref": { "book": "1TI", "chapter": 1 } },
-            { "id": "bth-518", "code": "V.18", "title_vi": "Đa-ni-ên và Khải Huyền", "title_en": "Daniel and Revelation", "credits": 3, "bible_ref": { "book": "REV", "chapter": 1 } }
+            {
+              "id": "bth-501",
+              "code": "V.01",
+              "title_vi": "Ngũ Kinh",
+              "title_en": "Pentateuch",
+              "credits": 3,
+              "bible_ref": {
+                "book": "GEN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-502",
+              "code": "V.02",
+              "title_vi": "Các Sách Lịch Sử",
+              "title_en": "Historical Books",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JOS",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-503",
+              "code": "V.03",
+              "title_vi": "Các Sách Văn Thơ",
+              "title_en": "Poetical Books",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JOB",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-504",
+              "code": "V.04",
+              "title_vi": "Các Sách Đại Tiên Tri",
+              "title_en": "Major Prophets",
+              "credits": 3,
+              "bible_ref": {
+                "book": "ISA",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-505",
+              "code": "V.05",
+              "title_vi": "Các Sách Tiểu Tiên Tri",
+              "title_en": "Minor Prophets",
+              "credits": 3,
+              "bible_ref": {
+                "book": "HOS",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-506",
+              "code": "V.06",
+              "title_vi": "Thi Thiên",
+              "title_en": "The Book of Psalms",
+              "credits": 3,
+              "bible_ref": {
+                "book": "PSA",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-507",
+              "code": "V.07",
+              "title_vi": "Phúc Âm Cộng Quan",
+              "title_en": "The Synoptic Gospels",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MAT",
+                "chapter": 1
+              },
+              "local_course_id": "bth-507",
+              "course_file": "data/seminary/courses/bth-507.json",
+              "chapter_count": 110,
+              "word_count": 179423
+            },
+            {
+              "id": "bth-508",
+              "code": "V.08",
+              "title_vi": "Phúc Âm Ma-thi-ơ",
+              "title_en": "The Gospel of Matthew",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MAT",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-509",
+              "code": "V.09",
+              "title_vi": "Phúc Âm Mác",
+              "title_en": "The Gospel of Mark",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MRK",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-510",
+              "code": "V.10",
+              "title_vi": "Phúc Âm Lu-ca",
+              "title_en": "The Gospel of Luke",
+              "credits": 3,
+              "bible_ref": {
+                "book": "LUK",
+                "chapter": 1
+              },
+              "local_course_id": "bth-510",
+              "course_file": "data/seminary/courses/bth-510.json",
+              "chapter_count": 66,
+              "word_count": 67369
+            },
+            {
+              "id": "bth-511",
+              "code": "V.11",
+              "title_vi": "Phúc Âm Giăng",
+              "title_en": "The Gospel of John",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JHN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-512",
+              "code": "V.12",
+              "title_vi": "Công Vụ Các Sứ Đồ",
+              "title_en": "Acts of the Apostles",
+              "credits": 3,
+              "bible_ref": {
+                "book": "ACT",
+                "chapter": 1
+              },
+              "local_course_id": "bth-512",
+              "course_file": "data/seminary/courses/bth-512.json",
+              "chapter_count": 23,
+              "word_count": 125120,
+              "author": "John Hargreaves"
+            },
+            {
+              "id": "bth-513",
+              "code": "V.13",
+              "title_vi": "Thư Rô-ma",
+              "title_en": "Romans",
+              "credits": 3,
+              "bible_ref": {
+                "book": "ROM",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-514",
+              "code": "V.14",
+              "title_vi": "Thư Cô-rinh-tô I & II",
+              "title_en": "I and II Corinthians",
+              "credits": 3,
+              "bible_ref": {
+                "book": "1CO",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-515",
+              "code": "V.15",
+              "title_vi": "Thư Ga-la-ti",
+              "title_en": "Galatians",
+              "credits": 3,
+              "bible_ref": {
+                "book": "GAL",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-516",
+              "code": "V.16",
+              "title_vi": "Thư Tín Trong Tù",
+              "title_en": "Prison Epistles",
+              "credits": 3,
+              "bible_ref": {
+                "book": "EPH",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-517",
+              "code": "V.17",
+              "title_vi": "Thư Tín Mục Vụ",
+              "title_en": "Pastoral Epistles",
+              "credits": 3,
+              "bible_ref": {
+                "book": "1TI",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "bth-518",
+              "code": "V.18",
+              "title_vi": "Đa-ni-ên và Khải Huyền",
+              "title_en": "Daniel and Revelation",
+              "credits": 3,
+              "bible_ref": {
+                "book": "REV",
+                "chapter": 1
+              }
+            }
           ]
         }
       ]
@@ -181,7 +725,6 @@
       "requirement_summary": "Hoàn thành 30 môn • 90 Tín chỉ",
       "required_courses_count": 30,
       "required_credits": 90,
-      "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-cao-h%E1%BB%8Dc",
       "description": "Chương trình Cao Học Thần Học chuyên sâu (M.Div.) trang bị nền tảng Giải Kinh nâng cao, Cổ ngữ Kinh Thánh (Hê-bơ-rơ & Hy Lạp), Thần Học Hệ Thống, Lãnh Đạo Tổ Chức và Thực Tập Mục Vụ.",
       "groups": [
         {
@@ -189,21 +732,153 @@
           "title": "Những Môn Chuyên Đề (Bắt Buộc)",
           "type": "required",
           "courses": [
-            { "id": "mdiv-01", "code": "BB.01", "title_vi": "Phương Pháp Viết Khảo Luận", "title_en": "Method of Research and Writing", "credits": 3 },
-            { "id": "mdiv-02", "code": "BB.02", "title_vi": "Tìm Hiểu Cựu Ước", "title_en": "Understanding the Old Testament", "credits": 3, "bible_ref": { "book": "GEN", "chapter": 1 } },
-            { "id": "mdiv-03", "code": "BB.03", "title_vi": "Tìm Hiểu Tân Ước", "title_en": "Understanding the New Testament", "credits": 3, "bible_ref": { "book": "MAT", "chapter": 1 } },
-            { "id": "mdiv-04", "code": "BB.04", "title_vi": "Giải Kinh Nâng Cao", "title_en": "Advanced Biblical Hermeneutics", "credits": 3 },
-            { "id": "mdiv-05", "code": "BB.05", "title_vi": "Lu-ca & Công-vụ", "title_en": "Luke-Acts", "credits": 3, "bible_ref": { "book": "LUK", "chapter": 1 } },
-            { "id": "mdiv-06", "code": "BB.06", "title_vi": "Lịch Sử Cơ Đốc Thế Giới", "title_en": "Global Christian History", "credits": 3 },
-            { "id": "mdiv-07", "code": "BB.07", "title_vi": "Tư Vấn Mục Vụ", "title_en": "Pastoral Care and Counseling", "credits": 3 },
-            { "id": "mdiv-08", "code": "BB.08", "title_vi": "Lãnh Đạo Tổ Chức", "title_en": "Organizational Leadership", "credits": 3 },
-            { "id": "mdiv-09", "code": "BB.09", "title_vi": "Chức Vụ Chăn Bầy", "title_en": "Pastoral Ministry", "credits": 3 },
-            { "id": "mdiv-10", "code": "BB.10", "title_vi": "Tuyên Đạo Pháp", "title_en": "Homiletics", "credits": 3 },
-            { "id": "mdiv-11", "code": "BB.11", "title_vi": "Thần Học Hệ Thống I", "title_en": "Systematic Theology I", "credits": 3 },
-            { "id": "mdiv-12", "code": "BB.12", "title_vi": "Thần Học Hệ Thống II", "title_en": "Systematic Theology II", "credits": 3 },
-            { "id": "mdiv-13", "code": "BB.13", "title_vi": "Thần Học Cựu Ước", "title_en": "Old Testament Theology", "credits": 3 },
-            { "id": "mdiv-14", "code": "BB.14", "title_vi": "Thần Học Tân Ước", "title_en": "New Testament Theology", "credits": 3 },
-            { "id": "mdiv-15", "code": "BB.15", "title_vi": "Thờ Phượng và Giáo Nghi", "title_en": "Worship and Liturgy", "credits": 3 }
+            {
+              "id": "mdiv-01",
+              "code": "BB.01",
+              "title_vi": "Phương Pháp Viết Khảo Luận",
+              "title_en": "Method of Research and Writing",
+              "credits": 3,
+              "local_course_id": "bth-304",
+              "course_file": "data/seminary/courses/bth-304.json",
+              "chapter_count": 1,
+              "word_count": 1669
+            },
+            {
+              "id": "mdiv-02",
+              "code": "BB.02",
+              "title_vi": "Tìm Hiểu Cựu Ước",
+              "title_en": "Understanding the Old Testament",
+              "credits": 3,
+              "bible_ref": {
+                "book": "GEN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-03",
+              "code": "BB.03",
+              "title_vi": "Tìm Hiểu Tân Ước",
+              "title_en": "Understanding the New Testament",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MAT",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-04",
+              "code": "BB.04",
+              "title_vi": "Giải Kinh Nâng Cao",
+              "title_en": "Advanced Biblical Hermeneutics",
+              "credits": 3,
+              "local_course_id": "bth-206",
+              "course_file": "data/seminary/courses/bth-206.json",
+              "chapter_count": 8,
+              "word_count": 44492,
+              "author": "T. Norton Sterrett"
+            },
+            {
+              "id": "mdiv-05",
+              "code": "BB.05",
+              "title_vi": "Lu-ca & Công-vụ",
+              "title_en": "Luke-Acts",
+              "credits": 3,
+              "bible_ref": {
+                "book": "LUK",
+                "chapter": 1
+              },
+              "local_course_id": "bth-510",
+              "course_file": "data/seminary/courses/bth-510.json",
+              "chapter_count": 66,
+              "word_count": 67369
+            },
+            {
+              "id": "mdiv-06",
+              "code": "BB.06",
+              "title_vi": "Lịch Sử Cơ Đốc Thế Giới",
+              "title_en": "Global Christian History",
+              "credits": 3,
+              "local_course_id": "bth-306",
+              "course_file": "data/seminary/courses/bth-306.json",
+              "chapter_count": 28,
+              "word_count": 161374
+            },
+            {
+              "id": "mdiv-07",
+              "code": "BB.07",
+              "title_vi": "Tư Vấn Mục Vụ",
+              "title_en": "Pastoral Care and Counseling",
+              "credits": 3,
+              "local_course_id": "bth-205",
+              "course_file": "data/seminary/courses/bth-205.json",
+              "chapter_count": 10,
+              "word_count": 57773
+            },
+            {
+              "id": "mdiv-08",
+              "code": "BB.08",
+              "title_vi": "Lãnh Đạo Tổ Chức",
+              "title_en": "Organizational Leadership",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "mdiv-09",
+              "code": "BB.09",
+              "title_vi": "Chức Vụ Chăn Bầy",
+              "title_en": "Pastoral Ministry",
+              "credits": 3,
+              "local_course_id": "bth-210",
+              "course_file": "data/seminary/courses/bth-210.json",
+              "chapter_count": 22,
+              "word_count": 131360,
+              "author": "Eleaser E. Javier"
+            },
+            {
+              "id": "mdiv-10",
+              "code": "BB.10",
+              "title_vi": "Tuyên Đạo Pháp",
+              "title_en": "Homiletics",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-11",
+              "code": "BB.11",
+              "title_vi": "Thần Học Hệ Thống I",
+              "title_en": "Systematic Theology I",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-12",
+              "code": "BB.12",
+              "title_vi": "Thần Học Hệ Thống II",
+              "title_en": "Systematic Theology II",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-13",
+              "code": "BB.13",
+              "title_vi": "Thần Học Cựu Ước",
+              "title_en": "Old Testament Theology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-14",
+              "code": "BB.14",
+              "title_vi": "Thần Học Tân Ước",
+              "title_en": "New Testament Theology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-15",
+              "code": "BB.15",
+              "title_vi": "Thờ Phượng và Giáo Nghi",
+              "title_en": "Worship and Liturgy",
+              "credits": 3
+            }
           ]
         },
         {
@@ -211,37 +886,269 @@
           "title": "Những Môn Nhiệm Ý (Tự Chọn)",
           "type": "elective",
           "courses": [
-            { "id": "mdiv-e01", "code": "TC.01", "title_vi": "Phúc Âm Giăng", "title_en": "The Gospel of John", "credits": 3, "bible_ref": { "book": "JHN", "chapter": 1 } },
-            { "id": "mdiv-e02", "code": "TC.02", "title_vi": "Hê-bơ-rơ I", "title_en": "Hebrew I", "credits": 3 },
-            { "id": "mdiv-e03", "code": "TC.03", "title_vi": "Hê-bơ-rơ II", "title_en": "Hebrew II", "credits": 3 },
-            { "id": "mdiv-e04", "code": "TC.04", "title_vi": "Hy Lạp I", "title_en": "Greek I", "credits": 3 },
-            { "id": "mdiv-e05", "code": "TC.05", "title_vi": "Hy Lạp II", "title_en": "Greek II", "credits": 3 },
-            { "id": "mdiv-e06", "code": "TC.06", "title_vi": "Thư Cô-rinh-tô I & II", "title_en": "Corinthians I & II", "credits": 3, "bible_ref": { "book": "1CO", "chapter": 1 } },
-            { "id": "mdiv-e07", "code": "TC.07", "title_vi": "Dịch Thuật Văn Phẩm Cơ Đốc", "title_en": "Translation of Religious Literature", "credits": 3 },
-            { "id": "mdiv-e08", "code": "TC.08", "title_vi": "Sách Tiên Tri Ê-sai", "title_en": "The Book of Isaiah", "credits": 3, "bible_ref": { "book": "ISA", "chapter": 1 } },
-            { "id": "mdiv-e09", "code": "TC.09", "title_vi": "Các Sách Lịch Sử", "title_en": "Historical Books", "credits": 3, "bible_ref": { "book": "JOS", "chapter": 1 } },
-            { "id": "mdiv-e10", "code": "TC.10", "title_vi": "Văn Chương Khôn Ngoan", "title_en": "Wisdom Literature", "credits": 3, "bible_ref": { "book": "PRO", "chapter": 1 } },
-            { "id": "mdiv-e11", "code": "TC.11", "title_vi": "Nghiên Cứu Các Hệ Phái", "title_en": "Denominational Study", "credits": 3 },
-            { "id": "mdiv-e12", "code": "TC.12", "title_vi": "Lịch Sử Cơ Đốc Giáo", "title_en": "History of Christianity", "credits": 3 },
-            { "id": "mdiv-e13", "code": "TC.13", "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam", "title_en": "History of Christianity in Vietnam", "credits": 3 },
-            { "id": "mdiv-e14", "code": "TC.14", "title_vi": "Cơ Đốc Giáo Dục", "title_en": "Christian Education", "credits": 3 },
-            { "id": "mdiv-e15", "code": "TC.15", "title_vi": "Đạo Đức Người Hầu Việc Chúa", "title_en": "Ministerial Ethics", "credits": 3 },
-            { "id": "mdiv-e16", "code": "TC.16", "title_vi": "Tự Học Về Một Chủ Đề Đặc Biệt", "title_en": "Independent Study on Special Topic", "credits": 3 },
-            { "id": "mdiv-e17", "code": "TC.17", "title_vi": "Hành Vi và Lý Thuyết Tổ Chức", "title_en": "Organizational Theory and Behavior", "credits": 3 },
-            { "id": "mdiv-e18", "code": "TC.18", "title_vi": "Lãnh Đạo Tổ Chức và Quản Lý Sự Thay Đổi", "title_en": "Organizational Leadership and Change Management", "credits": 3 },
-            { "id": "mdiv-e19", "code": "TC.19", "title_vi": "Quản Trị Sự Xung Đột và Phương Pháp Giải Quyết", "title_en": "Conflict and Resolution Management", "credits": 3 },
-            { "id": "mdiv-e20", "code": "TC.20", "title_vi": "Hoạch Định Chiến Lược", "title_en": "Strategic Planning", "credits": 3 },
-            { "id": "mdiv-e21", "code": "TC.21", "title_vi": "Mục Vụ Trong Bối Cảnh Việt Nam", "title_en": "The Vietnamese Contextualized Ministry", "credits": 3 },
-            { "id": "mdiv-e22", "code": "TC.22", "title_vi": "Lãnh Đạo và Điều Hành Hội Thánh", "title_en": "Church Leadership and Administration", "credits": 3 },
-            { "id": "mdiv-e23", "code": "TC.23", "title_vi": "Mục Vụ Đô Thị", "title_en": "Urban Ministry", "credits": 3 },
-            { "id": "mdiv-e24", "code": "TC.24", "title_vi": "Giảng Giải Kinh", "title_en": "Expository Preaching", "credits": 3 },
-            { "id": "mdiv-e25", "code": "TC.25", "title_vi": "Tôn Giáo Đối Chiếu", "title_en": "Comparative Religions", "credits": 3 },
-            { "id": "mdiv-e26", "code": "TC.26", "title_vi": "Thần Học Nhập Môn", "title_en": "Introduction to Theology", "credits": 3 },
-            { "id": "mdiv-e27", "code": "TC.27", "title_vi": "Cơ Đốc Học", "title_en": "Christology", "credits": 3 },
-            { "id": "mdiv-e28", "code": "TC.28", "title_vi": "Quan Điểm Cơ Đốc Về Con Người", "title_en": "Christian Perspective on Humanity", "credits": 3 },
-            { "id": "mdiv-e29", "code": "TC.29", "title_vi": "Thần Học Hiện Đại", "title_en": "Contemporary Theology", "credits": 3 },
-            { "id": "mdiv-e30", "code": "TC.30", "title_vi": "Thần Học Châu Á", "title_en": "Asian Theology", "credits": 3 },
-            { "id": "mdiv-e31", "code": "TC.31", "title_vi": "Nền Tảng Xây Dựng Thần Học", "title_en": "Fundamentals for Doing Theology", "credits": 3 }
+            {
+              "id": "mdiv-e01",
+              "code": "TC.01",
+              "title_vi": "Phúc Âm Giăng",
+              "title_en": "The Gospel of John",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JHN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-e02",
+              "code": "TC.02",
+              "title_vi": "Hê-bơ-rơ I",
+              "title_en": "Hebrew I",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e03",
+              "code": "TC.03",
+              "title_vi": "Hê-bơ-rơ II",
+              "title_en": "Hebrew II",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e04",
+              "code": "TC.04",
+              "title_vi": "Hy Lạp I",
+              "title_en": "Greek I",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e05",
+              "code": "TC.05",
+              "title_vi": "Hy Lạp II",
+              "title_en": "Greek II",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e06",
+              "code": "TC.06",
+              "title_vi": "Thư Cô-rinh-tô I & II",
+              "title_en": "Corinthians I & II",
+              "credits": 3,
+              "bible_ref": {
+                "book": "1CO",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-e07",
+              "code": "TC.07",
+              "title_vi": "Dịch Thuật Văn Phẩm Cơ Đốc",
+              "title_en": "Translation of Religious Literature",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e08",
+              "code": "TC.08",
+              "title_vi": "Sách Tiên Tri Ê-sai",
+              "title_en": "The Book of Isaiah",
+              "credits": 3,
+              "bible_ref": {
+                "book": "ISA",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-e09",
+              "code": "TC.09",
+              "title_vi": "Các Sách Lịch Sử",
+              "title_en": "Historical Books",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JOS",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-e10",
+              "code": "TC.10",
+              "title_vi": "Văn Chương Khôn Ngoan",
+              "title_en": "Wisdom Literature",
+              "credits": 3,
+              "bible_ref": {
+                "book": "PRO",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mdiv-e11",
+              "code": "TC.11",
+              "title_vi": "Nghiên Cứu Các Hệ Phái",
+              "title_en": "Denominational Study",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e12",
+              "code": "TC.12",
+              "title_vi": "Lịch Sử Cơ Đốc Giáo",
+              "title_en": "History of Christianity",
+              "credits": 3,
+              "local_course_id": "bth-306",
+              "course_file": "data/seminary/courses/bth-306.json",
+              "chapter_count": 28,
+              "word_count": 161374
+            },
+            {
+              "id": "mdiv-e13",
+              "code": "TC.13",
+              "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam",
+              "title_en": "History of Christianity in Vietnam",
+              "credits": 3,
+              "local_course_id": "bth-305",
+              "course_file": "data/seminary/courses/bth-305.json",
+              "chapter_count": 11,
+              "word_count": 18063
+            },
+            {
+              "id": "mdiv-e14",
+              "code": "TC.14",
+              "title_vi": "Cơ Đốc Giáo Dục",
+              "title_en": "Christian Education",
+              "credits": 3,
+              "local_course_id": "bth-307",
+              "course_file": "data/seminary/courses/bth-307.json",
+              "chapter_count": 26,
+              "word_count": 37399,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "mdiv-e15",
+              "code": "TC.15",
+              "title_vi": "Đạo Đức Người Hầu Việc Chúa",
+              "title_en": "Ministerial Ethics",
+              "credits": 3,
+              "local_course_id": "bth-203",
+              "course_file": "data/seminary/courses/bth-203.json",
+              "chapter_count": 19,
+              "word_count": 102607
+            },
+            {
+              "id": "mdiv-e16",
+              "code": "TC.16",
+              "title_vi": "Tự Học Về Một Chủ Đề Đặc Biệt",
+              "title_en": "Independent Study on Special Topic",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e17",
+              "code": "TC.17",
+              "title_vi": "Hành Vi và Lý Thuyết Tổ Chức",
+              "title_en": "Organizational Theory and Behavior",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e18",
+              "code": "TC.18",
+              "title_vi": "Lãnh Đạo Tổ Chức và Quản Lý Sự Thay Đổi",
+              "title_en": "Organizational Leadership and Change Management",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e19",
+              "code": "TC.19",
+              "title_vi": "Quản Trị Sự Xung Đột và Phương Pháp Giải Quyết",
+              "title_en": "Conflict and Resolution Management",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e20",
+              "code": "TC.20",
+              "title_vi": "Hoạch Định Chiến Lược",
+              "title_en": "Strategic Planning",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e21",
+              "code": "TC.21",
+              "title_vi": "Mục Vụ Trong Bối Cảnh Việt Nam",
+              "title_en": "The Vietnamese Contextualized Ministry",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e22",
+              "code": "TC.22",
+              "title_vi": "Lãnh Đạo và Điều Hành Hội Thánh",
+              "title_en": "Church Leadership and Administration",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "mdiv-e23",
+              "code": "TC.23",
+              "title_vi": "Mục Vụ Đô Thị",
+              "title_en": "Urban Ministry",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e24",
+              "code": "TC.24",
+              "title_vi": "Giảng Giải Kinh",
+              "title_en": "Expository Preaching",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e25",
+              "code": "TC.25",
+              "title_vi": "Tôn Giáo Đối Chiếu",
+              "title_en": "Comparative Religions",
+              "credits": 3,
+              "local_course_id": "bth-104",
+              "course_file": "data/seminary/courses/bth-104.json",
+              "chapter_count": 14,
+              "word_count": 70007,
+              "author": "Thomas F.Harrison"
+            },
+            {
+              "id": "mdiv-e26",
+              "code": "TC.26",
+              "title_vi": "Thần Học Nhập Môn",
+              "title_en": "Introduction to Theology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e27",
+              "code": "TC.27",
+              "title_vi": "Cơ Đốc Học",
+              "title_en": "Christology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e28",
+              "code": "TC.28",
+              "title_vi": "Quan Điểm Cơ Đốc Về Con Người",
+              "title_en": "Christian Perspective on Humanity",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e29",
+              "code": "TC.29",
+              "title_vi": "Thần Học Hiện Đại",
+              "title_en": "Contemporary Theology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e30",
+              "code": "TC.30",
+              "title_vi": "Thần Học Châu Á",
+              "title_en": "Asian Theology",
+              "credits": 3
+            },
+            {
+              "id": "mdiv-e31",
+              "code": "TC.31",
+              "title_vi": "Nền Tảng Xây Dựng Thần Học",
+              "title_en": "Fundamentals for Doing Theology",
+              "credits": 3
+            }
           ]
         },
         {
@@ -249,7 +1156,13 @@
           "title": "Thực Tập Mục Vụ",
           "type": "internship",
           "courses": [
-            { "id": "mdiv-int01", "code": "TT.01", "title_vi": "Thực Tập Mục Vụ", "title_en": "Internship", "credits": 3 }
+            {
+              "id": "mdiv-int01",
+              "code": "TT.01",
+              "title_vi": "Thực Tập Mục Vụ",
+              "title_en": "Internship",
+              "credits": 3
+            }
           ]
         }
       ]
@@ -265,7 +1178,6 @@
       "requirement_summary": "Hoàn thành 27 môn • 81 Tín chỉ",
       "required_courses_count": 27,
       "required_credits": 81,
-      "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-cao-h%E1%BB%8Dc",
       "description": "Chương trình Cao Học Mục Vụ (M.A.M.) tập trung ứng dụng thần học Kinh Thánh vào công tác chăn bầy, giảng dạy, tư vấn và lãnh đạo Hội Thánh địa phương.",
       "groups": [
         {
@@ -273,16 +1185,98 @@
           "title": "Những Môn Chuyên Đề (Bắt Buộc)",
           "type": "required",
           "courses": [
-            { "id": "mam-01", "code": "BB.01", "title_vi": "Phương Pháp Viết Khảo Luận", "title_en": "Method of Research and Writing", "credits": 3 },
-            { "id": "mam-02", "code": "BB.02", "title_vi": "Tìm Hiểu Cựu Ước", "title_en": "Understanding the Old Testament", "credits": 3, "bible_ref": { "book": "GEN", "chapter": 1 } },
-            { "id": "mam-03", "code": "BB.03", "title_vi": "Tìm Hiểu Tân Ước", "title_en": "Understanding the New Testament", "credits": 3, "bible_ref": { "book": "MAT", "chapter": 1 } },
-            { "id": "mam-04", "code": "BB.04", "title_vi": "Giải Kinh Nâng Cao", "title_en": "Advanced Biblical Hermeneutics", "credits": 3 },
-            { "id": "mam-05", "code": "BB.05", "title_vi": "Chức Vụ Chăn Bầy", "title_en": "Pastoral Ministry", "credits": 3 },
-            { "id": "mam-06", "code": "BB.06", "title_vi": "Tuyên Đạo Pháp", "title_en": "Homiletics", "credits": 3 },
-            { "id": "mam-07", "code": "BB.07", "title_vi": "Thần Học Nhập Môn", "title_en": "Introduction to Theology", "credits": 3 },
-            { "id": "mam-08", "code": "BB.08", "title_vi": "Thần Học Cựu Ước", "title_en": "Old Testament Theology", "credits": 3 },
-            { "id": "mam-09", "code": "BB.09", "title_vi": "Thần Học Tân Ước", "title_en": "New Testament Theology", "credits": 3 },
-            { "id": "mam-10", "code": "BB.10", "title_vi": "Thờ Phượng và Giáo Nghi", "title_en": "Worship and Liturgy", "credits": 3 }
+            {
+              "id": "mam-01",
+              "code": "BB.01",
+              "title_vi": "Phương Pháp Viết Khảo Luận",
+              "title_en": "Method of Research and Writing",
+              "credits": 3,
+              "local_course_id": "bth-304",
+              "course_file": "data/seminary/courses/bth-304.json",
+              "chapter_count": 1,
+              "word_count": 1669
+            },
+            {
+              "id": "mam-02",
+              "code": "BB.02",
+              "title_vi": "Tìm Hiểu Cựu Ước",
+              "title_en": "Understanding the Old Testament",
+              "credits": 3,
+              "bible_ref": {
+                "book": "GEN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-03",
+              "code": "BB.03",
+              "title_vi": "Tìm Hiểu Tân Ước",
+              "title_en": "Understanding the New Testament",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MAT",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-04",
+              "code": "BB.04",
+              "title_vi": "Giải Kinh Nâng Cao",
+              "title_en": "Advanced Biblical Hermeneutics",
+              "credits": 3,
+              "local_course_id": "bth-206",
+              "course_file": "data/seminary/courses/bth-206.json",
+              "chapter_count": 8,
+              "word_count": 44492,
+              "author": "T. Norton Sterrett"
+            },
+            {
+              "id": "mam-05",
+              "code": "BB.05",
+              "title_vi": "Chức Vụ Chăn Bầy",
+              "title_en": "Pastoral Ministry",
+              "credits": 3,
+              "local_course_id": "bth-210",
+              "course_file": "data/seminary/courses/bth-210.json",
+              "chapter_count": 22,
+              "word_count": 131360,
+              "author": "Eleaser E. Javier"
+            },
+            {
+              "id": "mam-06",
+              "code": "BB.06",
+              "title_vi": "Tuyên Đạo Pháp",
+              "title_en": "Homiletics",
+              "credits": 3
+            },
+            {
+              "id": "mam-07",
+              "code": "BB.07",
+              "title_vi": "Thần Học Nhập Môn",
+              "title_en": "Introduction to Theology",
+              "credits": 3
+            },
+            {
+              "id": "mam-08",
+              "code": "BB.08",
+              "title_vi": "Thần Học Cựu Ước",
+              "title_en": "Old Testament Theology",
+              "credits": 3
+            },
+            {
+              "id": "mam-09",
+              "code": "BB.09",
+              "title_vi": "Thần Học Tân Ước",
+              "title_en": "New Testament Theology",
+              "credits": 3
+            },
+            {
+              "id": "mam-10",
+              "code": "BB.10",
+              "title_vi": "Thờ Phượng và Giáo Nghi",
+              "title_en": "Worship and Liturgy",
+              "credits": 3
+            }
           ]
         },
         {
@@ -290,26 +1284,200 @@
           "title": "Những Môn Nhiệm Ý (Tự Chọn)",
           "type": "elective",
           "courses": [
-            { "id": "mam-e01", "code": "TC.01", "title_vi": "Phúc Âm Giăng", "title_en": "The Gospel of John", "credits": 3, "bible_ref": { "book": "JHN", "chapter": 1 } },
-            { "id": "mam-e02", "code": "TC.02", "title_vi": "Thư Cô-rinh-tô I & II", "title_en": "Corinthians I & II", "credits": 3, "bible_ref": { "book": "1CO", "chapter": 1 } },
-            { "id": "mam-e03", "code": "TC.03", "title_vi": "Dịch Thuật Văn Phẩm Cơ Đốc", "title_en": "Translation of Religious Literature", "credits": 3 },
-            { "id": "mam-e04", "code": "TC.04", "title_vi": "Sách Tiên Tri Ê-sai", "title_en": "The Book of Isaiah", "credits": 3, "bible_ref": { "book": "ISA", "chapter": 1 } },
-            { "id": "mam-e05", "code": "TC.05", "title_vi": "Các Sách Lịch Sử", "title_en": "Historical Books", "credits": 3, "bible_ref": { "book": "JOS", "chapter": 1 } },
-            { "id": "mam-e06", "code": "TC.06", "title_vi": "Văn Chương Khôn Ngoan", "title_en": "Wisdom Literature", "credits": 3, "bible_ref": { "book": "PRO", "chapter": 1 } },
-            { "id": "mam-e07", "code": "TC.07", "title_vi": "Lịch Sử Cơ Đốc Thế Giới", "title_en": "Global Christian History", "credits": 3 },
-            { "id": "mam-e08", "code": "TC.08", "title_vi": "Nghiên Cứu Các Hệ Phái", "title_en": "Denominational Study", "credits": 3 },
-            { "id": "mam-e09", "code": "TC.09", "title_vi": "Lịch Sử Cơ Đốc Giáo", "title_en": "History of Christianity", "credits": 3 },
-            { "id": "mam-e10", "code": "TC.10", "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam", "title_en": "History of Christianity in Vietnam", "credits": 3 },
-            { "id": "mam-e11", "code": "TC.11", "title_vi": "Tư Vấn Mục Vụ", "title_en": "Pastoral Care and Counseling", "credits": 3 },
-            { "id": "mam-e12", "code": "TC.12", "title_vi": "Cơ Đốc Giáo Dục", "title_en": "Christian Education", "credits": 3 },
-            { "id": "mam-e13", "code": "TC.13", "title_vi": "Đạo Đức Người Hầu Việc Chúa", "title_en": "Ministerial Ethics", "credits": 3 },
-            { "id": "mam-e14", "code": "TC.14", "title_vi": "Tự Học Về Một Chủ Đề Đặc Biệt", "title_en": "Independent Study on Special Topic", "credits": 3 },
-            { "id": "mam-e15", "code": "TC.15", "title_vi": "Mục Vụ Trong Bối Cảnh Việt Nam", "title_en": "The Vietnamese Contextualized Ministry", "credits": 3 },
-            { "id": "mam-e16", "code": "TC.16", "title_vi": "Lãnh Đạo và Điều Hành Hội Thánh", "title_en": "Church Leadership and Administration", "credits": 3 },
-            { "id": "mam-e17", "code": "TC.17", "title_vi": "Giảng Giải Kinh", "title_en": "Expository Preaching", "credits": 3 },
-            { "id": "mam-e18", "code": "TC.18", "title_vi": "Tôn Giáo Đối Chiếu", "title_en": "Comparative Religions", "credits": 3 },
-            { "id": "mam-e19", "code": "TC.19", "title_vi": "Thần Học Châu Á", "title_en": "Asian Theology", "credits": 3 },
-            { "id": "mam-e20", "code": "TC.20", "title_vi": "Thần Học Hiện Đại", "title_en": "Contemporary Theology", "credits": 3 }
+            {
+              "id": "mam-e01",
+              "code": "TC.01",
+              "title_vi": "Phúc Âm Giăng",
+              "title_en": "The Gospel of John",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JHN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-e02",
+              "code": "TC.02",
+              "title_vi": "Thư Cô-rinh-tô I & II",
+              "title_en": "Corinthians I & II",
+              "credits": 3,
+              "bible_ref": {
+                "book": "1CO",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-e03",
+              "code": "TC.03",
+              "title_vi": "Dịch Thuật Văn Phẩm Cơ Đốc",
+              "title_en": "Translation of Religious Literature",
+              "credits": 3
+            },
+            {
+              "id": "mam-e04",
+              "code": "TC.04",
+              "title_vi": "Sách Tiên Tri Ê-sai",
+              "title_en": "The Book of Isaiah",
+              "credits": 3,
+              "bible_ref": {
+                "book": "ISA",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-e05",
+              "code": "TC.05",
+              "title_vi": "Các Sách Lịch Sử",
+              "title_en": "Historical Books",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JOS",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-e06",
+              "code": "TC.06",
+              "title_vi": "Văn Chương Khôn Ngoan",
+              "title_en": "Wisdom Literature",
+              "credits": 3,
+              "bible_ref": {
+                "book": "PRO",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "mam-e07",
+              "code": "TC.07",
+              "title_vi": "Lịch Sử Cơ Đốc Thế Giới",
+              "title_en": "Global Christian History",
+              "credits": 3,
+              "local_course_id": "bth-306",
+              "course_file": "data/seminary/courses/bth-306.json",
+              "chapter_count": 28,
+              "word_count": 161374
+            },
+            {
+              "id": "mam-e08",
+              "code": "TC.08",
+              "title_vi": "Nghiên Cứu Các Hệ Phái",
+              "title_en": "Denominational Study",
+              "credits": 3
+            },
+            {
+              "id": "mam-e09",
+              "code": "TC.09",
+              "title_vi": "Lịch Sử Cơ Đốc Giáo",
+              "title_en": "History of Christianity",
+              "credits": 3,
+              "local_course_id": "bth-306",
+              "course_file": "data/seminary/courses/bth-306.json",
+              "chapter_count": 28,
+              "word_count": 161374
+            },
+            {
+              "id": "mam-e10",
+              "code": "TC.10",
+              "title_vi": "Lịch Sử Cơ Đốc Giáo Tại Việt Nam",
+              "title_en": "History of Christianity in Vietnam",
+              "credits": 3,
+              "local_course_id": "bth-305",
+              "course_file": "data/seminary/courses/bth-305.json",
+              "chapter_count": 11,
+              "word_count": 18063
+            },
+            {
+              "id": "mam-e11",
+              "code": "TC.11",
+              "title_vi": "Tư Vấn Mục Vụ",
+              "title_en": "Pastoral Care and Counseling",
+              "credits": 3,
+              "local_course_id": "bth-205",
+              "course_file": "data/seminary/courses/bth-205.json",
+              "chapter_count": 10,
+              "word_count": 57773
+            },
+            {
+              "id": "mam-e12",
+              "code": "TC.12",
+              "title_vi": "Cơ Đốc Giáo Dục",
+              "title_en": "Christian Education",
+              "credits": 3,
+              "local_course_id": "bth-307",
+              "course_file": "data/seminary/courses/bth-307.json",
+              "chapter_count": 26,
+              "word_count": 37399,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "mam-e13",
+              "code": "TC.13",
+              "title_vi": "Đạo Đức Người Hầu Việc Chúa",
+              "title_en": "Ministerial Ethics",
+              "credits": 3,
+              "local_course_id": "bth-203",
+              "course_file": "data/seminary/courses/bth-203.json",
+              "chapter_count": 19,
+              "word_count": 102607
+            },
+            {
+              "id": "mam-e14",
+              "code": "TC.14",
+              "title_vi": "Tự Học Về Một Chủ Đề Đặc Biệt",
+              "title_en": "Independent Study on Special Topic",
+              "credits": 3
+            },
+            {
+              "id": "mam-e15",
+              "code": "TC.15",
+              "title_vi": "Mục Vụ Trong Bối Cảnh Việt Nam",
+              "title_en": "The Vietnamese Contextualized Ministry",
+              "credits": 3
+            },
+            {
+              "id": "mam-e16",
+              "code": "TC.16",
+              "title_vi": "Lãnh Đạo và Điều Hành Hội Thánh",
+              "title_en": "Church Leadership and Administration",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "mam-e17",
+              "code": "TC.17",
+              "title_vi": "Giảng Giải Kinh",
+              "title_en": "Expository Preaching",
+              "credits": 3
+            },
+            {
+              "id": "mam-e18",
+              "code": "TC.18",
+              "title_vi": "Tôn Giáo Đối Chiếu",
+              "title_en": "Comparative Religions",
+              "credits": 3,
+              "local_course_id": "bth-104",
+              "course_file": "data/seminary/courses/bth-104.json",
+              "chapter_count": 14,
+              "word_count": 70007,
+              "author": "Thomas F.Harrison"
+            },
+            {
+              "id": "mam-e19",
+              "code": "TC.19",
+              "title_vi": "Thần Học Châu Á",
+              "title_en": "Asian Theology",
+              "credits": 3
+            },
+            {
+              "id": "mam-e20",
+              "code": "TC.20",
+              "title_vi": "Thần Học Hiện Đại",
+              "title_en": "Contemporary Theology",
+              "credits": 3
+            }
           ]
         },
         {
@@ -317,7 +1485,13 @@
           "title": "Thực Tập Mục Vụ",
           "type": "internship",
           "courses": [
-            { "id": "mam-int01", "code": "TT.01", "title_vi": "Thực Tập Mục Vụ", "title_en": "Internship", "credits": 3 }
+            {
+              "id": "mam-int01",
+              "code": "TT.01",
+              "title_vi": "Thực Tập Mục Vụ",
+              "title_en": "Internship",
+              "credits": 3
+            }
           ]
         }
       ]
@@ -333,7 +1507,6 @@
       "requirement_summary": "Hoàn thành 21 môn • 70 Tín chỉ",
       "required_courses_count": 21,
       "required_credits": 70,
-      "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-ti%E1%BA%BFn-s%C4%A9",
       "description": "Chương trình bậc Tiến Sĩ chuyên sâu cho mục sư và lãnh đạo Hội Thánh (20 học phần chuyên môn × 3 tín chỉ + Luận án Tiến sĩ 10 tín chỉ).",
       "groups": [
         {
@@ -341,27 +1514,196 @@
           "title": "20 Học Phần Chuyên Môn (60 Tín Chỉ) & Luận Án Tiến Sĩ (10 Tín Chỉ)",
           "type": "required",
           "courses": [
-            { "id": "dmin-01", "code": "01", "title_vi": "Cuộc Đời Chúa Giê-xu / Chúa Ba Ngôi", "title_en": "The Life of Jesus Christ / The Trinity", "credits": 3, "bible_ref": { "book": "JHN", "chapter": 1 } },
-            { "id": "dmin-02", "code": "02", "title_vi": "Phương Pháp Nghiên Cứu Thần Học", "title_en": "Theological Research Methodology", "credits": 3 },
-            { "id": "dmin-03", "code": "03", "title_vi": "Phương Pháp Giảng Giải Kinh", "title_en": "Expository Preaching", "credits": 3 },
-            { "id": "dmin-04", "code": "04", "title_vi": "Lịch Sử Giáo Lý Cơ Đốc Giáo", "title_en": "History of Christian Doctrines", "credits": 3 },
-            { "id": "dmin-05", "code": "05", "title_vi": "Thần Học Thực Hành", "title_en": "Theological Ministry", "credits": 3 },
-            { "id": "dmin-06", "code": "06", "title_vi": "Đạo Đức Cơ Đốc Giáo", "title_en": "Christian Ethics", "credits": 3 },
-            { "id": "dmin-07", "code": "07", "title_vi": "Giáo Nghi và Thờ Phượng", "title_en": "Worship and Liturgy", "credits": 3 },
-            { "id": "dmin-08", "code": "08", "title_vi": "Cơ Đốc Giáo Dục", "title_en": "Christian Education", "credits": 3 },
-            { "id": "dmin-09", "code": "09", "title_vi": "Thần Học Kinh Thánh", "title_en": "Biblical Theology", "credits": 3 },
-            { "id": "dmin-10", "code": "10", "title_vi": "Quản Trị Hội Thánh", "title_en": "Church Administration", "credits": 3 },
-            { "id": "dmin-11", "code": "11", "title_vi": "Đào Tạo Môn Đồ", "title_en": "Discipleship Training", "credits": 3 },
-            { "id": "dmin-12", "code": "12", "title_vi": "Rao Giảng và Truyền Thông", "title_en": "Preaching and Communication Theory", "credits": 3 },
-            { "id": "dmin-13", "code": "13", "title_vi": "Thánh Chức Mục Vụ", "title_en": "Pastoral Ministry", "credits": 3 },
-            { "id": "dmin-14", "code": "14", "title_vi": "Thư Tín Mục Vụ", "title_en": "Pastoral Epistles", "credits": 3, "bible_ref": { "book": "1TI", "chapter": 1 } },
-            { "id": "dmin-15", "code": "15", "title_vi": "Tâm Vấn Mục Vụ", "title_en": "Pastoral Counseling", "credits": 3 },
-            { "id": "dmin-16", "code": "16", "title_vi": "Biện Giải", "title_en": "Apologetics", "credits": 3 },
-            { "id": "dmin-17", "code": "17", "title_vi": "Lãnh Đạo Thuộc Linh", "title_en": "Spiritual Leadership", "credits": 3 },
-            { "id": "dmin-18", "code": "18", "title_vi": "Tiếng Anh Thần Học", "title_en": "Theological English", "credits": 3 },
-            { "id": "dmin-19", "code": "19", "title_vi": "Tiếng Hy-lạp Cơ Bản", "title_en": "Basic Greek", "credits": 3 },
-            { "id": "dmin-20", "code": "20", "title_vi": "Tiếng Hê-bơ-rơ Cơ Bản", "title_en": "Basic Hebrew", "credits": 3 },
-            { "id": "dmin-21", "code": "21", "title_vi": "Luận Án Tiến Sĩ", "title_en": "Dissertation", "credits": 10, "is_dissertation": true }
+            {
+              "id": "dmin-01",
+              "code": "01",
+              "title_vi": "Cuộc Đời Chúa Giê-xu / Chúa Ba Ngôi",
+              "title_en": "The Life of Jesus Christ / The Trinity",
+              "credits": 3,
+              "bible_ref": {
+                "book": "JHN",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "dmin-02",
+              "code": "02",
+              "title_vi": "Phương Pháp Nghiên Cứu Thần Học",
+              "title_en": "Theological Research Methodology",
+              "credits": 3,
+              "local_course_id": "bth-304",
+              "course_file": "data/seminary/courses/bth-304.json",
+              "chapter_count": 1,
+              "word_count": 1669
+            },
+            {
+              "id": "dmin-03",
+              "code": "03",
+              "title_vi": "Phương Pháp Giảng Giải Kinh",
+              "title_en": "Expository Preaching",
+              "credits": 3
+            },
+            {
+              "id": "dmin-04",
+              "code": "04",
+              "title_vi": "Lịch Sử Giáo Lý Cơ Đốc Giáo",
+              "title_en": "History of Christian Doctrines",
+              "credits": 3
+            },
+            {
+              "id": "dmin-05",
+              "code": "05",
+              "title_vi": "Thần Học Thực Hành",
+              "title_en": "Theological Ministry",
+              "credits": 3
+            },
+            {
+              "id": "dmin-06",
+              "code": "06",
+              "title_vi": "Đạo Đức Cơ Đốc Giáo",
+              "title_en": "Christian Ethics",
+              "credits": 3,
+              "local_course_id": "bth-203",
+              "course_file": "data/seminary/courses/bth-203.json",
+              "chapter_count": 19,
+              "word_count": 102607
+            },
+            {
+              "id": "dmin-07",
+              "code": "07",
+              "title_vi": "Giáo Nghi và Thờ Phượng",
+              "title_en": "Worship and Liturgy",
+              "credits": 3
+            },
+            {
+              "id": "dmin-08",
+              "code": "08",
+              "title_vi": "Cơ Đốc Giáo Dục",
+              "title_en": "Christian Education",
+              "credits": 3,
+              "local_course_id": "bth-307",
+              "course_file": "data/seminary/courses/bth-307.json",
+              "chapter_count": 26,
+              "word_count": 37399,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "dmin-09",
+              "code": "09",
+              "title_vi": "Thần Học Kinh Thánh",
+              "title_en": "Biblical Theology",
+              "credits": 3
+            },
+            {
+              "id": "dmin-10",
+              "code": "10",
+              "title_vi": "Quản Trị Hội Thánh",
+              "title_en": "Church Administration",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "dmin-11",
+              "code": "11",
+              "title_vi": "Đào Tạo Môn Đồ",
+              "title_en": "Discipleship Training",
+              "credits": 3
+            },
+            {
+              "id": "dmin-12",
+              "code": "12",
+              "title_vi": "Rao Giảng và Truyền Thông",
+              "title_en": "Preaching and Communication Theory",
+              "credits": 3
+            },
+            {
+              "id": "dmin-13",
+              "code": "13",
+              "title_vi": "Thánh Chức Mục Vụ",
+              "title_en": "Pastoral Ministry",
+              "credits": 3,
+              "local_course_id": "bth-210",
+              "course_file": "data/seminary/courses/bth-210.json",
+              "chapter_count": 22,
+              "word_count": 131360,
+              "author": "Eleaser E. Javier"
+            },
+            {
+              "id": "dmin-14",
+              "code": "14",
+              "title_vi": "Thư Tín Mục Vụ",
+              "title_en": "Pastoral Epistles",
+              "credits": 3,
+              "bible_ref": {
+                "book": "1TI",
+                "chapter": 1
+              }
+            },
+            {
+              "id": "dmin-15",
+              "code": "15",
+              "title_vi": "Tâm Vấn Mục Vụ",
+              "title_en": "Pastoral Counseling",
+              "credits": 3,
+              "local_course_id": "bth-205",
+              "course_file": "data/seminary/courses/bth-205.json",
+              "chapter_count": 10,
+              "word_count": 57773
+            },
+            {
+              "id": "dmin-16",
+              "code": "16",
+              "title_vi": "Biện Giải",
+              "title_en": "Apologetics",
+              "credits": 3,
+              "local_course_id": "bth-108",
+              "course_file": "data/seminary/courses/bth-108.json",
+              "chapter_count": 8,
+              "word_count": 42258
+            },
+            {
+              "id": "dmin-17",
+              "code": "17",
+              "title_vi": "Lãnh Đạo Thuộc Linh",
+              "title_en": "Spiritual Leadership",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "dmin-18",
+              "code": "18",
+              "title_vi": "Tiếng Anh Thần Học",
+              "title_en": "Theological English",
+              "credits": 3
+            },
+            {
+              "id": "dmin-19",
+              "code": "19",
+              "title_vi": "Tiếng Hy-lạp Cơ Bản",
+              "title_en": "Basic Greek",
+              "credits": 3
+            },
+            {
+              "id": "dmin-20",
+              "code": "20",
+              "title_vi": "Tiếng Hê-bơ-rơ Cơ Bản",
+              "title_en": "Basic Hebrew",
+              "credits": 3
+            },
+            {
+              "id": "dmin-21",
+              "code": "21",
+              "title_vi": "Luận Án Tiến Sĩ",
+              "title_en": "Dissertation",
+              "credits": 10,
+              "is_dissertation": true
+            }
           ]
         }
       ]
@@ -377,7 +1719,6 @@
       "requirement_summary": "Hoàn thành 21 môn • 70 Tín chỉ",
       "required_courses_count": 21,
       "required_credits": 70,
-      "source_url": "https://sites.google.com/site/codocnhandn/gi%E1%BB%9Bi-thi%E1%BB%87u/vi%E1%BB%87n-th%E1%BA%A7n-h%E1%BB%8Dc/gi%C3%A1o-tr%C3%ACnh-ti%E1%BA%BFn-s%C4%A9",
       "description": "Chương trình bậc Tiến Sĩ chuyên ngành Cơ-Đốc Giáo Dục dành cho giảng viên, nhà giáo dục Cơ Đốc và lãnh đạo đào tạo môn đồ (20 học phần × 3 tín chỉ + Luận án 10 tín chỉ).",
       "groups": [
         {
@@ -385,27 +1726,188 @@
           "title": "20 Học Phần Chuyên Môn (60 Tín Chỉ) & Luận Án Tiến Sĩ (10 Tín Chỉ)",
           "type": "required",
           "courses": [
-            { "id": "dce-01", "code": "01", "title_vi": "Giê-xu Christ Người Thầy Vĩ Đại", "title_en": "Jesus Christ is the Great Teacher", "credits": 3, "bible_ref": { "book": "MAT", "chapter": 5 } },
-            { "id": "dce-02", "code": "02", "title_vi": "Phương Pháp Nghiên Cứu Thần Học", "title_en": "Theological Research Methodology", "credits": 3 },
-            { "id": "dce-03", "code": "03", "title_vi": "Thông Diễn Kinh Thánh", "title_en": "Biblical Hermeneutics", "credits": 3 },
-            { "id": "dce-04", "code": "04", "title_vi": "Thần Học Kinh Thánh", "title_en": "Biblical Theology", "credits": 3 },
-            { "id": "dce-05", "code": "05", "title_vi": "Đạo Đức Cơ Đốc Giáo", "title_en": "Christian Ethics", "credits": 3 },
-            { "id": "dce-06", "code": "06", "title_vi": "Đào Tạo Môn Đồ", "title_en": "Discipleship Training", "credits": 3 },
-            { "id": "dce-07", "code": "07", "title_vi": "Triết Lý Giáo Dục Cơ Đốc Giáo", "title_en": "Philosophy of Christian Education", "credits": 3 },
-            { "id": "dce-08", "code": "08", "title_vi": "Lịch Sử Giáo Dục Cơ Đốc", "title_en": "History of Christian Education", "credits": 3 },
-            { "id": "dce-09", "code": "09", "title_vi": "Nguyên Tắc Giảng Dạy", "title_en": "Principles of Teaching", "credits": 3 },
-            { "id": "dce-10", "code": "10", "title_vi": "Tâm Vấn Kinh Thánh", "title_en": "Biblical Counseling", "credits": 3 },
-            { "id": "dce-11", "code": "11", "title_vi": "Cơ Đốc Giáo Dục Mục Vụ", "title_en": "Christian Educational Ministry", "credits": 3 },
-            { "id": "dce-12", "code": "12", "title_vi": "Gia Đình Cơ Đốc Giáo", "title_en": "Christian Family", "credits": 3 },
-            { "id": "dce-13", "code": "13", "title_vi": "Cơ Đốc Học và Cứu Rỗi Học", "title_en": "Christology and Soteriology", "credits": 3 },
-            { "id": "dce-14", "code": "14", "title_vi": "Quản Trị Đại Học", "title_en": "University Administration", "credits": 3 },
-            { "id": "dce-15", "code": "15", "title_vi": "Nghệ Thuật Nói Trước Công Chúng", "title_en": "Art of Public Speaking", "credits": 3 },
-            { "id": "dce-16", "code": "16", "title_vi": "Biện Giải", "title_en": "Apologetics", "credits": 3 },
-            { "id": "dce-17", "code": "17", "title_vi": "Lãnh Đạo Thuộc Linh", "title_en": "Spiritual Leadership", "credits": 3 },
-            { "id": "dce-18", "code": "18", "title_vi": "Tiếng Anh Thần Học", "title_en": "Theological English", "credits": 3 },
-            { "id": "dce-19", "code": "19", "title_vi": "Tiếng Hy-lạp Cơ Bản", "title_en": "Basic Greek", "credits": 3 },
-            { "id": "dce-20", "code": "20", "title_vi": "Tiếng Hê-bơ-rơ Cơ Bản", "title_en": "Basic Hebrew", "credits": 3 },
-            { "id": "dce-21", "code": "21", "title_vi": "Luận Án Tiến Sĩ", "title_en": "Dissertation", "credits": 10, "is_dissertation": true }
+            {
+              "id": "dce-01",
+              "code": "01",
+              "title_vi": "Giê-xu Christ Người Thầy Vĩ Đại",
+              "title_en": "Jesus Christ is the Great Teacher",
+              "credits": 3,
+              "bible_ref": {
+                "book": "MAT",
+                "chapter": 5
+              }
+            },
+            {
+              "id": "dce-02",
+              "code": "02",
+              "title_vi": "Phương Pháp Nghiên Cứu Thần Học",
+              "title_en": "Theological Research Methodology",
+              "credits": 3,
+              "local_course_id": "bth-304",
+              "course_file": "data/seminary/courses/bth-304.json",
+              "chapter_count": 1,
+              "word_count": 1669
+            },
+            {
+              "id": "dce-03",
+              "code": "03",
+              "title_vi": "Thông Diễn Kinh Thánh",
+              "title_en": "Biblical Hermeneutics",
+              "credits": 3,
+              "local_course_id": "bth-206",
+              "course_file": "data/seminary/courses/bth-206.json",
+              "chapter_count": 8,
+              "word_count": 44492,
+              "author": "T. Norton Sterrett"
+            },
+            {
+              "id": "dce-04",
+              "code": "04",
+              "title_vi": "Thần Học Kinh Thánh",
+              "title_en": "Biblical Theology",
+              "credits": 3
+            },
+            {
+              "id": "dce-05",
+              "code": "05",
+              "title_vi": "Đạo Đức Cơ Đốc Giáo",
+              "title_en": "Christian Ethics",
+              "credits": 3,
+              "local_course_id": "bth-203",
+              "course_file": "data/seminary/courses/bth-203.json",
+              "chapter_count": 19,
+              "word_count": 102607
+            },
+            {
+              "id": "dce-06",
+              "code": "06",
+              "title_vi": "Đào Tạo Môn Đồ",
+              "title_en": "Discipleship Training",
+              "credits": 3
+            },
+            {
+              "id": "dce-07",
+              "code": "07",
+              "title_vi": "Triết Lý Giáo Dục Cơ Đốc Giáo",
+              "title_en": "Philosophy of Christian Education",
+              "credits": 3
+            },
+            {
+              "id": "dce-08",
+              "code": "08",
+              "title_vi": "Lịch Sử Giáo Dục Cơ Đốc",
+              "title_en": "History of Christian Education",
+              "credits": 3
+            },
+            {
+              "id": "dce-09",
+              "code": "09",
+              "title_vi": "Nguyên Tắc Giảng Dạy",
+              "title_en": "Principles of Teaching",
+              "credits": 3
+            },
+            {
+              "id": "dce-10",
+              "code": "10",
+              "title_vi": "Tâm Vấn Kinh Thánh",
+              "title_en": "Biblical Counseling",
+              "credits": 3,
+              "local_course_id": "bth-205",
+              "course_file": "data/seminary/courses/bth-205.json",
+              "chapter_count": 10,
+              "word_count": 57773
+            },
+            {
+              "id": "dce-11",
+              "code": "11",
+              "title_vi": "Cơ Đốc Giáo Dục Mục Vụ",
+              "title_en": "Christian Educational Ministry",
+              "credits": 3,
+              "local_course_id": "bth-307",
+              "course_file": "data/seminary/courses/bth-307.json",
+              "chapter_count": 26,
+              "word_count": 37399,
+              "author": "Viện Thần Học Việt Nam"
+            },
+            {
+              "id": "dce-12",
+              "code": "12",
+              "title_vi": "Gia Đình Cơ Đốc Giáo",
+              "title_en": "Christian Family",
+              "credits": 3
+            },
+            {
+              "id": "dce-13",
+              "code": "13",
+              "title_vi": "Cơ Đốc Học và Cứu Rỗi Học",
+              "title_en": "Christology and Soteriology",
+              "credits": 3
+            },
+            {
+              "id": "dce-14",
+              "code": "14",
+              "title_vi": "Quản Trị Đại Học",
+              "title_en": "University Administration",
+              "credits": 3
+            },
+            {
+              "id": "dce-15",
+              "code": "15",
+              "title_vi": "Nghệ Thuật Nói Trước Công Chúng",
+              "title_en": "Art of Public Speaking",
+              "credits": 3
+            },
+            {
+              "id": "dce-16",
+              "code": "16",
+              "title_vi": "Biện Giải",
+              "title_en": "Apologetics",
+              "credits": 3,
+              "local_course_id": "bth-108",
+              "course_file": "data/seminary/courses/bth-108.json",
+              "chapter_count": 8,
+              "word_count": 42258
+            },
+            {
+              "id": "dce-17",
+              "code": "17",
+              "title_vi": "Lãnh Đạo Thuộc Linh",
+              "title_en": "Spiritual Leadership",
+              "credits": 3,
+              "local_course_id": "bth-202",
+              "course_file": "data/seminary/courses/bth-202.json",
+              "chapter_count": 15,
+              "word_count": 76449
+            },
+            {
+              "id": "dce-18",
+              "code": "18",
+              "title_vi": "Tiếng Anh Thần Học",
+              "title_en": "Theological English",
+              "credits": 3
+            },
+            {
+              "id": "dce-19",
+              "code": "19",
+              "title_vi": "Tiếng Hy-lạp Cơ Bản",
+              "title_en": "Basic Greek",
+              "credits": 3
+            },
+            {
+              "id": "dce-20",
+              "code": "20",
+              "title_vi": "Tiếng Hê-bơ-rơ Cơ Bản",
+              "title_en": "Basic Hebrew",
+              "credits": 3
+            },
+            {
+              "id": "dce-21",
+              "code": "21",
+              "title_vi": "Luận Án Tiến Sĩ",
+              "title_en": "Dissertation",
+              "credits": 10,
+              "is_dissertation": true
+            }
           ]
         }
       ]

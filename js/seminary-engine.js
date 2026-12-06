@@ -1,18 +1,22 @@
 /* ==========================================================================
    LOGOS MULTIVERSE - SEMINARY ENGINE (VIỆN THÁNH KINH THẦN HỌC)
    Quản lý & hiển thị chương trình đào tạo Cử Nhân, Cao Học & Tiến Sĩ Thần Học
-   Nguồn chương trình: Viện Thần Học Khải Tượng (Vision International University)
+   + Trình Đọc Giáo Trình Nội Bộ (100% dữ liệu tại chỗ — 0 chuyển tiếp trang ngoài)
    ========================================================================== */
 
 const PROGRESS_STORAGE_KEY = 'logos_seminary_progress_v1';
+const FONT_SIZE_STORAGE_KEY = 'logos_seminary_reader_font_v1';
 
 class SeminaryEngine {
   constructor() {
     this.data = null;
+    this.courseCache = {};
     this.activeTab = 'overview'; // 'overview' | 'bth' | 'mdiv' | 'mam' | 'dmin' | 'dce'
+    this.activeReaderCourse = null; // { courseMeta, payload, chapterIndex }
     this.searchQuery = '';
     this.onlyWithResources = false;
     this.completedCourseIds = this.loadProgress();
+    this.readerFontSize = this.loadReaderFontSize();
   }
 
   async loadData() {
@@ -25,6 +29,37 @@ class SeminaryEngine {
       }
     } catch (e) {
       console.error('Không thể tải dữ liệu Viện Thánh Kinh Thần Học:', e);
+    }
+    return null;
+  }
+
+  async loadCourseContent(localCourseId, courseFile = null) {
+    if (!localCourseId) return null;
+    if (this.courseCache[localCourseId]) return this.courseCache[localCourseId];
+    const url = courseFile || `data/seminary/courses/${localCourseId}.json`;
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        const payload = await res.json();
+        this.courseCache[localCourseId] = payload;
+        return payload;
+      }
+    } catch (e) {
+      console.error(`Không thể tải giáo trình nội bộ ${localCourseId}:`, e);
+    }
+    return null;
+  }
+
+  findCourseMetaById(courseOrLocalId) {
+    if (!this.data || !Array.isArray(this.data.programs)) return null;
+    for (const p of this.data.programs) {
+      for (const g of p.groups || []) {
+        for (const c of g.courses || []) {
+          if (c.id === courseOrLocalId || c.local_course_id === courseOrLocalId) {
+            return { program: p, group: g, course: c };
+          }
+        }
+      }
     }
     return null;
   }
@@ -47,6 +82,26 @@ class SeminaryEngine {
     } catch (e) {
       // Ignore storage quota errors
     }
+  }
+
+  loadReaderFontSize() {
+    try {
+      if (typeof localStorage === 'undefined') return 17;
+      const val = parseInt(localStorage.getItem(FONT_SIZE_STORAGE_KEY), 10);
+      return (val >= 14 && val <= 24) ? val : 17;
+    } catch (e) {
+      return 17;
+    }
+  }
+
+  adjustReaderFontSize(delta) {
+    this.readerFontSize = Math.max(14, Math.min(24, this.readerFontSize + delta));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(this.readerFontSize));
+      }
+    } catch (e) {}
+    return this.readerFontSize;
   }
 
   toggleCourseCompleted(courseId) {
@@ -72,17 +127,17 @@ class SeminaryEngine {
 
   getProgramStats(program) {
     if (!program || !Array.isArray(program.groups)) {
-      return { totalListed: 0, resourceCount: 0, completedCount: 0, completedCredits: 0 };
+      return { totalListed: 0, localCourseCount: 0, completedCount: 0, completedCredits: 0 };
     }
     let totalListed = 0;
-    let resourceCount = 0;
+    let localCourseCount = 0;
     let completedCount = 0;
     let completedCredits = 0;
 
     program.groups.forEach(g => {
       (g.courses || []).forEach(c => {
         totalListed++;
-        if (c.resource_url) resourceCount++;
+        if (c.local_course_id) localCourseCount++;
         if (this.completedCourseIds.has(c.id)) {
           completedCount++;
           completedCredits += (c.credits || 3);
@@ -90,46 +145,55 @@ class SeminaryEngine {
       });
     });
 
-    return { totalListed, resourceCount, completedCount, completedCredits };
+    return { totalListed, localCourseCount, completedCount, completedCredits };
   }
 
   getGlobalStats() {
     if (!this.data || !Array.isArray(this.data.programs)) {
-      return { programCount: 0, totalCourses: 0, resourceCount: 0, completedCount: 0 };
+      return { programCount: 0, totalCourses: 0, localCourseCount: 0, uniqueTextbooks: 0, completedCount: 0 };
     }
     let totalCourses = 0;
-    let resourceCount = 0;
+    let localCourseCount = 0;
     let completedCount = 0;
+    const uniqueLocalIds = new Set();
+
     this.data.programs.forEach(p => {
       const s = this.getProgramStats(p);
       totalCourses += s.totalListed;
-      resourceCount += s.resourceCount;
+      localCourseCount += s.localCourseCount;
       completedCount += s.completedCount;
+      (p.groups || []).forEach(g => {
+        (g.courses || []).forEach(c => {
+          if (c.local_course_id) uniqueLocalIds.add(c.local_course_id);
+        });
+      });
     });
+
     return {
       programCount: this.data.programs.length,
       totalCourses,
-      resourceCount,
+      localCourseCount,
+      uniqueTextbooks: uniqueLocalIds.size,
       completedCount
     };
   }
 
-  matchesCourse(course, query, onlyWithResources = false) {
-    if (onlyWithResources && !course.resource_url) return false;
+  matchesCourse(course, query, onlyWithLocal = false) {
+    if (onlyWithLocal && !course.local_course_id) return false;
     const q = (query || '').trim();
     if (!q) return true;
     const qNorm = this.normalizeText(q);
-    const haystack = this.normalizeText(`${course.code || ''} ${course.title_vi || ''} ${course.title_en || ''}`);
+    const haystack = this.normalizeText(`${course.code || ''} ${course.title_vi || ''} ${course.title_en || ''} ${course.author || ''}`);
     return haystack.includes(qNorm);
   }
 
-  searchAcrossAllPrograms(query, onlyWithResources = false) {
+  searchAcrossAllPrograms(query, onlyWithLocal = false) {
     if (!this.data || !Array.isArray(this.data.programs)) return [];
     const results = [];
     this.data.programs.forEach(program => {
       (program.groups || []).forEach(group => {
         (group.courses || []).forEach(course => {
-          if (this.matchesCourse(course, query, onlyWithResources)) {
+          if (this.matchesCourse(course, query, onlyWithLocal)) {
             results.push({ program, group, course });
           }
         });
@@ -153,10 +217,10 @@ class SeminaryEngine {
       ? `<span class="sem-course-prog-pill" style="--prog-color: ${programBadge.color};">${this.escapeHtml(programBadge.label)}</span>`
       : '';
 
-    const resourceBtn = course.resource_url
-      ? `<a href="${this.escapeHtml(course.resource_url)}" target="_blank" rel="noopener noreferrer" class="sem-action-btn sem-btn-resource" title="Mở giáo trình tham khảo gốc">
-           <i class="fa-solid fa-file-lines"></i> <span>Giáo trình</span>
-         </a>`
+    const localBtn = course.local_course_id
+      ? `<button type="button" class="sem-action-btn sem-btn-read-local" data-read-course="${this.escapeHtml(course.id)}" data-local-course="${this.escapeHtml(course.local_course_id)}" data-course-file="${this.escapeHtml(course.course_file || '')}" title="Đọc trọn bộ giáo trình ngay trên Kinh Thánh Logos">
+           <i class="fa-solid fa-book-open-reader"></i> <span>Đọc Giáo Trình${course.chapter_count > 1 ? ` (${course.chapter_count} chương)` : ''}</span>
+         </button>`
       : '';
 
     const bibleBtn = course.bible_ref
@@ -176,8 +240,13 @@ class SeminaryEngine {
         <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Hỏi AI</span>
       </button>`;
 
+    const metaSubParts = [];
+    if (course.title_en) metaSubParts.push(this.escapeHtml(course.title_en));
+    if (course.author) metaSubParts.push(`Tác giả: ${this.escapeHtml(course.author)}`);
+    if (course.word_count) metaSubParts.push(`${course.word_count.toLocaleString('vi-VN')} từ`);
+
     return `
-      <div class="sem-course-row ${isDone ? 'is-completed' : ''} ${course.is_dissertation ? 'is-dissertation' : ''}" data-course-id="${course.id}">
+      <div class="sem-course-row ${isDone ? 'is-completed' : ''} ${course.is_dissertation ? 'is-dissertation' : ''} ${course.local_course_id ? 'has-local-book' : ''}" data-course-id="${course.id}">
         <label class="sem-course-check" title="Đánh dấu đã học xong môn này">
           <input type="checkbox" class="sem-course-checkbox" data-course-id="${course.id}" ${isDone ? 'checked' : ''}>
           <span class="sem-check-box"><i class="fa-solid fa-check"></i></span>
@@ -189,13 +258,143 @@ class SeminaryEngine {
             ${progPill}
             <span class="sem-course-credits">${creditsLabel}</span>
           </div>
-          ${course.title_en ? `<div class="sem-course-title-en">${this.escapeHtml(course.title_en)}</div>` : ''}
+          ${metaSubParts.length ? `<div class="sem-course-title-en">${metaSubParts.join(' &bull; ')}</div>` : ''}
         </div>
         <div class="sem-course-actions">
-          ${resourceBtn}
+          ${localBtn}
           ${bibleBtn}
           ${surveyBtn}
           ${aiBtn}
+        </div>
+      </div>
+    `;
+  }
+
+  // Trình Đọc Giáo Trình Nội Bộ (Built-in Seminary Textbook Reader — Zero External Redirects)
+  renderCourseReaderHTML() {
+    const active = this.activeReaderCourse;
+    if (!active || !active.payload) {
+      return `
+        <div class="sem-loading-box">
+          <i class="fa-solid fa-spinner fa-spin"></i> Đang tải nội dung giáo trình...
+        </div>
+      `;
+    }
+
+    const { courseMeta, payload, chapterIndex = 0 } = active;
+    const chapters = payload.chapters || [];
+    const safeIdx = Math.max(0, Math.min(chapters.length - 1, chapterIndex));
+    const currentChapter = chapters[safeIdx] || { id: 'ch-1', title: payload.title_vi, blocks: [] };
+    const courseId = courseMeta?.course?.id || payload.id;
+    const isDone = this.completedCourseIds.has(courseId);
+
+    const tocItemsHTML = chapters.map((ch, idx) => `
+      <button type="button" class="sem-toc-item ${idx === safeIdx ? 'active' : ''}" data-sem-ch-idx="${idx}">
+        <span class="sem-toc-num">${idx + 1}</span>
+        <span class="sem-toc-title">${this.escapeHtml(ch.title)}</span>
+      </button>
+    `).join('');
+
+    const mobileChapterOptionsHTML = chapters.map((ch, idx) => `
+      <option value="${idx}" ${idx === safeIdx ? 'selected' : ''}>${idx + 1}. ${this.escapeHtml(ch.title)}</option>
+    `).join('');
+
+    const blocksHTML = (currentChapter.blocks || []).map(b => {
+      const txt = this.escapeHtml(b.text);
+      if (b.type === 'h2') return `<h2 class="sem-reader-h2">${txt}</h2>`;
+      if (b.type === 'h3') return `<h3 class="sem-reader-h3">${txt}</h3>`;
+      if (b.type === 'li') return `<p class="sem-reader-li"><i class="fa-solid fa-angle-right"></i> <span>${txt}</span></p>`;
+      return `<p class="sem-reader-p">${txt}</p>`;
+    }).join('');
+
+    const bibleBtn = courseMeta?.course?.bible_ref
+      ? `<button type="button" class="sem-reader-tool-btn" id="sem-reader-open-bible-btn" data-book="${courseMeta.course.bible_ref.book}" data-ch="${courseMeta.course.bible_ref.chapter || 1}">
+           <i class="fa-solid fa-book-bible"></i> Đọc Kinh Thánh
+         </button>`
+      : '';
+
+    const aiPrompt = `Tôi đang học giáo trình "${payload.title_vi}" — phần "${currentChapter.title}". Hãy giúp tôi tóm tắt các ý thần học cốt lõi, câu Kinh Thánh nền tảng theo Quy Tắc Tam Kỳ và bài học áp dụng thực tiễn.`;
+
+    return `
+      <div class="sem-reader-page animate-fade-in">
+        <!-- Thanh điều hướng trên cùng -->
+        <div class="sem-reader-topbar">
+          <button type="button" class="sem-reader-back-btn" id="sem-reader-back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại chương trình đào tạo
+          </button>
+          <div class="sem-reader-tools">
+            <button type="button" class="sem-reader-tool-btn" id="sem-reader-font-dec" title="Thu nhỏ cỡ chữ">A-</button>
+            <span class="sem-reader-font-val">${this.readerFontSize}px</span>
+            <button type="button" class="sem-reader-tool-btn" id="sem-reader-font-inc" title="Phóng to cỡ chữ">A+</button>
+            ${bibleBtn}
+            <button type="button" class="sem-reader-tool-btn sem-reader-ai-btn" data-ai-prompt="${this.escapeHtml(aiPrompt)}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Hỏi AI chương này
+            </button>
+            <button type="button" class="sem-reader-tool-btn sem-reader-done-btn ${isDone ? 'is-done' : ''}" id="sem-reader-toggle-done" data-course-id="${this.escapeHtml(courseId)}">
+              <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i>
+              <span>${isDone ? 'Đã hoàn thành môn' : 'Đánh dấu hoàn thành'}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thông tin đầu sách giáo trình -->
+        <header class="sem-reader-header">
+          <div class="sem-reader-badges">
+            <span class="sem-reader-pill-local"><i class="fa-solid fa-book-open-reader"></i> Giáo Trình Nội Bộ Kinh Thánh Logos</span>
+            ${courseMeta?.program ? `<span class="sem-reader-pill-prog">${this.escapeHtml(courseMeta.program.short_label)}</span>` : ''}
+            <span class="sem-reader-pill-stat">${chapters.length} phần/chương &bull; ${(payload.word_count || 0).toLocaleString('vi-VN')} từ</span>
+          </div>
+          <h1>${this.escapeHtml(payload.title_vi)}</h1>
+          ${payload.title_en ? `<div class="sem-reader-en">${this.escapeHtml(payload.title_en)}</div>` : ''}
+          ${payload.author ? `<div class="sem-reader-author"><i class="fa-solid fa-feather-pointed"></i> Biên soạn / Tác giả: <strong>${this.escapeHtml(payload.author)}</strong></div>` : ''}
+        </header>
+
+        <!-- Bộ chọn chương nhanh cho Mobile -->
+        ${chapters.length > 1 ? `
+          <div class="sem-reader-mobile-toc">
+            <label for="sem-mobile-chapter-select"><i class="fa-solid fa-list-ol"></i> Chọn phần / chương (${safeIdx + 1}/${chapters.length}):</label>
+            <select id="sem-mobile-chapter-select" class="sem-mobile-chapter-select">
+              ${mobileChapterOptionsHTML}
+            </select>
+          </div>
+        ` : ''}
+
+        <!-- Bố cục 2 cột: Mục Lục + Nội Dung Đọc -->
+        <div class="sem-reader-grid ${chapters.length <= 1 ? 'single-col' : ''}">
+          ${chapters.length > 1 ? `
+            <aside class="sem-reader-sidebar" aria-label="Mục lục giáo trình">
+              <div class="sem-toc-header">
+                <i class="fa-solid fa-list-ul"></i> Mục Lục Giáo Trình (${chapters.length})
+              </div>
+              <div class="sem-toc-list">
+                ${tocItemsHTML}
+              </div>
+            </aside>
+          ` : ''}
+
+          <article class="sem-reader-article" id="sem-reader-article" style="font-size: ${this.readerFontSize}px;">
+            <div class="sem-chapter-banner">
+              <span class="sem-chapter-step-tag">Phần ${safeIdx + 1} / ${chapters.length}</span>
+              <h2>${this.escapeHtml(currentChapter.title)}</h2>
+            </div>
+
+            <div class="sem-reader-body">
+              ${blocksHTML || '<p class="sem-reader-p">Nội dung đang được cập nhật.</p>'}
+            </div>
+
+            <!-- Điều hướng Chương Trước / Sau -->
+            ${chapters.length > 1 ? `
+              <nav class="sem-chapter-nav" aria-label="Chuyển chương giáo trình">
+                <button type="button" class="sem-ch-nav-btn" data-sem-ch-idx="${safeIdx - 1}" ${safeIdx <= 0 ? 'disabled' : ''}>
+                  <i class="fa-solid fa-chevron-left"></i> Phần trước
+                </button>
+                <span class="sem-ch-nav-pos">Trang ${safeIdx + 1} / ${chapters.length}</span>
+                <button type="button" class="sem-ch-nav-btn primary" data-sem-ch-idx="${safeIdx + 1}" ${safeIdx >= chapters.length - 1 ? 'disabled' : ''}>
+                  Phần tiếp theo <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </nav>
+            ` : ''}
+          </article>
         </div>
       </div>
     `;
@@ -248,7 +447,7 @@ class SeminaryEngine {
           <p class="sem-prog-card-desc">${this.escapeHtml(prog.description)}</p>
           <div class="sem-prog-card-meta">
             <span><i class="fa-solid fa-list-check"></i> ${stats.totalListed} môn trong giáo trình</span>
-            ${stats.resourceCount > 0 ? `<span><i class="fa-solid fa-file-lines"></i> ${stats.resourceCount} giáo trình online</span>` : ''}
+            ${stats.localCourseCount > 0 ? `<span><i class="fa-solid fa-book-open-reader"></i> ${stats.localCourseCount} giáo trình đọc tại chỗ</span>` : ''}
           </div>
           <div class="sem-mini-progress">
             <div class="sem-mini-progress-bar"><span style="width: ${pct}%;"></span></div>
@@ -357,7 +556,7 @@ class SeminaryEngine {
             <div class="sem-prog-badges-row">
               <span class="sem-prog-level-badge">${this.escapeHtml(program.level)}</span>
               <span class="sem-prog-req-pill">${this.escapeHtml(program.requirement_summary)}</span>
-              ${stats.resourceCount > 0 ? `<span class="sem-prog-res-pill"><i class="fa-solid fa-file-lines"></i> ${stats.resourceCount} giáo trình gốc</span>` : ''}
+              ${stats.localCourseCount > 0 ? `<span class="sem-prog-res-pill"><i class="fa-solid fa-book-open-reader"></i> ${stats.localCourseCount} giáo trình đọc trực tiếp</span>` : ''}
             </div>
             <h3><i class="fa-solid ${program.icon}"></i> ${this.escapeHtml(program.title_vi)}</h3>
             <div class="sem-program-en-sub">${this.escapeHtml(program.title_en)}</div>
@@ -375,9 +574,6 @@ class SeminaryEngine {
                 &bull; <strong>${stats.completedCredits}</strong>/${program.required_credits} tín chỉ
               </div>
             </div>
-            <a href="${this.escapeHtml(program.source_url)}" target="_blank" rel="noopener noreferrer" class="sem-source-link-btn">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem trang giáo trình gốc
-            </a>
           </div>
         </div>
 
@@ -422,6 +618,11 @@ class SeminaryEngine {
       `;
     }
 
+    // Nếu học viên đang mở đọc giáo trình nội bộ -> hiển thị Trình Đọc Giáo Trình
+    if (this.activeReaderCourse) {
+      return this.renderCourseReaderHTML();
+    }
+
     const inst = this.data.institution;
     const programs = this.data.programs || [];
     const globalStats = this.getGlobalStats();
@@ -448,13 +649,11 @@ class SeminaryEngine {
 
     return `
       <div class="sem-page-wrapper">
-        <!-- Hero Banner -->
+        <!-- Hero Banner (100% nội bộ, không chuyển tiếp trang ngoài) -->
         <header class="sem-hero-banner">
           <div class="sem-hero-top">
-            <span class="sem-hero-kicker"><i class="fa-solid fa-building-columns"></i> ĐÀO TẠO THẦN HỌC CHÍNH QUY &amp; TỰ HỌC</span>
-            <a href="${this.escapeHtml(inst.source_url)}" target="_blank" rel="noopener noreferrer" class="sem-hero-source-pill">
-              <i class="fa-solid fa-link"></i> Nguồn: Cơ Đốc Nhân / Viện Thần Học
-            </a>
+            <span class="sem-hero-kicker"><i class="fa-solid fa-building-columns"></i> ĐÀO TẠO THẦN HỌC CHÍNH QUY &amp; TỰ HỌC NỘI BỘ</span>
+            <span class="sem-hero-local-pill"><i class="fa-solid fa-shield-check"></i> Toàn bộ giáo trình đọc trực tiếp tại trang</span>
           </div>
           <h1 class="sem-hero-title">${this.escapeHtml(inst.name_vi)}</h1>
           <div class="sem-hero-subtitle">${this.escapeHtml(inst.partner_vi)} &bull; <em>${this.escapeHtml(inst.partner_en)}</em></div>
@@ -470,8 +669,8 @@ class SeminaryEngine {
               <div><strong>${globalStats.totalCourses} Học Phần</strong><span>Kinh Thánh • Thần Học • Mục Vụ</span></div>
             </div>
             <div class="sem-stat-pill">
-              <i class="fa-solid fa-file-lines"></i>
-              <div><strong>${globalStats.resourceCount} Giáo Trình Gốc</strong><span>Tra cứu tài liệu trực tuyến</span></div>
+              <i class="fa-solid fa-book-open-reader"></i>
+              <div><strong>${globalStats.uniqueTextbooks} Bộ Giáo Trình</strong><span>Đọc trực tiếp (${globalStats.localCourseCount} môn liên kết)</span></div>
             </div>
             <div class="sem-stat-pill">
               <i class="fa-solid fa-circle-check"></i>
@@ -511,7 +710,7 @@ class SeminaryEngine {
             </div>
             <label class="sem-resource-filter-toggle">
               <input type="checkbox" id="sem-only-resources-chk" ${this.onlyWithResources ? 'checked' : ''}>
-              <span><i class="fa-solid fa-file-lines"></i> Chỉ hiện môn có giáo trình online (${globalStats.resourceCount})</span>
+              <span><i class="fa-solid fa-book-open-reader"></i> Chỉ hiện môn có giáo trình đọc ngay (${globalStats.localCourseCount})</span>
             </label>
           </div>
         </div>

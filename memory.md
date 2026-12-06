@@ -165,11 +165,11 @@
     - Xây dựng chỉ mục đầy đủ **66 sách / 31.102 câu** (`data/bible-full-index.json`, tải on-demand qua `bibleEngine.loadFullBibleIndex()`) + động cơ `searchImageryAcrossThreeEras()` có bảo vệ ranh giới từ tiếng Việt (`men` không khớp nhầm `a-men`/`mến`), tự động phân loại & đối chiếu trực quan 3 thời kỳ, bấm vào bất kỳ câu nào nhảy thẳng đến phân đoạn gốc.
   - **Kiểm Thử**: Bổ sung `tests/test_three_era_imagery.py`, đạt **238/238 tests Pytest PASS 100%**.
 
-- **Milestone 83 (2026-12-06) - Chuyên Mục Riêng Viện Thánh Kinh Thần Học (v5.0.0)**:
-  - **Yêu Cầu Của Anh Jimmy**: Tạo mục chuyên biệt về **Viện Thánh Kinh Thần Học** tích hợp đầy đủ các chương trình từ `sites.google.com/site/codocnhandn/giới-thiệu/viện-thần-học`.
-  - **Kho Dữ Liệu & Động Cơ Độc Lập (`data/seminary-programs.json` + `js/seminary-engine.js`)**:
-    - Số hóa đầy đủ **Tổng Quan, 9 Mục Tiêu, 3 Trụ Cột Sứ Mạng, Khải Tượng & 3 Nguyên Tắc Hội Thánh Vững Mạnh – Tăng Trưởng** của Viện Thần Học Khải Tượng (*Vision International University*), chỉnh chuẩn toàn bộ lỗi chính tả/đánh số từ trang nguồn.
-    - Tích hợp trọn vẹn **5 Chương Trình Đào Tạo (180 học phần liệt kê, bảo toàn đủ 24 đường dẫn giáo trình gốc)**: **Cử Nhân Thần Học (B.Th. — 46 môn/121 TC, 5 chuyên ngành)**, **Cao Học Thần Học (M.Div. — 30 môn/90 TC)**, **Cao Học Mục Vụ (M.A.M. — 27 môn/81 TC)**, **Tiến Sĩ Mục Vụ (D.Min. — 21 môn/70 TC)** và **Tiến Sĩ Cơ-Đốc Giáo Dục (D.C.E. — 21 môn/70 TC)**.
-    - Tích hợp tìm kiếm song ngữ Việt–Anh tức thì xuyên 5 chương trình, lọc nhanh 24 môn có giáo trình online, tự đánh dấu tiến độ & tín chỉ (`localStorage`), liên kết mở đọc thẳng sách Kinh Thánh / Thánh Kinh Lược Khảo và hỏi **Trợ Lý Thánh Kinh AI** trực tiếp từng môn học.
-    - Gắn điều hướng trên thanh Subnav chính, Mobile Drawer Menu và deep-link `#seminary` / `#vtkth` / `#seminary/{bth|mdiv|mam|dmin|dce}`.
-  - **Kiểm Thử**: Bổ sung `tests/test_seminary_vtkth.py`, đạt **242/242 tests Pytest PASS 100%**.
+- **Milestone 83 (2026-12-06) - Chuyên Mục Viện Thánh Kinh Thần Học & 21 Bộ Giáo Trình Đọc Nội Bộ 100% (v5.1.0)**:
+  - **Yêu Cầu Của Anh Jimmy**: Tạo mục chuyên biệt về **Viện Thánh Kinh Thần Học** tích hợp đủ 5 chương trình, và **sao chép toàn bộ giáo trình về trang mình để học viên đọc trực tiếp — không chuyển tiếp ra trang ngoài**.
+  - **Kho Giáo Trình Nội Bộ (`scripts/import_seminary_courses.py`, `data/seminary/courses/*.json` & `data/seminary-programs.json`)**:
+    - Số hóa trọn vẹn 5 chương trình (B.Th. 46 môn/121 TC, M.Div. 30 môn/90 TC, M.A.M. 27 môn/81 TC, D.Min. 21 môn/70 TC, D.C.E. 21 môn/70 TC) cùng 9 Mục Tiêu, 3 Trụ Cột & Khải Tượng Hội Thánh Vững Mạnh – Tăng Trưởng.
+    - Sao chép cục bộ đầy đủ **21 bộ giáo trình hoàn chỉnh** (10,09 MB, >1,6 triệu từ, chia mục lục chương rõ ràng) liên kết tới **62 môn học** xuyên cả 5 chương trình; gỡ bỏ 100% đường dẫn chuyển tiếp ra ngoài (`sites.google.com` / `tailieu.vn`).
+  - **Trình Đọc Giáo Trình Nội Bộ (`js/seminary-engine.js`, `js/app.js`, `css/components.css`)**:
+    - Tích hợp đọc ngay tại trang (`#seminary/read/{courseId}/{ch}`) có Mục Lục chương bên trái / dropdown Mobile, tăng giảm cỡ chữ (`A-`/`A+`), tích hợp **Logos RefTagger** xem nhanh câu Kinh Thánh ngay trong giáo trình, theo dõi tiến độ tự học (`localStorage`) và nút hỏi Trợ Lý AI từng chương.
+  - **Kiểm Thử**: [test_seminary_vtkth.py](file:///E:/kinhthanh/tests/test_seminary_vtkth.py) khóa vĩnh viễn 0 link ngoài, xác thực đủ 21 file giáo trình & trình đọc nội bộ — **243/243 tests Pytest PASS 100%**.
