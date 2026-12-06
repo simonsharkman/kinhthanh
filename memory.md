@@ -164,3 +164,12 @@
     - Nâng cấp `renderMetaphorCard()` hiển thị đủ 3 khối thời kỳ (`epoch_1_ot`, `epoch_2_incarnation`, `epoch_3_parousia`) kèm nút **"Truy Xuất Toàn Bộ Kinh Thánh"**, sửa lỗi chính tả `rằn chiên` → `ràn chiên`.
     - Xây dựng chỉ mục đầy đủ **66 sách / 31.102 câu** (`data/bible-full-index.json`, tải on-demand qua `bibleEngine.loadFullBibleIndex()`) + động cơ `searchImageryAcrossThreeEras()` có bảo vệ ranh giới từ tiếng Việt (`men` không khớp nhầm `a-men`/`mến`), tự động phân loại & đối chiếu trực quan 3 thời kỳ, bấm vào bất kỳ câu nào nhảy thẳng đến phân đoạn gốc.
   - **Kiểm Thử**: Bổ sung `tests/test_three_era_imagery.py`, đạt **238/238 tests Pytest PASS 100%**.
+
+- **Milestone 83 (2026-12-06) - Chuyên Mục Riêng Viện Thánh Kinh Thần Học (v5.0.0)**:
+  - **Yêu Cầu Của Anh Jimmy**: Tạo mục chuyên biệt về **Viện Thánh Kinh Thần Học** tích hợp đầy đủ các chương trình từ `sites.google.com/site/codocnhandn/giới-thiệu/viện-thần-học`.
+  - **Kho Dữ Liệu & Động Cơ Độc Lập (`data/seminary-programs.json` + `js/seminary-engine.js`)**:
+    - Số hóa đầy đủ **Tổng Quan, 9 Mục Tiêu, 3 Trụ Cột Sứ Mạng, Khải Tượng & 3 Nguyên Tắc Hội Thánh Vững Mạnh – Tăng Trưởng** của Viện Thần Học Khải Tượng (*Vision International University*), chỉnh chuẩn toàn bộ lỗi chính tả/đánh số từ trang nguồn.
+    - Tích hợp trọn vẹn **5 Chương Trình Đào Tạo (180 học phần liệt kê, bảo toàn đủ 24 đường dẫn giáo trình gốc)**: **Cử Nhân Thần Học (B.Th. — 46 môn/121 TC, 5 chuyên ngành)**, **Cao Học Thần Học (M.Div. — 30 môn/90 TC)**, **Cao Học Mục Vụ (M.A.M. — 27 môn/81 TC)**, **Tiến Sĩ Mục Vụ (D.Min. — 21 môn/70 TC)** và **Tiến Sĩ Cơ-Đốc Giáo Dục (D.C.E. — 21 môn/70 TC)**.
+    - Tích hợp tìm kiếm song ngữ Việt–Anh tức thì xuyên 5 chương trình, lọc nhanh 24 môn có giáo trình online, tự đánh dấu tiến độ & tín chỉ (`localStorage`), liên kết mở đọc thẳng sách Kinh Thánh / Thánh Kinh Lược Khảo và hỏi **Trợ Lý Thánh Kinh AI** trực tiếp từng môn học.
+    - Gắn điều hướng trên thanh Subnav chính, Mobile Drawer Menu và deep-link `#seminary` / `#vtkth` / `#seminary/{bth|mdiv|mam|dmin|dce}`.
+  - **Kiểm Thử**: Bổ sung `tests/test_seminary_vtkth.py`, đạt **242/242 tests Pytest PASS 100%**.

@@ -14,6 +14,7 @@ import { blogSystem } from './blog-community.js';
 import { bereaGuardian } from './berea-guardian.js';
 import { devotionCalendarEngine } from './devotion-calendar-engine.js';
 import { quizEngine } from './quiz-engine.js';
+import { seminaryEngine } from './seminary-engine.js';
 import { refTaggerEngine } from './reftagger-engine.js';
 import { soulfulTTSEngine, getVoiceProfile, segmentParagraphIntoSoulfulPhrases } from './soulful-tts-engine.js';
 import { FAV_VERSES_DATA, BIBLE_QUIZ_DATA, RESPONSIVE_READINGS_DATA, BIBLE_STORIES_DATA, BIBLE_DICT_DATA, STRONG_DICT_DATA, BIBLE_BOOK_ORDER_MAP, getChapterAudioUrl } from './portal-data.js';
@@ -361,6 +362,8 @@ class LogosApp {
       view = 'donate';
     } else if (['quiz', 'dokinhthanh', 'onthi', 'tracnghiem'].includes(prefix)) {
       view = 'quiz';
+    } else if (['seminary', 'vtkth', 'vien-thanh-kinh-than-hoc', 'vien-than-hoc', 'than-hoc'].includes(prefix)) {
+      view = 'seminary';
     } else if (['survey', 'tklk', 'luockhao', 'thanh-kinh-luoc-khao', 'luoc-khao'].includes(prefix)) {
       view = 'survey';
       chPart = parts[1];
@@ -421,6 +424,10 @@ class LogosApp {
       }
     } else if (viewName === 'survey') {
       targetHash = this.activeSurveyChapterId ? `#survey/${this.activeSurveyChapterId}` : '#survey';
+    } else if (viewName === 'seminary') {
+      targetHash = (seminaryEngine.activeTab && seminaryEngine.activeTab !== 'overview')
+        ? `#seminary/${seminaryEngine.activeTab}`
+        : '#seminary';
     }
 
     if (window.location.hash === targetHash) return;
@@ -469,6 +476,9 @@ class LogosApp {
       }
 
       // 3. Chuyển View nếu khác
+      if (route.view === 'seminary' && route.subtab && ['overview', 'bth', 'mdiv', 'mam', 'dmin', 'dce'].includes(route.subtab)) {
+        seminaryEngine.activeTab = route.subtab;
+      }
       if (currentView !== route.view) {
         state.setActiveView(route.view);
       } else {
@@ -482,6 +492,8 @@ class LogosApp {
           this.renderTSKView();
         } else if (route.view === 'survey') {
           this.renderSurveyView('all', route.chapter);
+        } else if (route.view === 'seminary') {
+          this.renderSeminaryView(route.subtab || null);
         }
       }
 
@@ -552,6 +564,12 @@ class LogosApp {
         state.setDrawerOpen(false);
       }
       this.renderQuizView();
+    }
+    if (viewName === 'seminary') {
+      if (state.isDrawerOpen) {
+        state.setDrawerOpen(false);
+      }
+      this.renderSeminaryView();
     }
     if (viewName === 'survey') {
       if (state.isDrawerOpen) {
@@ -1825,6 +1843,159 @@ class LogosApp {
     if (container) {
       quizEngine.render(container);
     }
+  }
+
+  // ==========================================================================
+  // VIỆN THÁNH KINH THẦN HỌC (SEMINARY PROGRAMS: B.Th., M.Div., M.A.M., D.Min., D.C.E.)
+  // ==========================================================================
+  async renderSeminaryView(tabId = null) {
+    const container = document.getElementById('seminary-container');
+    if (!container) return;
+
+    if (tabId && ['overview', 'bth', 'mdiv', 'mam', 'dmin', 'dce'].includes(tabId)) {
+      seminaryEngine.activeTab = tabId;
+    }
+
+    if (!seminaryEngine.data) {
+      container.innerHTML = seminaryEngine.renderFullViewHTML();
+      await seminaryEngine.loadData();
+    }
+
+    container.innerHTML = seminaryEngine.renderFullViewHTML();
+    this.bindSeminaryEvents(container);
+  }
+
+  bindSeminaryEvents(container) {
+    if (!container) return;
+
+    const bindDynamicCourseActions = (scopeEl) => {
+      if (!scopeEl) return;
+
+      scopeEl.querySelectorAll('[data-open-program]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const progId = el.dataset.openProgram;
+          if (!progId) return;
+          seminaryEngine.activeTab = progId;
+          this.updateUrlHash('seminary');
+          this.renderSeminaryView(progId);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      scopeEl.querySelectorAll('.sem-course-checkbox').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const courseId = chk.dataset.courseId;
+          const isNowDone = seminaryEngine.toggleCourseCompleted(courseId);
+          const row = chk.closest('.sem-course-row');
+          if (row) row.classList.toggle('is-completed', isNowDone);
+          // Re-render cleanly to update credit/progress counters without jarring scroll
+          const scrollY = window.scrollY;
+          container.innerHTML = seminaryEngine.renderFullViewHTML();
+          this.bindSeminaryEvents(container);
+          window.scrollTo(0, scrollY);
+        });
+      });
+
+      scopeEl.querySelectorAll('.sem-btn-bible').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const book = btn.dataset.book;
+          const ch = parseInt(btn.dataset.ch, 10) || 1;
+          if (book) {
+            this.navigateToPassage(book, ch, 1);
+          }
+        });
+      });
+
+      scopeEl.querySelectorAll('.sem-btn-survey').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const chId = parseInt(btn.dataset.surveyCh, 10) || 1;
+          state.setActiveView('survey');
+          this.renderSurveyChapter(chId);
+        });
+      });
+
+      scopeEl.querySelectorAll('.sem-btn-ai').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const prompt = btn.dataset.aiPrompt;
+          if (prompt && typeof this.openFloatingAI === 'function') {
+            this.openFloatingAI(prompt);
+          }
+        });
+      });
+
+      const clearBtn = scopeEl.querySelector('#sem-clear-search-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          seminaryEngine.searchQuery = '';
+          seminaryEngine.onlyWithResources = false;
+          this.renderSeminaryView();
+        });
+      }
+    };
+
+    // Tab switches
+    container.querySelectorAll('.sem-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextTab = btn.dataset.semTab || 'overview';
+        seminaryEngine.activeTab = nextTab;
+        this.updateUrlHash('seminary');
+        this.renderSeminaryView(nextTab);
+      });
+    });
+
+    // Quick cross-module jump buttons
+    container.querySelectorAll('.sem-quick-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.semJump;
+        if (target) state.setActiveView(target);
+      });
+    });
+
+    // Live search without losing input focus
+    const searchInput = container.querySelector('#sem-course-search-input');
+    const tabContentEl = container.querySelector('#sem-tab-content');
+    const updateBodyOnly = () => {
+      if (!tabContentEl || !seminaryEngine.data) return;
+      const isSearchingOverview = seminaryEngine.activeTab === 'overview' && (seminaryEngine.searchQuery.trim() || seminaryEngine.onlyWithResources);
+      if (isSearchingOverview) {
+        tabContentEl.innerHTML = seminaryEngine.renderGlobalSearchResultsHTML();
+      } else if (seminaryEngine.activeTab === 'overview') {
+        tabContentEl.innerHTML = seminaryEngine.renderOverviewHTML();
+      } else {
+        const prog = (seminaryEngine.data.programs || []).find(p => p.id === seminaryEngine.activeTab);
+        tabContentEl.innerHTML = prog ? seminaryEngine.renderProgramDetailHTML(prog) : seminaryEngine.renderOverviewHTML();
+      }
+      bindDynamicCourseActions(tabContentEl);
+    };
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        seminaryEngine.searchQuery = searchInput.value;
+        updateBodyOnly();
+      });
+    }
+
+    const searchClearX = container.querySelector('#sem-search-x');
+    if (searchClearX) {
+      searchClearX.addEventListener('click', () => {
+        seminaryEngine.searchQuery = '';
+        this.renderSeminaryView();
+      });
+    }
+
+    const onlyResChk = container.querySelector('#sem-only-resources-chk');
+    if (onlyResChk) {
+      onlyResChk.addEventListener('change', () => {
+        seminaryEngine.onlyWithResources = !!onlyResChk.checked;
+        updateBodyOnly();
+      });
+    }
+
+    bindDynamicCourseActions(tabContentEl);
   }
 
   // ==========================================================================

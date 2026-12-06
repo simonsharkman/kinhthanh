@@ -217,12 +217,12 @@
   <link rel="preload" href="css/design-tokens.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/layout.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/components.css?v=4.9.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/components.css?v=5.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/design-tokens.css?v=4.8.0">
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
     <link rel="stylesheet" href="css/layout.css?v=4.8.0">
-    <link rel="stylesheet" href="css/components.css?v=4.9.0">
+    <link rel="stylesheet" href="css/components.css?v=5.0.0">
   </noscript>
 </head>
 <body>
@@ -331,6 +331,7 @@
     <button class="portal-subnav-btn nav-btn" data-view="bible" title="Đọc Kinh Thánh"><i class="fa-solid fa-book-open"></i> Đọc Kinh Thánh</button>
     <button class="portal-subnav-btn nav-btn" data-view="tsk" title="KT Đối Chiếu (TSK)"><i class="fa-solid fa-book-atlas"></i> KT Đối Chiếu</button>
     <button class="portal-subnav-btn nav-btn nav-btn-quiz" data-view="quiz" title="Đố Kinh Thánh & Ôn Thi Viện Thánh Kinh Thần Học (VTKTH)"><i class="fa-solid fa-graduation-cap"></i> Đố Kinh Thánh</button>
+    <button class="portal-subnav-btn nav-btn nav-btn-seminary" data-view="seminary" title="Viện Thánh Kinh Thần Học — Chương trình Cử Nhân, Cao Học & Tiến Sĩ"><i class="fa-solid fa-building-columns"></i> Viện Thánh Kinh Thần Học</button>
     <button class="portal-subnav-btn nav-btn nav-btn-survey" data-view="survey" title="Thánh Kinh Lược Khảo (Halley's Bible Handbook - 114 Chương)"><i class="fa-solid fa-book-bookmark"></i> Thánh Kinh Lược Khảo</button>
     <button class="portal-subnav-btn nav-btn" data-view="blog" title="Blog Chuyên Sâu"><i class="fa-solid fa-feather-pointed"></i> Blog Chuyên Sâu</button>
     <button class="portal-subnav-btn nav-btn" data-view="community" title="Nhánh Cộng Đồng"><i class="fa-solid fa-users"></i> Nhánh Cộng Đồng</button>
@@ -1225,6 +1226,13 @@
     <div id="quiz-view" class="view-panel hidden">
       <div class="quiz-container" id="quiz-container">
         <!-- Render động bởi quiz-engine.js -->
+      </div>
+    </div>
+
+    <!-- View 1.85: Viện Thánh Kinh Thần Học — Chương Trình Cử Nhân, Cao Học & Tiến Sĩ -->
+    <div id="seminary-view" class="view-panel hidden">
+      <div class="seminary-container" id="seminary-container">
+        <!-- Render động bởi seminary-engine.js -->
       </div>
     </div>
 
@@ -2308,6 +2316,11 @@
 
         <div class="mobile-menu-section-title"><i class="fa-solid fa-graduation-cap"></i> HỌC THÁNH KINH & THẦN HỌC</div>
         <div class="mobile-drawer-list">
+          <button class="mobile-drawer-row" data-nav="seminary">
+            <i class="fa-solid fa-building-columns" style="color: var(--accent-gold);"></i>
+            <span>Viện Thánh Kinh Thần Học (Cử Nhân • Cao Học • Tiến Sĩ)</span>
+            <span class="row-badge" style="background: rgba(212,175,55,0.2); color: var(--accent-gold);">Mới</span>
+          </button>
           <button class="mobile-drawer-row" data-nav="quiz">
             <i class="fa-solid fa-graduation-cap" style="color: #f59e0b;"></i>
             <span>Đố Kinh Thánh & Ôn Thi VTKTH</span>
@@ -2590,12 +2603,13 @@
       "./js/berea-guardian.js": "./js/berea-guardian.js?v=4.8.0",
       "./js/devotion-calendar-engine.js": "./js/devotion-calendar-engine.js?v=4.8.0",
       "./js/quiz-engine.js": "./js/quiz-engine.js?v=4.8.0",
+      "./js/seminary-engine.js": "./js/seminary-engine.js?v=5.0.0",
       "./js/portal-data.js": "./js/portal-data.js?v=4.8.0",
       "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=4.8.1",
       "./js/soulful-tts-engine.js": "./js/soulful-tts-engine.js?v=4.8.0"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=4.9.1"></script>
+  <script type="module" src="js/app.js?v=5.0.0"></script>
 </body>
 </html>
