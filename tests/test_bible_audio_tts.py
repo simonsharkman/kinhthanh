@@ -46,12 +46,17 @@ def test_audio_normalization_behavior_node():
         ['chương 3:13', 'chương 3 câu 13'],
         ['đoạn 3:13-15', 'đoạn 3 câu 13 đến 15'],
         ['chương 3:13-15', 'chương 3 câu 13 đến 15'],
-        ['I Sa-mu-ên 13:19-22', 'Nhất Sa-mu-ên đoạn 13 câu 19 đến 22'],
-        ['II Các Vua 6:1', 'Nhì Các Vua đoạn 6 câu 1'],
-        ['1Cô-rinh-tô 13:4', 'Nhất Cô-rinh-tô đoạn 13 câu 4'],
-        ['2Cô-rinh-tô 5:17', 'Nhì Cô-rinh-tô đoạn 5 câu 17'],
-        ['1Giăng 1:9', 'Nhất Giăng đoạn 1 câu 9'],
-        ['3Giăng 1:2', 'Ba Giăng đoạn 1 câu 2'],
+        ['I Sa-mu-ên 13:19-22', 'Sa-mu-ên nhất đoạn 13 câu 19 đến 22'],
+        ['II Các Vua 6:1', 'Các Vua nhì đoạn 6 câu 1'],
+        ['I Các Vua 2: 2', 'Các Vua nhất đoạn 2 câu 2'],
+        ['II Các Vua 2: 2', 'Các Vua nhì đoạn 2 câu 2'],
+        ['(I Các vua 1:1-4)', '(Các vua nhất đoạn 1 câu 1 đến 4)'],
+        ['(I Các vua 2:17, 22)', '(Các vua nhất đoạn 2 câu 17, 22)'],
+        ['(I Các vua 3:1)', '(Các vua nhất đoạn 3 câu 1)'],
+        ['1Cô-rinh-tô 13:4', 'Cô-rinh-tô nhất đoạn 13 câu 4'],
+        ['2Cô-rinh-tô 5:17', 'Cô-rinh-tô nhì đoạn 5 câu 17'],
+        ['1Giăng 1:9', 'Giăng nhất đoạn 1 câu 9'],
+        ['3Giăng 1:2', 'Giăng ba đoạn 1 câu 2'],
         ['Khải Huyền 3:4', 'Khải Huyền đoạn 3 câu 4'],
         ['câu 1-5', 'câu 1 đến 5'],
         ['câu 13–15', 'câu 13 đến 15'],
@@ -86,3 +91,17 @@ def test_audio_normalization_behavior_node():
         encoding='utf-8'
     )
     assert res.returncode == 0, f"Node tests failed: {res.stderr}\n{res.stdout}"
+
+
+def test_api_tts_sanitize_numbered_bible_books():
+    """Verify server-side /api/tts also reads I/II/III Bible books as Nhất/Nhì/Ba."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+    from api.tts import sanitize_tts_text
+
+    assert sanitize_tts_text("(I Các vua 1:1-4)") == "(Các vua nhất đoạn 1 câu 1 đến 4)"
+    assert sanitize_tts_text("I Các Vua 2: 2") == "Các Vua nhất đoạn 2 câu 2"
+    assert sanitize_tts_text("II Các Vua 2: 2") == "Các Vua nhì đoạn 2 câu 2"
+    assert sanitize_tts_text("(I Các vua 2:17, 22)") == "(Các vua nhất đoạn 2 câu 17, 22)"
+    assert sanitize_tts_text("III Giăng 1:2") == "Giăng ba đoạn 1 câu 2"
+

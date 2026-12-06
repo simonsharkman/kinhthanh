@@ -3316,19 +3316,20 @@ class LogosApp {
       res = res.replace(pattern, repl);
     }
 
-    // 1. Expand Roman & Arabic numeral prefixes in Bible book names
-    // e.g. I Sa-mu-ên -> Nhất Sa-mu-ên, 1Cô-rinh-tô -> Nhất Cô-rinh-tô
+    // 1. Expand Roman & Arabic numeral prefixes in Bible book names to authentic Vietnamese spoken order:
+    // e.g. (I Các vua 1:1-4) -> (Các vua nhất đoạn 1 câu 1 đến 4), II Các Vua 2: 2 -> Các Vua nhì đoạn 2 câu 2
+    const numberedBooks = '(?:Cô-rinh-tô|Cô-rin-tô|Cô\\.?|Sa-mu-ên|Các\\s+Vua|Các-Vua|Các-vua|Sử\\s+Ký|Sử-Ký|Sử-ký|Sử\\s+Biên\\s+Niên|Tê-sa-lô-ni-ca|Thê-xa-lô-ni-ca|Ti-mô-thê|Ti-mô-tê|Phi-e-rơ|Phê-rô|Giăng|Gio-an)';
     const bookPrefixes = [
-      [/(^|\s)(?:I|1)\s*(Cô-rinh-tô|Cô|Sa-mu-ên|Các Vua|Các-Vua|Các-vua|Sử Ký|Sử-Ký|Sử-ký|Tê-sa-lô-ni-ca|Ti-mô-thê|Phi-e-rơ|Giăng)(?=$|\s|[.,;:!?-])/gi, '$1Nhất $2'],
-      [/(^|\s)(?:II|2)\s*(Cô-rinh-tô|Cô|Sa-mu-ên|Các Vua|Các-Vua|Các-vua|Sử Ký|Sử-Ký|Sử-ký|Tê-sa-lô-ni-ca|Ti-mô-thê|Phi-e-rơ|Giăng)(?=$|\s|[.,;:!?-])/gi, '$1Nhì $2'],
-      [/(^|\s)(?:III|3)\s*(Giăng)(?=$|\s|[.,;:!?-])/gi, '$1Ba $2']
+      [new RegExp(`(^|[\\s(\\[{<,;:"'“‘])(?:III|3)\\s*(Giăng|Gio-an)(?=$|[\\s.,;:!?)\\]}"”’\\-–])`, 'gi'), '$1$2 ba'],
+      [new RegExp(`(^|[\\s(\\[{<,;:"'“‘])(?:II|2)\\s*(${numberedBooks})(?=$|[\\s.,;:!?)\\]}"”’\\-–])`, 'gi'), '$1$2 nhì'],
+      [new RegExp(`(^|[\\s(\\[{<,;:"'“‘])(?:I|1)\\s*(${numberedBooks})(?=$|[\\s.,;:!?)\\]}"”’\\-–])`, 'gi'), '$1$2 nhất']
     ];
     for (const [pattern, repl] of bookPrefixes) {
       res = res.replace(pattern, repl);
     }
 
-    // 2. Handle range like '3:13-15' or '3:13–15' -> 'đoạn 3 câu 13 đến 15'
-    res = res.replace(/(^|\s|[(\[{<,;])(?:(đoạn|chương)\s+)?(\d+):(\d+)\s*[\-–]\s*(\d+)/gi, (match, lead, prefix, ch, vStart, vEnd) => {
+    // 2. Handle range like '3:13-15' or '1: 1-4' -> 'đoạn 3 câu 13 đến 15'
+    res = res.replace(/(^|\s|[(\[{<,;])(?:(đoạn|chương)\s+)?(\d+)\s*:\s*(\d+)\s*[\-–]\s*(\d+)/gi, (match, lead, prefix, ch, vStart, vEnd) => {
       const l = lead || '';
       if (prefix) {
         return `${l}${prefix} ${ch} câu ${vStart} đến ${vEnd}`;
@@ -3336,8 +3337,8 @@ class LogosApp {
       return `${l}đoạn ${ch} câu ${vStart} đến ${vEnd}`;
     });
 
-    // 3. Handle single chapter:verse like '3:13' or '3:13a' -> 'đoạn 3 câu 13' (prevents reading as 3 giờ 13 phút)
-    res = res.replace(/(^|\s|[(\[{<,;])(?:(đoạn|chương)\s+)?(\d+):(\d+)([a-d])?/gi, (match, lead, prefix, ch, v, sub) => {
+    // 3. Handle single chapter:verse like '3:13', '2: 2' or '3:13a' -> 'đoạn 3 câu 13' (prevents reading as 3 giờ 13 phút)
+    res = res.replace(/(^|\s|[(\[{<,;])(?:(đoạn|chương)\s+)?(\d+)\s*:\s*(\d+)([a-d])?/gi, (match, lead, prefix, ch, v, sub) => {
       const l = lead || '';
       const subStr = sub ? ` phần ${sub}` : '';
       if (prefix) {

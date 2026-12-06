@@ -49,11 +49,29 @@ MOOD_DELTAS = {
 }
 
 
+_NUMBERED_BOOKS_PATTERN = (
+    r"(?:Cô-rinh-tô|Cô-rin-tô|Cô\.?|Sa-mu-ên|Các\s+Vua|Các-Vua|Các-vua|"
+    r"Sử\s+Ký|Sử-Ký|Sử-ký|Sử\s+Biên\s+Niên|Tê-sa-lô-ni-ca|Thê-xa-lô-ni-ca|"
+    r"Ti-mô-thê|Ti-mô-tê|Phi-e-rơ|Phê-rô|Giăng|Gio-an)"
+)
+_LEAD_BOUND = r"(^|[\s(\[{<,;:\"'“‘])"
+_TRAIL_BOUND = r"(?=$|[\s.,;:!?)\]}\"”’\-–])"
+_BOOK_PREFIX_RULES = [
+    (re.compile(_LEAD_BOUND + r"(?:III|3)\s*(Giăng|Gio-an)" + _TRAIL_BOUND, re.I), r"\1\2 ba"),
+    (re.compile(_LEAD_BOUND + r"(?:II|2)\s*(" + _NUMBERED_BOOKS_PATTERN + r")" + _TRAIL_BOUND, re.I), r"\1\2 nhì"),
+    (re.compile(_LEAD_BOUND + r"(?:I|1)\s*(" + _NUMBERED_BOOKS_PATTERN + r")" + _TRAIL_BOUND, re.I), r"\1\2 nhất"),
+]
+
+
 def sanitize_tts_text(raw: str) -> str:
     if not raw:
         return ""
     s = raw.replace("\u00d0", "Đ").replace("\u00f0", "đ")
     s = s.replace("\u200b", "").replace("\ufeff", "").replace("\xa0", " ")
+    for pat, repl in _BOOK_PREFIX_RULES:
+        s = pat.sub(repl, s)
+    s = re.sub(r"(^|[\s(\[{<,;])(\d+)\s*:\s*(\d+)\s*[\-–]\s*(\d+)", r"\1đoạn \2 câu \3 đến \4", s)
+    s = re.sub(r"(^|[\s(\[{<,;])(\d+)\s*:\s*(\d+)", r"\1đoạn \2 câu \3", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s[:900]
 
