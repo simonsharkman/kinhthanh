@@ -879,13 +879,13 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0.3rem 0.35rem;
+  gap: 3px;
+  padding: 0.28rem 0.24rem;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border-subtle);
   border-radius: 5px;
   color: var(--text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
@@ -897,7 +897,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
 
 .drawer-tab-btn i {
   flex-shrink: 0;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
 }
 
 .drawer-tab-btn:hover {

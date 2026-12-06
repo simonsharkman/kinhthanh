@@ -1298,6 +1298,19 @@ class LogosApp {
         break;
       }
     }
+
+    // Quét RefTagger tức thì trong bảng Khảo Cứu (Bối Cảnh, Ẩn Dụ, AI) để mọi trích dẫn Kinh Thánh (vd: 1Co 11–14, Rô-ma 6, Ga 2:16) đều nhấp đọc được ngay
+    if (state.activeDrawerTab !== 'parallel') {
+      if (!refTaggerEngine.isInitialized) {
+        refTaggerEngine.init({
+          onNavigate: (bookId, chapter, verseStart) => {
+            state.setActiveView('bible');
+            this.navigateToPassage(bookId, chapter, verseStart);
+          }
+        });
+      }
+      refTaggerEngine.scanElement(drawerBody);
+    }
   }
 
   bindThreeEraImagerySearch(drawerBody, activeMetaphor = null) {

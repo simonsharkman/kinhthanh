@@ -70,3 +70,49 @@ def test_reftagger_node_runtime_bilingual_extraction():
         ("GEN", 1, 1, 3),
     ]
     assert got == expected, f"Mismatch:\nGot:      {got}\nExpected: {expected}"
+
+
+def test_reftagger_abbreviations_chapter_only_and_chapter_ranges():
+    """Verify v5.4.1 RefTagger extracts compact abbreviations (1Co, Ga, Hê), chapter-only (1Co 6),
+    chapter-ranges (1Co 11–14, Công Vụ 13–14), and single-chapter books (Giu-đe 3, Giu-đe 24-25) with zero false positives."""
+    node_script = """
+    import('./js/reftagger-engine.js').then(mod => {
+      const sample = 'Phao-lô nghe tin (1Co 1:11), xử lý tội lỗi (1Co 5), kiện cáo (1Co 6), ' +
+        'cúng thần tượng (1Co 8–10), Tiệc Thánh (1Co 11–14), tình yêu thương (1Co 13), phục sinh (1Co 15). ' +
+        'Xem thêm (Ga 2:16), (Hê 5:12), (2Co 4:7), (Công Vụ 13–14), (Rô-ma 9–11), (Giu-đe 3), (Giu-đe 24-25). ' +
+        'Bỏ qua số thường: (năm 49 SC), (hơn 16 lần), sáng 15/10, Do Thái 70 SCN, thi 10 câu.';
+      const refs = mod.extractScriptureReferences(sample);
+      console.log(JSON.stringify(refs));
+    }).catch(err => {
+      console.error(err);
+      process.exit(1);
+    });
+    """
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        cwd=str(ROOT_DIR),
+        capture_output=True,
+        text=True,
+        encoding="utf-8"
+    )
+    assert res.returncode == 0, f"Node error: {res.stderr}"
+    refs = json.loads(res.stdout.strip())
+
+    got = [(r["bookId"], r["chapter"], r["chapterEnd"], r["verseStart"], r["verseEnd"], r["isChapterOnly"]) for r in refs]
+    expected = [
+        ("1CO", 1, 1, 11, 11, False),
+        ("1CO", 5, 5, 1, 5, True),
+        ("1CO", 6, 6, 1, 5, True),
+        ("1CO", 8, 10, 1, 5, True),
+        ("1CO", 11, 14, 1, 5, True),
+        ("1CO", 13, 13, 1, 5, True),
+        ("1CO", 15, 15, 1, 5, True),
+        ("GAL", 2, 2, 16, 16, False),
+        ("HEB", 5, 5, 12, 12, False),
+        ("2CO", 4, 4, 7, 7, False),
+        ("ACT", 13, 14, 1, 5, True),
+        ("ROM", 9, 11, 1, 5, True),
+        ("JUD", 1, 1, 3, 3, False),
+        ("JUD", 1, 1, 24, 25, False),
+    ]
+    assert got == expected, f"Mismatch:\nGot:      {got}\nExpected: {expected}"
