@@ -49,18 +49,30 @@ class LogosApp {
     this.isRoutingFromHash = false;
   }
 
-  async init() {
-    console.log('🏛️ Khởi động Logos MultiVerse Studio Edition...');
-
-    // 1. Khởi tạo toàn bộ dữ liệu & engines
-    await Promise.all([
-      bibleEngine.init(),
+  ensureSecondaryEnginesLoaded() {
+    if (this._secondaryEnginesPromise) return this._secondaryEnginesPromise;
+    this._secondaryEnginesPromise = Promise.all([
       hermeneuticsEngine.init(),
       mediaEngine.init(),
       blogSystem.init()
-    ]);
+    ]).catch(e => {
+      console.warn('Secondary engines lazy init warning:', e);
+    });
+    return this._secondaryEnginesPromise;
+  }
 
-    // 2. Thiết lập giao diện theme & font size
+  scheduleIdleTask(fn, timeoutMs = 1200) {
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      window.requestIdleCallback(() => fn(), { timeout: timeoutMs });
+    } else {
+      setTimeout(fn, Math.min(timeoutMs, 250));
+    }
+  }
+
+  async init() {
+    console.log('🏛️ Khởi động Logos MultiVerse Studio Edition...');
+
+    // 1. Áp dụng Theme, Font Size, Banner, Role & gắn sự kiện NGAY LẬP TỨC (0ms chờ mạng)
     document.documentElement.setAttribute('data-theme', state.currentTheme);
     document.documentElement.setAttribute('data-font-size', state.currentFontSize);
     this.updateThemeUI(state.currentTheme);
@@ -68,23 +80,20 @@ class LogosApp {
     this.initThemeSelectorModal();
     this.updateAdminBannerUI(state.adminBannerConfig);
     this.updateRoleUI(state.currentUserRole);
-
-    // 3. Đăng ký theo dõi State changes
     state.subscribe((event, data) => this.handleStateEvent(event, data));
-
-    // 4. Gắn kết sự kiện UI
     this.bindEvents();
     this.initMobileResponsiveUX();
 
-    // Dọn dẹp bộ nhớ đệm cục bộ nếu có thiết lập cũ
     try {
       localStorage.removeItem('logos_pref_reading_mode');
       localStorage.removeItem('logos_pref_ai_popup');
     } catch (e) {}
 
-    // 5. Khởi tạo bộ định tuyến ban đầu từ URL Hash nếu có (Deep Linking)
+    // 2. Xác định Route khởi đầu TRƯỚC khi tải dữ liệu để chỉ tải đúng thứ màn hình cần
+    let initialView = 'portal';
     if (typeof window !== 'undefined') {
       const initialRoute = this.parseHash(window.location.hash || window.location.pathname);
+      initialView = initialRoute.view || 'portal';
       if (initialRoute.version) {
         state.primaryVersion = initialRoute.version;
       }
@@ -96,43 +105,64 @@ class LogosApp {
     }
 
     this.updatePrimaryVersionLabel();
-    this.populatePrimaryVersionSelector();
-    await this.renderChapter(state.currentBook, state.currentChapter);
-    this.populateBookPicker();
-    this.populateVersionSelector();
     storage.recordSessionVisit();
     this.updateHeaderVisitorCount();
-    storage.recordPassageVisit(state.currentBook, state.currentChapter);
 
-    // 6. Khởi tạo Google AdSense (Cho phép Google hiển thị quảng cáo duy trì Website)
-    this.initGoogleAdSense();
+    // 3. Luồng găng (Critical Path): Chỉ tải đúng dữ liệu cho màn hình hiện tại (giảm ~80% dung lượng boot!)
+    if (initialView === 'portal') {
+      await Promise.all([
+        bibleEngine.init({ preloadPassage: false }),
+        devotionCalendarEngine.loadDatabase()
+      ]);
+      this.initPortalView();
+      this.renderPortalDevotion();
+    } else if (initialView === 'bible' || initialView === 'tsk') {
+      await bibleEngine.init({ preloadPassage: false });
+      await this.renderChapter(state.currentBook, state.currentChapter);
+      storage.recordPassageVisit(state.currentBook, state.currentChapter);
+    } else {
+      await Promise.all([
+        bibleEngine.init({ preloadPassage: false }),
+        this.ensureSecondaryEnginesLoaded()
+      ]);
+    }
 
-    // 7. Khởi tạo Cổng Thông Tin & Dưỡng Linh Cổ Điển Tin Lành
-    await devotionCalendarEngine.loadDatabase();
-    this.initPortalView();
-    this.renderPortalDevotion();
-
-    // 8. Kích hoạt định tuyến theo URL Hash (SPA Routing)
+    // 4. Kích hoạt định tuyến SPA & mở Drawer nếu đang ở chế độ Đọc trên Desktop
     if (typeof window !== 'undefined') {
       this.handleUrlRouting(false);
 
       if (window.innerWidth >= 992 && state.activeView === 'bible') {
-        // Trên máy tính (>= 992px): Mặc định mở ngay Bảng Đối Chiếu (Drawer Inspector) cho Câu 1
         state.setReadingMode('standard');
         state.setDrawerTab('parallel');
         state.selectVerse(state.currentVerse || 1, true);
       }
     }
 
-    // 9. Khởi tạo Logos Native Bilingual RefTagger (Tự động gắn thẻ & xem nhanh câu Kinh Thánh song ngữ Việt/Anh)
-    refTaggerEngine.init({
-      onNavigate: (bookId, chapter, verseStart) => {
-        state.setActiveView('bible');
-        this.navigateToPassage(bookId, chapter, verseStart);
+    // 5. Hoãn toàn bộ tác vụ phụ (Modals ẩn, Engines phụ, RefTagger, AdSense) sang lúc trình duyệt rảnh
+    this.scheduleIdleTask(() => {
+      this.populatePrimaryVersionSelector();
+      this.populateBookPicker();
+      this.populateVersionSelector();
+      this.initGoogleAdSense();
+      if (initialView !== 'portal') {
+        devotionCalendarEngine.loadDatabase().then(() => {
+          this.initPortalView();
+          this.renderPortalDevotion();
+        }).catch(() => {});
       }
-    });
+    }, 600);
 
-    console.log('✨ Logos MultiVerse đã sẵn sàng phục vụ học viên!');
+    this.scheduleIdleTask(() => {
+      this.ensureSecondaryEnginesLoaded();
+      refTaggerEngine.init({
+        onNavigate: (bookId, chapter, verseStart) => {
+          state.setActiveView('bible');
+          this.navigateToPassage(bookId, chapter, verseStart);
+        }
+      });
+    }, 1000);
+
+    console.log('✨ Logos MultiVerse đã sẵn sàng siêu mượt!');
   }
 
   // State Event Listener
@@ -526,6 +556,9 @@ class LogosApp {
     if (genreBar) genreBar.classList.toggle('hidden', viewName !== 'bible');
     if (genreShelf && viewName !== 'bible') genreShelf.classList.add('hidden');
 
+    if (viewName === 'bible' && !this.currentPassageData) {
+      this.renderChapter(state.currentBook, state.currentChapter);
+    }
     if (viewName === 'portal') {
       if (state.isDrawerOpen) {
         state.setDrawerOpen(false);
@@ -538,9 +571,15 @@ class LogosApp {
       }
       this.renderTSKView();
     }
-    if (viewName === 'blog') this.renderBlogView();
-    if (viewName === 'community') this.renderCommunityView();
-    if (viewName === 'media') this.renderMediaView();
+    if (viewName === 'blog') {
+      this.ensureSecondaryEnginesLoaded().then(() => this.renderBlogView());
+    }
+    if (viewName === 'community') {
+      this.ensureSecondaryEnginesLoaded().then(() => this.renderCommunityView());
+    }
+    if (viewName === 'media') {
+      this.ensureSecondaryEnginesLoaded().then(() => this.renderMediaView());
+    }
     if (viewName === 'donate') {
       if (state.isDrawerOpen) {
         state.setDrawerOpen(false);
@@ -952,6 +991,13 @@ class LogosApp {
       }
 
       case 'metaphors': {
+        if (!hermeneuticsEngine.metaphors || hermeneuticsEngine.metaphors.length === 0) {
+          drawerBody.innerHTML = '<div style="padding: 1.5rem; text-align: center; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải từ điển Ẩn Dụ &amp; Biểu Tượng...</div>';
+          this.ensureSecondaryEnginesLoaded().then(() => {
+            if (state.isDrawerOpen && state.activeDrawerTab === 'metaphors') this.renderDrawerContent();
+          });
+          break;
+        }
         // Tab 2: Ẩn Dụ & Biểu Tượng Thần Học - Tự Động Đồng Bộ Theo Nội Dung Đang Mở
         const book = bibleEngine.getBookById(currentBookId) || { id: currentBookId, name_vi: currentBookId };
         const detectionResult = hermeneuticsEngine.detectPassageMetaphors({
@@ -6320,8 +6366,10 @@ class LogosApp {
 
   renderPortalView() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const portalReaderPane = document.getElementById('portal-tab-reader');
+    const isReaderTabVisible = portalReaderPane && !portalReaderPane.classList.contains('hidden') && portalReaderPane.classList.contains('active');
     const portalReader = document.getElementById('portal-reader-chapter-container');
-    if (portalReader && (!portalReader.innerHTML.trim() || portalReader.innerHTML.includes('fa-spinner'))) {
+    if (isReaderTabVisible && portalReader && (!portalReader.innerHTML.trim() || portalReader.innerHTML.includes('fa-spinner'))) {
       this.loadPassage(state.currentBook, state.currentChapter);
     }
   }
@@ -7485,6 +7533,8 @@ class LogosApp {
     const input = document.getElementById('httlvn-search-query');
     if (!modal) return;
 
+    bibleEngine.loadSearchData();
+
     if (options.version) {
       const versionSelect = document.getElementById('httlvn-filter-version');
       if (versionSelect) {
@@ -7523,6 +7573,10 @@ class LogosApp {
           <p style="margin-top: 1rem;">Đang tra cứu từ khóa <b>"${query}"</b> theo chuẩn Hội Thánh Tin Lành Việt Nam...</p>
         </div>
       `;
+    }
+
+    if (!bibleEngine.isSearchDataLoaded) {
+      await bibleEngine.loadSearchData();
     }
 
     let startSlug = 'sa';
@@ -8691,12 +8745,14 @@ class LogosApp {
       };
 
       searchInput.addEventListener('focus', () => {
+        bibleEngine.loadSearchData();
         if (!searchInput.value.trim()) {
           renderDefaultSuggestions();
         }
       });
 
       searchInput.addEventListener('click', () => {
+        bibleEngine.loadSearchData();
         if (!searchInput.value.trim()) {
           renderDefaultSuggestions();
         }

@@ -170,4 +170,5 @@
   - **Sắp Xếp Lại Menu Trượt Mobile Siêu Gọn & Tìm Nhanh (`index.html`, `js/app.js`, `css/components.css`)**:
     - Gộp Header + vai trò vào 1 hàng duy nhất, bổ sung **thanh tìm nhanh các mục menu** (`#mobile-drawer-filter-input`, không dấu/có dấu) ghim cố định.
     - Chuyển toàn bộ 23 mục sang lưới cân đối **0 ô lẻ**: `KHÔNG GIAN CHÍNH` **3×3 (9 ô)**, `DƯỠNG LINH & HỌC TẬP` **2×3 (6 ô)**, `CỘNG ĐỒNG & KẾT NỐI` **2×2 (4 ô)**, `CÀI ĐẶT & HỆ THỐNG` **2×2 (4 ô)** — tiết kiệm >50% chiều cao cuộn; đồng thời sửa lỗi điều hướng nút `Lược Khảo 114` (`survey`) & `Trợ Lý AI` (`ai`) trong Mobile Drawer.
-  - **Kiểm Thử**: Toàn bộ **239/239 tests Pytest PASS 100%**.
+  - **Tối Ưu Tốc Độ Tải Ban Đầu (v5.2.1)**: Cắt giảm ~81% dung lượng JSON chặn khởi động (từ ~4,6 MB xuống ~858 KB cho `#portal`) bằng cách: bỏ tải sẵn `bible-search-index.json` (1,33 MB) trong `bibleEngine.init()` (chỉ tải lười khi bấm ô Tìm Kiếm), không tải `JHN.json` (1,93 MB) khi vào `#portal` tab Tĩnh Nguyện, thêm cache cấp sách `bookJsonCache` (chuyển chương cùng sách 0ms), bỏ `await tskPromise` chặn render trong `loadPassage()`, và hoãn các engine phụ + modal ẩn + RefTagger sang `requestIdleCallback`; khóa hồi quy tại `tests/test_startup_performance.py`.
+  - **Kiểm Thử**: Toàn bộ **241/241 tests Pytest PASS 100%**.

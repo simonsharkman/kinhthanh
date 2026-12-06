@@ -10,10 +10,12 @@ export class BibleEngine {
   constructor() {
     this.books = [];
     this.passagesCache = {};
+    this.bookJsonCache = {};
     this.tskBookCache = {};
     this.aiTopics = [];
     this.searchIndex = [];
     this.fullBibleIndex = null;
+    this._searchDataPromise = null;
     this.isLoaded = false;
     this.isSearchDataLoaded = false;
   }
@@ -37,29 +39,42 @@ export class BibleEngine {
     return this.searchIndex;
   }
 
-  async init() {
+  async init(options = {}) {
     await this.loadBooks();
-    await this.loadPassage('JHN', 1);
-    this.loadSearchData(); // Non-blocking asynchronous loading
+    if (options.preloadPassage !== false) {
+      await this.loadPassage('JHN', 1);
+    }
     this.isLoaded = true;
   }
 
   async loadSearchData() {
-    try {
-      const [topicsRes, indexRes] = await Promise.all([
-        fetch('data/ai-theological-topics.json'),
-        fetch('data/bible-search-index.json')
-      ]);
-      if (topicsRes.ok) {
-        this.aiTopics = await topicsRes.json();
-      }
-      if (indexRes.ok) {
-        this.searchIndex = await indexRes.json();
-      }
-      this.isSearchDataLoaded = true;
-    } catch (e) {
-      console.warn('Load search index data warning (normal during offline/test):', e);
+    if (this.isSearchDataLoaded && this.searchIndex.length > 0) {
+      return this.searchIndex;
     }
+    if (this._searchDataPromise) {
+      return this._searchDataPromise;
+    }
+    this._searchDataPromise = (async () => {
+      try {
+        const [topicsRes, indexRes] = await Promise.all([
+          fetch('data/ai-theological-topics.json'),
+          fetch('data/bible-search-index.json')
+        ]);
+        if (topicsRes.ok) {
+          this.aiTopics = await topicsRes.json();
+        }
+        if (indexRes.ok) {
+          this.searchIndex = await indexRes.json();
+        }
+        this.isSearchDataLoaded = true;
+      } catch (e) {
+        console.warn('Load search index data warning (normal during offline/test):', e);
+      } finally {
+        this._searchDataPromise = null;
+      }
+      return this.searchIndex;
+    })();
+    return this._searchDataPromise;
   }
 
   async loadBooks() {
@@ -271,22 +286,35 @@ export class BibleEngine {
 
   async loadPassage(bookId, chapterNum) {
     const key = `${bookId}.${chapterNum}`;
-    // Pre-warm TSK cross-reference data for this book in parallel
-    const tskPromise = this.fetchTSKBook(bookId);
+    // Pre-warm TSK cross-reference data in background without blocking main chapter render
+    this.fetchTSKBook(bookId).catch(() => {});
+
     if (this.passagesCache[key]) {
-      await tskPromise;
       return this.passagesCache[key];
+    }
+
+    const chStr = String(chapterNum);
+
+    // 0. Fast path: Serve directly from in-memory book JSON cache (0ms chapter switching within same book)
+    if (this.bookJsonCache[bookId] && this.bookJsonCache[bookId].chapters && this.bookJsonCache[bookId].chapters[chStr]) {
+      const bookData = this.bookJsonCache[bookId];
+      const passage = {
+        ref: `${bookData.name_vi} ${chapterNum}`,
+        book_id: bookId,
+        chapter_num: chapterNum,
+        title_vi: `${bookData.name_vi} - Đoạn ${chapterNum}`,
+        verses: this.sanitizePassageVerses(bookData.chapters[chStr])
+      };
+      this.passagesCache[key] = passage;
+      return passage;
     }
 
     // 1. Load full authentic text from Bible.com standard database (data/bibles/{bookId}.json)
     try {
-      const [bookRes] = await Promise.all([
-        fetch(`data/bibles/${bookId}.json?v=4.7.7`),
-        tskPromise
-      ]);
+      const bookRes = await fetch(`data/bibles/${bookId}.json?v=4.7.7`);
       if (bookRes && bookRes.ok) {
         const bookData = await bookRes.json();
-        const chStr = String(chapterNum);
+        this.bookJsonCache[bookId] = bookData;
         if (bookData.chapters && bookData.chapters[chStr]) {
           const passage = {
             ref: `${bookData.name_vi} ${chapterNum}`,
@@ -296,7 +324,7 @@ export class BibleEngine {
             verses: this.sanitizePassageVerses(bookData.chapters[chStr])
           };
           this.passagesCache[key] = passage;
-          await storage.cachePassage(key, passage);
+          storage.cachePassage(key, passage).catch(() => {});
           return passage;
         }
       }
