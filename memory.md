@@ -165,11 +165,9 @@
     - Xây dựng chỉ mục đầy đủ **66 sách / 31.102 câu** (`data/bible-full-index.json`, tải on-demand qua `bibleEngine.loadFullBibleIndex()`) + động cơ `searchImageryAcrossThreeEras()` có bảo vệ ranh giới từ tiếng Việt (`men` không khớp nhầm `a-men`/`mến`), tự động phân loại & đối chiếu trực quan 3 thời kỳ, bấm vào bất kỳ câu nào nhảy thẳng đến phân đoạn gốc.
   - **Kiểm Thử**: Bổ sung `tests/test_three_era_imagery.py`, đạt **238/238 tests Pytest PASS 100%**.
 
-- **Milestone 83 (2026-12-06) - Chuyên Mục Viện Thánh Kinh Thần Học & 21 Bộ Giáo Trình Đọc Nội Bộ 100% (v5.1.0)**:
-  - **Yêu Cầu Của Anh Jimmy**: Tạo mục chuyên biệt về **Viện Thánh Kinh Thần Học** tích hợp đủ 5 chương trình, và **sao chép toàn bộ giáo trình về trang mình để học viên đọc trực tiếp — không chuyển tiếp ra trang ngoài**.
-  - **Kho Giáo Trình Nội Bộ (`scripts/import_seminary_courses.py`, `data/seminary/courses/*.json` & `data/seminary-programs.json`)**:
-    - Số hóa trọn vẹn 5 chương trình (B.Th. 46 môn/121 TC, M.Div. 30 môn/90 TC, M.A.M. 27 môn/81 TC, D.Min. 21 môn/70 TC, D.C.E. 21 môn/70 TC) cùng 9 Mục Tiêu, 3 Trụ Cột & Khải Tượng Hội Thánh Vững Mạnh – Tăng Trưởng.
-    - Sao chép cục bộ đầy đủ **21 bộ giáo trình hoàn chỉnh** (10,09 MB, >1,6 triệu từ, chia mục lục chương rõ ràng) liên kết tới **62 môn học** xuyên cả 5 chương trình; gỡ bỏ 100% đường dẫn chuyển tiếp ra ngoài (`sites.google.com` / `tailieu.vn`).
-  - **Trình Đọc Giáo Trình Nội Bộ (`js/seminary-engine.js`, `js/app.js`, `css/components.css`)**:
-    - Tích hợp đọc ngay tại trang (`#seminary/read/{courseId}/{ch}`) có Mục Lục chương bên trái / dropdown Mobile, tăng giảm cỡ chữ (`A-`/`A+`), tích hợp **Logos RefTagger** xem nhanh câu Kinh Thánh ngay trong giáo trình, theo dõi tiến độ tự học (`localStorage`) và nút hỏi Trợ Lý AI từng chương.
-  - **Kiểm Thử**: [test_seminary_vtkth.py](file:///E:/kinhthanh/tests/test_seminary_vtkth.py) khóa vĩnh viễn 0 link ngoài, xác thực đủ 21 file giáo trình & trình đọc nội bộ — **243/243 tests Pytest PASS 100%**.
+- **Milestone 83 (2026-12-06) - Gỡ Tạm Thời Mục Viện Thánh Kinh Thần Học & Tối Ưu Siêu Gọn Menu Trượt Mobile (v5.2.0)**:
+  - **Gỡ Mục Viện Thánh Kinh Thần Học**: Revert sạch 2 commit `d821da8` & `05b64b7` (xóa toàn bộ `data/seminary/`, `js/seminary-engine.js`, nút menu & route `seminary`) theo yêu cầu của anh Jimmy để trang web ổn định tuyệt đối.
+  - **Sắp Xếp Lại Menu Trượt Mobile Siêu Gọn & Tìm Nhanh (`index.html`, `js/app.js`, `css/components.css`)**:
+    - Gộp Header + vai trò vào 1 hàng duy nhất, bổ sung **thanh tìm nhanh các mục menu** (`#mobile-drawer-filter-input`, không dấu/có dấu) ghim cố định.
+    - Chuyển toàn bộ 23 mục sang lưới cân đối **0 ô lẻ**: `KHÔNG GIAN CHÍNH` **3×3 (9 ô)**, `DƯỠNG LINH & HỌC TẬP` **2×3 (6 ô)**, `CỘNG ĐỒNG & KẾT NỐI` **2×2 (4 ô)**, `CÀI ĐẶT & HỆ THỐNG` **2×2 (4 ô)** — tiết kiệm >50% chiều cao cuộn; đồng thời sửa lỗi điều hướng nút `Lược Khảo 114` (`survey`) & `Trợ Lý AI` (`ai`) trong Mobile Drawer.
+  - **Kiểm Thử**: Toàn bộ **239/239 tests Pytest PASS 100%**.

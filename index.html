@@ -217,12 +217,12 @@
   <link rel="preload" href="css/design-tokens.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/layout.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/components.css?v=5.1.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/components.css?v=5.2.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/design-tokens.css?v=4.8.0">
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
     <link rel="stylesheet" href="css/layout.css?v=4.8.0">
-    <link rel="stylesheet" href="css/components.css?v=5.1.0">
+    <link rel="stylesheet" href="css/components.css?v=5.2.0">
   </noscript>
 </head>
 <body>
@@ -331,7 +331,6 @@
     <button class="portal-subnav-btn nav-btn" data-view="bible" title="Đọc Kinh Thánh"><i class="fa-solid fa-book-open"></i> Đọc Kinh Thánh</button>
     <button class="portal-subnav-btn nav-btn" data-view="tsk" title="KT Đối Chiếu (TSK)"><i class="fa-solid fa-book-atlas"></i> KT Đối Chiếu</button>
     <button class="portal-subnav-btn nav-btn nav-btn-quiz" data-view="quiz" title="Đố Kinh Thánh & Ôn Thi Viện Thánh Kinh Thần Học (VTKTH)"><i class="fa-solid fa-graduation-cap"></i> Đố Kinh Thánh</button>
-    <button class="portal-subnav-btn nav-btn nav-btn-seminary" data-view="seminary" title="Viện Thánh Kinh Thần Học — Chương trình Cử Nhân, Cao Học & Tiến Sĩ"><i class="fa-solid fa-building-columns"></i> Viện Thánh Kinh Thần Học</button>
     <button class="portal-subnav-btn nav-btn nav-btn-survey" data-view="survey" title="Thánh Kinh Lược Khảo (Halley's Bible Handbook - 114 Chương)"><i class="fa-solid fa-book-bookmark"></i> Thánh Kinh Lược Khảo</button>
     <button class="portal-subnav-btn nav-btn" data-view="blog" title="Blog Chuyên Sâu"><i class="fa-solid fa-feather-pointed"></i> Blog Chuyên Sâu</button>
     <button class="portal-subnav-btn nav-btn" data-view="community" title="Nhánh Cộng Đồng"><i class="fa-solid fa-users"></i> Nhánh Cộng Đồng</button>
@@ -1226,13 +1225,6 @@
     <div id="quiz-view" class="view-panel hidden">
       <div class="quiz-container" id="quiz-container">
         <!-- Render động bởi quiz-engine.js -->
-      </div>
-    </div>
-
-    <!-- View 1.85: Viện Thánh Kinh Thần Học — Chương Trình Cử Nhân, Cao Học & Tiến Sĩ -->
-    <div id="seminary-view" class="view-panel hidden">
-      <div class="seminary-container" id="seminary-container">
-        <!-- Render động bởi seminary-engine.js -->
       </div>
     </div>
 
@@ -2228,155 +2220,165 @@
   <!-- Modal 10: Menu Khám Phá Nhanh Trên Điện Thoại (Mobile Explorer Slide-out Drawer) -->
   <div id="mobile-menu-modal" class="modal-overlay hidden">
     <div class="modal-card mobile-menu-card mobile-drawer-sheet">
-      <!-- Drawer Header (Banner Mẫu Trượt Chuẩn) -->
-      <div class="mobile-drawer-header">
+      <!-- Drawer Header Siêu Gọn (1 Dòng Logo + Vai Trò + Đóng) -->
+      <div class="mobile-drawer-header compact-drawer-header">
         <div class="mobile-drawer-brand">
           <img src="data/cross_holy_gold.gif" alt="Thánh Giá" class="drawer-cross-gif">
           <div class="drawer-brand-text">
             <h3>Logos Thánh Kinh</h3>
+            <span class="user-role-badge" id="mobile-drawer-role-badge">Khách viếng thăm</span>
           </div>
         </div>
         <button class="modal-close-btn mobile-drawer-close" data-modal="mobile-menu-modal" title="Đóng Menu">&times;</button>
       </div>
 
-      <!-- Drawer Body với Danh Sách Menu Đa Dạng Chuẩn Mẫu -->
-      <div class="mobile-menu-body">
-        <!-- Chào Độc Giả / Trạng Thái -->
-        <div class="drawer-user-card">
-          <i class="fa-solid fa-circle-user"></i>
-          <div class="drawer-user-info">
-            <span class="user-name">Độc giả Thánh Kinh</span>
-            <span class="user-role-badge" id="mobile-drawer-role-badge">Khách viếng thăm</span>
+      <!-- Thanh Tìm Kiếm Nhanh Các Mục Menu (Ghim Cố Định) -->
+      <div class="mobile-drawer-search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          id="mobile-drawer-filter-input"
+          placeholder="Tìm nhanh mục (vd: Lược khảo, Đố, Từ điển, Blog, Màu...)"
+          autocomplete="off"
+          aria-label="Tìm nhanh các mục trong menu"
+        >
+        <button type="button" id="mobile-drawer-filter-clear" class="mobile-drawer-filter-clear hidden" title="Xóa bộ lọc">&times;</button>
+      </div>
+
+      <!-- Drawer Body Cân Đối, Tiết Kiệm Không Gian (Lưới 3x3 & 2 Cột) -->
+      <div class="mobile-menu-body compact-drawer-body">
+        <div id="mobile-drawer-filter-empty" class="mobile-drawer-filter-empty hidden">
+          <i class="fa-solid fa-circle-info"></i> Không tìm thấy mục nào khớp từ khóa.
+        </div>
+
+        <!-- Nhóm 1: Không Gian Chính (Tròn 9 ô = 3x3 cân đối, 0 ô lẻ) -->
+        <div class="mobile-drawer-group" data-drawer-group="main">
+          <div class="mobile-menu-section-title"><i class="fa-solid fa-compass"></i> KHÔNG GIAN CHÍNH</div>
+          <div class="mobile-menu-grid compact-grid-3">
+            <button class="mobile-menu-btn" data-nav="portal" data-filter-kw="cổng tĩnh nguyện trang chủ home portal">
+              <i class="fa-solid fa-house-chimney-window" style="color: #8bc34a;"></i>
+              <span>Tĩnh Nguyện</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="bible" data-filter-kw="đọc kinh thánh bible reader">
+              <i class="fa-solid fa-book-open" style="color: #38bdf8;"></i>
+              <span>Đọc KT</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="tsk" data-filter-kw="kinh thánh đối chiếu tsk crossref">
+              <i class="fa-solid fa-book-atlas" style="color: var(--accent-gold);"></i>
+              <span>KT Đối Chiếu</span>
+            </button>
+            <button class="mobile-menu-btn" id="mobile-menu-books-shortcut-btn" data-filter-kw="66 sách chọn sách chương cựu ước tân ước">
+              <i class="fa-solid fa-book-bible" style="color: #fb923c;"></i>
+              <span>66 Sách</span>
+            </button>
+            <button class="mobile-menu-btn" id="mobile-menu-primary-version-btn" title="Đổi bản dịch Kinh Thánh chính để đọc" data-filter-kw="bản dịch đọc chính btt bdm cgkpv csb kjv">
+              <i class="fa-solid fa-book-bookmark" style="color: var(--accent-gold);"></i>
+              <span>Bản Dịch</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="versions" title="Quản lý các bản dịch so sánh" data-filter-kw="so sánh bản dịch song song parallel">
+              <i class="fa-solid fa-sliders" style="color: #a78bfa;"></i>
+              <span>So Sánh</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="survey" data-filter-kw="thánh kinh lược khảo 114 chương halley sách nói audio">
+              <i class="fa-solid fa-book-open-reader" style="color: #3b82f6;"></i>
+              <span>Lược Khảo 114</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="ai" data-filter-kw="trợ lý ai hỏi đáp giải kinh thần học">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i>
+              <span>Trợ Lý AI</span>
+            </button>
+            <button class="mobile-menu-btn" data-nav="search" data-filter-kw="tra cứu nhanh tìm kiếm câu kinh thánh từ khóa">
+              <i class="fa-solid fa-magnifying-glass" style="color: #2dd4bf;"></i>
+              <span>Tra Cứu</span>
+            </button>
           </div>
         </div>
 
-        <div class="mobile-menu-section-title"><i class="fa-solid fa-compass"></i> KHÔNG GIAN CHÍNH</div>
-        <div class="mobile-menu-grid">
-          <button class="mobile-menu-btn" data-nav="portal">
-            <i class="fa-solid fa-house-chimney-window" style="color: #8bc34a;"></i>
-            <span>Cổng Tĩnh Nguyện</span>
-          </button>
-          <button class="mobile-menu-btn" data-nav="bible">
-            <i class="fa-solid fa-book-open" style="color: #38bdf8;"></i>
-            <span>Đọc Kinh Thánh</span>
-          </button>
-          <button class="mobile-menu-btn" data-nav="tsk">
-            <i class="fa-solid fa-book-atlas" style="color: var(--accent-gold);"></i>
-            <span>KT Đối Chiếu</span>
-          </button>
-          <button class="mobile-menu-btn" id="mobile-menu-primary-version-btn" title="Đổi bản dịch Kinh Thánh chính để đọc">
-            <i class="fa-solid fa-book-bookmark" style="color: var(--accent-gold);"></i>
-            <span>Bản Dịch Đọc</span>
-          </button>
-          <button class="mobile-menu-btn" data-nav="versions" title="Quản lý các bản dịch so sánh">
-            <i class="fa-solid fa-sliders" style="color: #a78bfa;"></i>
-            <span>So Sánh Bản Dịch</span>
-          </button>
-          <button class="mobile-menu-btn" id="mobile-menu-books-shortcut-btn">
-            <i class="fa-solid fa-book-bible" style="color: #fb923c;"></i>
-            <span>66 Sách</span>
-          </button>
-          <button class="mobile-menu-btn" data-nav="search">
-            <i class="fa-solid fa-magnifying-glass" style="color: #2dd4bf;"></i>
-            <span>Tra Cứu Nhanh</span>
-          </button>
+        <!-- Nhóm 2: Dưỡng Linh & Học Tập (6 mục = Lưới 2x3 gọn gàng) -->
+        <div class="mobile-drawer-group" data-drawer-group="study">
+          <div class="mobile-menu-section-title"><i class="fa-solid fa-heart"></i> DƯỠNG LINH &amp; HỌC TẬP</div>
+          <div class="mobile-drawer-list compact-grid-2">
+            <button class="mobile-drawer-row" data-utility="fav-verses" data-filter-kw="câu gốc yêu thích 36 câu dưỡng linh">
+              <i class="fa-solid fa-star" style="color: #f59e0b;"></i>
+              <span>Câu Gốc</span>
+              <span class="row-badge">36</span>
+            </button>
+            <button class="mobile-drawer-row" data-nav="quiz" data-filter-kw="đố kinh thánh ôn thi trắc nghiệm học thánh kinh">
+              <i class="fa-solid fa-graduation-cap" style="color: #f59e0b;"></i>
+              <span>Đố Kinh Thánh</span>
+            </button>
+            <button class="mobile-drawer-row" data-utility="quiz" data-filter-kw="đố kinh thánh có thưởng 10 câu vui">
+              <i class="fa-solid fa-circle-question" style="color: #6366f1;"></i>
+              <span>Đố Có Thưởng</span>
+              <span class="row-badge">10</span>
+            </button>
+            <button class="mobile-drawer-row" data-utility="responsive" data-filter-kw="kinh thánh đối đáp phụng vụ httlvn hội thánh">
+              <i class="fa-solid fa-scroll" style="color: #14b8a6;"></i>
+              <span>Đối Đáp PV</span>
+            </button>
+            <button class="mobile-drawer-row" data-utility="stories" data-filter-kw="truyện tích đức tin thánh kinh câu chuyện">
+              <i class="fa-solid fa-book-bookmark" style="color: #ec4899;"></i>
+              <span>Truyện Tích</span>
+            </button>
+            <button class="mobile-drawer-row" data-utility="dictionary" data-filter-kw="thánh kinh từ điển thuật ngữ tra từ">
+              <i class="fa-solid fa-spell-check" style="color: #06b6d4;"></i>
+              <span>Từ Điển KT</span>
+            </button>
+          </div>
         </div>
 
-        <div class="mobile-menu-section-title"><i class="fa-solid fa-heart"></i> TIỆN ÍCH DƯỠNG LINH</div>
-        <div class="mobile-drawer-list">
-          <button class="mobile-drawer-row" data-utility="fav-verses">
-            <i class="fa-solid fa-star" style="color: #f59e0b;"></i>
-            <span>Câu Gốc Yêu Thích</span>
-            <span class="row-badge">36 câu</span>
-          </button>
-          <button class="mobile-drawer-row" data-utility="quiz">
-            <i class="fa-solid fa-circle-question" style="color: #6366f1;"></i>
-            <span>Đố Kinh Thánh Có Thưởng</span>
-            <span class="row-badge">10 câu</span>
-          </button>
-          <button class="mobile-drawer-row" data-utility="responsive">
-            <i class="fa-solid fa-scroll" style="color: #14b8a6;"></i>
-            <span>Kinh Thánh Đối Đáp Phụng Vụ</span>
-            <span class="row-badge">HTTLVN</span>
-          </button>
-          <button class="mobile-drawer-row" data-nav="survey">
-            <i class="fa-solid fa-book-bookmark" style="color: #3b82f6;"></i>
-            <span>Thánh Kinh Lược Khảo (114 Chương)</span>
-            <span class="row-badge" style="background: rgba(212,175,55,0.2); color: var(--accent-gold);">Mới</span>
-          </button>
-          <button class="mobile-drawer-row" data-utility="stories">
-            <i class="fa-solid fa-book-bookmark" style="color: #ec4899;"></i>
-            <span>Truyện Tích Đức Tin Thánh Kinh</span>
-          </button>
-          <button class="mobile-drawer-row" data-utility="dictionary">
-            <i class="fa-solid fa-spell-check" style="color: #06b6d4;"></i>
-            <span>Thánh Kinh Từ Điển Thuật Ngữ</span>
-          </button>
+        <!-- Nhóm 3: Cộng Đồng & Kết Nối (4 mục = Lưới 2x2 gọn gàng) -->
+        <div class="mobile-drawer-group" data-drawer-group="community">
+          <div class="mobile-menu-section-title"><i class="fa-solid fa-users"></i> CỘNG ĐỒNG &amp; KẾT NỐI</div>
+          <div class="mobile-drawer-list compact-grid-2">
+            <button class="mobile-drawer-row" data-nav="blog" data-filter-kw="blog chuyên sâu tác giả khảo luận thần học bài viết">
+              <i class="fa-solid fa-feather-pointed" style="color: #f43f5e;"></i>
+              <span>Blog Thần Học</span>
+            </button>
+            <button class="mobile-drawer-row" data-nav="community" data-filter-kw="nhánh cộng đồng thông công diễn đàn hỏi đáp">
+              <i class="fa-solid fa-users" style="color: #10b981;"></i>
+              <span>Cộng Đồng</span>
+            </button>
+            <button class="mobile-drawer-row" data-nav="media" data-filter-kw="media video the bible project phim ảnh">
+              <i class="fa-solid fa-photo-film" style="color: #8b5cf6;"></i>
+              <span>Media &amp; Video</span>
+            </button>
+            <button class="mobile-drawer-row mobile-menu-btn-donate" data-nav="donate" data-filter-kw="dâng hiến xây dựng website góp ý ủng hộ">
+              <i class="fa-solid fa-hand-holding-heart" style="color: var(--accent-gold);"></i>
+              <span>Dâng Hiến</span>
+            </button>
+          </div>
         </div>
 
-        <div class="mobile-menu-section-title"><i class="fa-solid fa-graduation-cap"></i> HỌC THÁNH KINH & THẦN HỌC</div>
-        <div class="mobile-drawer-list">
-          <button class="mobile-drawer-row" data-nav="seminary">
-            <i class="fa-solid fa-building-columns" style="color: var(--accent-gold);"></i>
-            <span>Viện Thánh Kinh Thần Học (Cử Nhân • Cao Học • Tiến Sĩ)</span>
-            <span class="row-badge" style="background: rgba(212,175,55,0.2); color: var(--accent-gold);">Mới</span>
-          </button>
-          <button class="mobile-drawer-row" data-nav="quiz">
-            <i class="fa-solid fa-graduation-cap" style="color: #f59e0b;"></i>
-            <span>Đố Kinh Thánh & Ôn Thi VTKTH</span>
-          </button>
-        </div>
-
-        <div class="mobile-menu-section-title"><i class="fa-solid fa-users"></i> CỘNG ĐỒNG & KẾT NỐI</div>
-        <div class="mobile-drawer-list">
-          <button class="mobile-drawer-row" data-nav="blog">
-            <i class="fa-solid fa-feather-pointed" style="color: #f43f5e;"></i>
-            <span>Blog Chuyên Sâu Tác Giả</span>
-          </button>
-          <button class="mobile-drawer-row" data-nav="community">
-            <i class="fa-solid fa-users" style="color: #10b981;"></i>
-            <span>Nhánh Cộng Đồng Thông Công</span>
-          </button>
-          <button class="mobile-drawer-row" data-nav="media">
-            <i class="fa-solid fa-photo-film" style="color: #8b5cf6;"></i>
-            <span>Media & Video The Bible Project</span>
-          </button>
-          <button class="mobile-drawer-row mobile-menu-btn-donate" data-nav="donate">
-            <i class="fa-solid fa-hand-holding-heart" style="color: var(--accent-gold);"></i>
-            <span>Dâng Hiến Xây Dựng & Góp Ý</span>
-          </button>
-        </div>
-
-        <div class="mobile-menu-section-title"><i class="fa-solid fa-gear"></i> CÀI ĐẶT & HỆ THỐNG</div>
-        <div class="mobile-menu-list">
-          <button class="mobile-menu-row" id="mobile-drawer-primary-version-row" title="Đổi bản dịch đọc chính">
-            <div class="row-info">
-              <i class="fa-solid fa-book-bookmark" style="color: var(--accent-gold);"></i>
-              <span>Bản Dịch: <b id="mobile-drawer-primary-version-label" style="color: var(--accent-gold);">BTT 1925</b></span>
-            </div>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-          <button class="mobile-menu-row" id="mobile-menu-theme-btn">
-            <div class="row-info">
-              <i class="fa-solid fa-palette" style="color: var(--accent-gold);"></i>
-              <span id="mobile-theme-status-text">Đổi Màu Sắc & Cỡ Chữ (6 Màu)</span>
-            </div>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-          <button class="mobile-menu-row" id="mobile-menu-books-btn">
-            <div class="row-info">
-              <i class="fa-solid fa-book-bible"></i>
-              <span>Chọn Sách & Chương</span>
-            </div>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-          <button class="mobile-menu-row" id="mobile-menu-admin-btn">
-            <div class="row-info">
-              <i class="fa-solid fa-user-shield"></i>
-              <span id="mobile-admin-status-text">Đăng Nhập Quản Trị</span>
-            </div>
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
+        <!-- Nhóm 4: Cài Đặt & Hệ Thống (4 mục = Lưới 2x2 siêu gọn) -->
+        <div class="mobile-drawer-group" data-drawer-group="settings">
+          <div class="mobile-menu-section-title"><i class="fa-solid fa-gear"></i> CÀI ĐẶT &amp; HỆ THỐNG</div>
+          <div class="mobile-menu-list compact-grid-2">
+            <button class="mobile-menu-row" id="mobile-drawer-primary-version-row" title="Đổi bản dịch đọc chính" data-filter-kw="cài đặt bản dịch đọc chính btt 1925">
+              <div class="row-info">
+                <i class="fa-solid fa-book-bookmark" style="color: var(--accent-gold);"></i>
+                <span><b id="mobile-drawer-primary-version-label" style="color: var(--accent-gold);">BTT 1925</b></span>
+              </div>
+            </button>
+            <button class="mobile-menu-row" id="mobile-menu-theme-btn" data-filter-kw="đổi màu sắc giao diện cỡ chữ 6 màu theme dark light">
+              <div class="row-info">
+                <i class="fa-solid fa-palette" style="color: var(--accent-gold);"></i>
+                <span id="mobile-theme-status-text">Màu &amp; Cỡ Chữ</span>
+              </div>
+            </button>
+            <button class="mobile-menu-row" id="mobile-menu-books-btn" data-filter-kw="chọn sách và chương mục lục kinh thánh">
+              <div class="row-info">
+                <i class="fa-solid fa-book-bible" style="color: #fb923c;"></i>
+                <span>Sách &amp; Chương</span>
+              </div>
+            </button>
+            <button class="mobile-menu-row" id="mobile-menu-admin-btn" data-filter-kw="đăng nhập quản trị viên admin cms">
+              <div class="row-info">
+                <i class="fa-solid fa-user-shield" style="color: #34d399;"></i>
+                <span id="mobile-admin-status-text">Quản Trị</span>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2603,13 +2605,12 @@
       "./js/berea-guardian.js": "./js/berea-guardian.js?v=4.8.0",
       "./js/devotion-calendar-engine.js": "./js/devotion-calendar-engine.js?v=4.8.0",
       "./js/quiz-engine.js": "./js/quiz-engine.js?v=4.8.0",
-      "./js/seminary-engine.js": "./js/seminary-engine.js?v=5.1.0",
       "./js/portal-data.js": "./js/portal-data.js?v=4.8.0",
       "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=4.8.1",
       "./js/soulful-tts-engine.js": "./js/soulful-tts-engine.js?v=4.8.0"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.1.0"></script>
+  <script type="module" src="js/app.js?v=5.2.0"></script>
 </body>
 </html>
