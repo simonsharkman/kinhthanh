@@ -199,16 +199,16 @@ def test_mobile_active_verse_highlight_immunity_and_standout():
     assert "body.drawer-open .verse-item:not(.verse-highlight-active):not(.verse-selected)" in layout_css
     assert "body.mobile-split-active .verse-item:not(.verse-highlight-active):not(.verse-selected)" in layout_css
 
-    # Phải có selector chuyên biệt cho câu đang chọn khi drawer mở trên mobile
+    # Phải có selector chuyên biệt cho câu đang chọn khi drawer mở trên mobile (v5.4.0: highlight chuyển màu chữ gọn mắt)
     assert "body.drawer-open .verse-item.verse-highlight-active" in layout_css
-    assert "border-left: 4.5px solid var(--accent-gold) !important" in layout_css
-    assert "--accent-gold-glow" in layout_css
+    assert "border-left: 3px solid var(--highlight-verse-text, var(--accent-gold)) !important" in layout_css
+    assert "background: transparent !important" in layout_css
 
-    # Số câu của câu đang chọn phải có badge nổi bật
+    # Số câu của câu đang chọn phải chuyển màu sắc nổi bật sạch gọn (không khung hộp cồng kềnh)
     assert "body.drawer-open .verse-item.verse-highlight-active .verse-number" in layout_css
-    assert "background: var(--accent-gold) !important" in layout_css
+    assert "color: var(--highlight-verse-text, var(--accent-gold)) !important" in layout_css
 
-    # Chữ câu đang chọn phải có font-weight: 600
+    # Chữ câu đang chọn phải đổi màu và có font-weight: 600
     assert "body.drawer-open .verse-item.verse-highlight-active .verse-text" in layout_css
     assert "font-weight: 600 !important" in layout_css
 

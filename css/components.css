@@ -292,21 +292,21 @@
   display: block;
 }
 
-/* 4. Parallel Grid in Drawer or Comparative View (Color-Coded Translation Cards) */
+/* 4. Parallel Grid in Drawer or Comparative View (Color-Coded Compact Translation Cards) */
 .parallel-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.38rem;
 }
 
 .parallel-verse-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-left: 4px solid var(--accent-gold);
-  border-radius: 12px;
-  padding: 1rem 1.15rem;
+  border-left: 3px solid var(--accent-gold);
+  border-radius: 8px;
+  padding: 0.45rem 0.72rem;
   position: relative;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
   transition: all var(--transition-fast);
 }
 
@@ -365,9 +365,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.2rem;
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.16rem;
+  min-height: 22px;
 }
 
 .version-code-badge {
@@ -408,15 +409,16 @@
 
 .parallel-card-text {
   font-family: var(--font-bible);
-  font-size: 1.06rem;
-  line-height: 1.82;
+  font-size: 0.98rem;
+  line-height: 1.5;
   color: var(--text-primary);
+  margin: 0;
 }
 
 .verse-item, .verse-row {
   display: flex;
   align-items: baseline;
-  gap: 1.25rem;
+  gap: 0.65rem;
 }
 
 .word-diff-highlight {
@@ -3277,12 +3279,12 @@
   background: rgba(212, 175, 55, 0.08);
   border: 1px solid var(--accent-gold-border);
   color: var(--accent-gold-light);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -3721,17 +3723,17 @@
 .parallel-cards-container {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 1rem;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
 }
 
 .verse-compare-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--accent-gold);
-  border-radius: 10px;
-  padding: 0.85rem 1rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   transition: all var(--transition-fast);
   cursor: pointer;
 }
@@ -3751,8 +3753,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.55rem;
-  margin-bottom: 0.55rem;
+  padding-bottom: 0.26rem;
+  margin-bottom: 0.26rem;
   border-bottom: 1px dashed var(--border-subtle);
 }
 
@@ -8000,9 +8002,9 @@
 }
 
 .verse-item.verse-reading-active .verse-text {
-  color: var(--text-primary) !important;
+  color: var(--highlight-verse-text, var(--accent-gold)) !important;
   font-weight: 600 !important;
-  text-shadow: 0 0 1px rgba(255, 255, 255, 0.25);
+  text-shadow: none;
 }
 
 /* App Toast Notifications */
@@ -8398,23 +8400,26 @@
 .btn-admin-edit-verse {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
   background: transparent;
-  border: 1px solid var(--border-medium);
+  border: 1px solid var(--border-subtle);
   color: var(--accent-gold);
   border-radius: 4px;
-  padding: 0.12rem 0.45rem;
-  font-size: 0.72rem;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.68rem;
   cursor: pointer;
-  margin-left: 0.5rem;
+  margin-left: 0.35rem;
   vertical-align: middle;
-  opacity: 0.85;
+  opacity: 0.35;
+  flex-shrink: 0;
   transition: all 0.15s ease;
 }
 
+.verse-item:hover .btn-admin-edit-verse,
+.verse-item.verse-highlight-active .btn-admin-edit-verse,
 .btn-admin-edit-verse:hover {
   opacity: 1;
-  background: rgba(212, 175, 55, 0.2);
+  background: rgba(212, 175, 55, 0.16);
   border-color: var(--accent-gold);
 }
 
@@ -8462,24 +8467,26 @@
 }
 
 
-/* Compact cards inside Drawer Inspector for elegant side-by-side reading */
+/* Compact cards inside Drawer Inspector for content-first side-by-side reading (v5.4.0) */
 #drawer-inspector .parallel-verse-card {
-  padding: 0.75rem 0.9rem;
-  border-radius: 8px;
-  margin-bottom: 0.65rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 7px;
+  margin-bottom: 0;
 }
 #drawer-inspector .parallel-card-header {
-  margin-bottom: 0.35rem;
-  padding-bottom: 0.25rem;
+  margin-bottom: 0.16rem;
+  padding-bottom: 0.14rem;
+  min-height: 20px;
 }
 #drawer-inspector .parallel-card-text {
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.48;
+  margin: 0;
 }
 #drawer-inspector .parallel-card-footer-hint {
-  margin-top: 0.45rem;
-  padding-top: 0.35rem;
-  font-size: 0.7rem;
+  margin-top: 0.25rem;
+  padding-top: 0.2rem;
+  font-size: 0.68rem;
 }
 
 

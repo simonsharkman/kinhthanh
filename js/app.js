@@ -920,8 +920,8 @@ class LogosApp {
 
         if (baseViItem) {
           html += `
-            <div class="parallel-diff-legend" style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.85rem; padding: 0.4rem 0.75rem; background: rgba(212, 175, 55, 0.05); border-radius: 6px; border: 1px dashed rgba(212, 175, 55, 0.28); display: flex; align-items: center; gap: 0.5rem; line-height: 1.45;">
-              <i class="fa-solid fa-circle-info" style="color: var(--accent-gold); font-size: 0.85rem; flex-shrink: 0;"></i>
+            <div class="parallel-diff-legend" style="font-size: 0.71rem; color: var(--text-muted); margin-bottom: 0.38rem; padding: 0.24rem 0.55rem; background: rgba(212, 175, 55, 0.04); border-radius: 5px; border: 1px dashed rgba(212, 175, 55, 0.24); display: flex; align-items: center; gap: 0.4rem; line-height: 1.35;">
+              <i class="fa-solid fa-circle-info" style="color: var(--accent-gold); font-size: 0.78rem; flex-shrink: 0;"></i>
               <span>Các từ có <span style="border-bottom: 1.5px dotted rgba(212, 175, 55, 0.85); color: var(--text-primary); font-weight: 600;">gạch chân chấm nhẹ</span> là từ ngữ được các bản dịch diễn đạt khác biệt so với <strong>${baseViItem.version_name || baseViItem.version_id}</strong>.</span>
             </div>
           `;

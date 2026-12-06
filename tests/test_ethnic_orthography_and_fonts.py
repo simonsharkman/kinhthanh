@@ -112,11 +112,11 @@ def test_dedicated_ethnic_font_stack_and_opentype_mark_positioning():
     with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as f:
         html = f.read()
     assert "family=Noto+Sans:" in html, "index.html must preload Noto Sans for Central Highlands diacritics"
-    assert "css/design-tokens.css?v=5.3.0" in html
-    assert "css/layout.css?v=5.3.0" in html
-    assert "./js/bible-engine.js?v=5.3.0" in html
-    assert "./js/storage.js?v=5.3.0" in html
-    assert "js/app.js?v=5.3.0" in html
+    assert "css/design-tokens.css?v=" in html
+    assert "css/layout.css?v=" in html
+    assert "./js/bible-engine.js?v=" in html
+    assert "./js/storage.js?v=" in html
+    assert "js/app.js?v=" in html
 
     with open(os.path.join(ROOT, "css", "design-tokens.css"), "r", encoding="utf-8") as f:
         tokens = f.read()

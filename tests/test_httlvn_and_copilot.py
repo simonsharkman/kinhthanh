@@ -56,8 +56,8 @@ def test_drawer_tabs_no_horizontal_scroll():
     with open(layout_path, 'r', encoding='utf-8') as f:
         content = f.read()
     assert '.drawer-tabs' in content
-    assert 'flex-wrap: wrap' in content
     assert 'overflow-x: hidden' in content
+    assert 'text-overflow: ellipsis' in content
 
 def test_httlvn_fonts_integrated():
     tokens_path = 'css/design-tokens.css'

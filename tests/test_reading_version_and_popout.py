@@ -147,10 +147,10 @@ def test_reverent_scripture_verse_styling_zero_borders_and_unboxed_numbers():
 
     assert 'background: transparent;' in v_num_block
     assert 'border: none;' in v_num_block
-    assert 'min-width: 2.2rem;' in v_num_block
-    assert '0.85rem' in v_num_block
+    assert 'min-width: 1.65rem;' in v_num_block
+    assert '0.8rem' in v_num_block
 
-    # Ensure airy reverent columnar text flow
-    assert 'gap: 1.15rem;' in layout_css
+    # Ensure compact content-first columnar text flow (v5.4.0)
+    assert 'gap: 0.28rem;' in layout_css
 
 

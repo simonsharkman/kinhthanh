@@ -15,6 +15,7 @@
   --text-secondary: #cbd5e1;
   --text-muted: #8b9bb4;
   --text-verse-num: #e5c158;
+  --highlight-verse-text: #f7d56b;
 
   /* Royal Antique Gold Accent */
   --accent-gold: #e5c158;
@@ -55,10 +56,10 @@
   --font-hebrew-greek: 'SBL BibLit', 'Cardo', 'Times New Roman', serif;
   --font-ethnic: 'Noto Sans', 'Charis SIL', 'Gentium Plus', 'Noto Serif', 'Segoe UI', sans-serif;
 
-  /* Font Scaling & Line Heights (Tối ưu cho tiếng Việt có dấu) */
-  --bible-font-size: 1.2rem;
-  --bible-line-height: 1.95;
-  --bible-letter-spacing: 0.012em;
+  /* Font Scaling & Line Heights (Gọn gàng, ưu tiên tối đa nội dung đọc Kinh Thánh) */
+  --bible-font-size: 1.15rem;
+  --bible-line-height: 1.62;
+  --bible-letter-spacing: 0.008em;
 
   /* Shadows */
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -85,6 +86,7 @@
   --text-secondary: #574c3d;
   --text-muted: #827563;
   --text-verse-num: #966708;
+  --highlight-verse-text: #8a4b00;
 
   --accent-gold: #966708;
   --accent-gold-light: #b8860b;
@@ -115,6 +117,7 @@
   --text-secondary: #334155;
   --text-muted: #64748b;
   --text-verse-num: #b45309;
+  --highlight-verse-text: #b45309;
 
   --accent-gold: #b45309;
   --accent-gold-light: #d97706;
@@ -145,6 +148,7 @@
   --text-secondary: #5c4028;
   --text-muted: #7d5b3d;
   --text-verse-num: #8f420b;
+  --highlight-verse-text: #9a3412;
 
   --accent-gold: #a05214;
   --accent-gold-light: #c26d25;
@@ -175,6 +179,7 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --text-verse-num: #38bdf8;
+  --highlight-verse-text: #7dd3fc;
 
   --accent-gold: #38bdf8;
   --accent-gold-light: #7dd3fc;
@@ -205,6 +210,7 @@
   --text-secondary: #a7f3d0;
   --text-muted: #6ee7b7;
   --text-verse-num: #34d399;
+  --highlight-verse-text: #fcd34d;
 
   --accent-gold: #10b981;
   --accent-gold-light: #6ee7b7;
@@ -235,6 +241,7 @@
   --text-secondary: #4b5563;
   --text-muted: #6b7280;
   --text-verse-num: #556b2f;
+  --highlight-verse-text: #3f6212;
 
   --accent-gold: #556b2f; /* Olive Moss Green */
   --accent-gold-light: #6b8e23;
@@ -257,23 +264,23 @@
    DYNAMIC TYPOGRAPHY & FONT SIZE SCALING
    ========================================================================== */
 [data-font-size="small"] {
-  --bible-font-size: 1.05rem;
-  --bible-line-height: 1.75;
+  --bible-font-size: 1.02rem;
+  --bible-line-height: 1.55;
 }
 
 [data-font-size="medium"] {
-  --bible-font-size: 1.18rem;
-  --bible-line-height: 1.9;
+  --bible-font-size: 1.15rem;
+  --bible-line-height: 1.62;
 }
 
 [data-font-size="large"] {
-  --bible-font-size: 1.35rem;
-  --bible-line-height: 2.0;
+  --bible-font-size: 1.32rem;
+  --bible-line-height: 1.7;
 }
 
 [data-font-size="xlarge"] {
-  --bible-font-size: 1.55rem;
-  --bible-line-height: 2.15;
+  --bible-font-size: 1.5rem;
+  --bible-line-height: 1.78;
 }
 
 /* ==========================================================================
