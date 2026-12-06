@@ -175,14 +175,17 @@ def test_mobile_equal_50_50_split_and_no_redundant_clutter():
     assert "parallel-intro-banner" in app_js
     assert "state.activeDrawerTab = 'parallel'" in app_js
 
-    # Đảm bảo trên điện thoại hiển thị đầy đủ 4 tab Khảo Cứu (So Sánh, Tham Chiếu, Ẩn Dụ, Bối Cảnh) và KHÔNG bị khóa vào 1 tab
+    # Đảm bảo trên điện thoại ẩn thanh 4 tab cố định (0px chiếm diện tích đọc) và mở 4 mục qua Pop-up gọn nhẹ
     assert "window.innerWidth <= 991 && state.activeDrawerTab !== 'parallel'" not in app_js
-    assert "grid-template-columns: repeat(2, minmax(0, 1fr)) !important;" in layout_css
-    hide_block_start = layout_css.find("#drawer-version-bar,")
-    hide_block_end = layout_css.find("}", hide_block_start)
-    hide_block = layout_css[hide_block_start:hide_block_end]
-    assert ".drawer-tabs" not in hide_block
-    assert ".drawer-tab-btn" not in hide_block
+    assert "mobile-drawer-tab-picker-btn" in app_js
+    assert "mobile-drawer-tab-popup" in app_js
+    assert ".mobile-drawer-tab-popup" in layout_css
+    with open("index.html", "r", encoding="utf-8") as f:
+        html = f.read()
+    assert 'id="mobile-drawer-tab-picker-btn"' in html
+    assert 'id="mobile-drawer-tab-popup"' in html
+    for tab in ("parallel", "crossref", "metaphors", "context"):
+        assert f'data-popup-tab="{tab}"' in html
 
 
 

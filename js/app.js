@@ -872,9 +872,22 @@ class LogosApp {
     // Render drawer version selector chips bar
     this.renderDrawerVersionChips();
 
-    // Active Tab button highlighting
+    // Active Tab button highlighting (Desktop tabs + Mobile Pop-up picker label & active item)
     document.querySelectorAll('.drawer-tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === state.activeDrawerTab);
+    });
+    const mobileTabShortLabels = {
+      parallel: 'So Sánh',
+      crossref: 'Tham Chiếu',
+      metaphors: 'Ẩn Dụ',
+      context: 'Bối Cảnh'
+    };
+    const mobileTabLabelEl = document.getElementById('mobile-drawer-tab-picker-label');
+    if (mobileTabLabelEl) {
+      mobileTabLabelEl.textContent = mobileTabShortLabels[state.activeDrawerTab] || 'So Sánh';
+    }
+    document.querySelectorAll('.mobile-drawer-popup-option').forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.popupTab === state.activeDrawerTab);
     });
 
     switch (state.activeDrawerTab) {
@@ -8204,6 +8217,7 @@ class LogosApp {
 
     // Drawer Inspector Controls
     document.getElementById('drawer-close-btn')?.addEventListener('click', () => {
+      document.getElementById('mobile-drawer-tab-popup')?.classList.add('hidden');
       state.setDrawerOpen(false);
     });
 
@@ -8212,6 +8226,36 @@ class LogosApp {
         state.setDrawerTab(tabBtn.dataset.tab);
       });
     });
+
+    // Pop-up Chọn Mục Khảo Cứu trên Điện Thoại (Không chiếm diện tích đọc)
+    const mobileTabPickerBtn = document.getElementById('mobile-drawer-tab-picker-btn');
+    const mobileTabPopup = document.getElementById('mobile-drawer-tab-popup');
+    const mobileTabPopupClose = document.getElementById('mobile-drawer-tab-popup-close');
+    const closeMobileTabPopup = () => {
+      if (mobileTabPopup) mobileTabPopup.classList.add('hidden');
+      if (mobileTabPickerBtn) mobileTabPickerBtn.setAttribute('aria-expanded', 'false');
+    };
+    if (mobileTabPickerBtn && mobileTabPopup) {
+      mobileTabPickerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = mobileTabPopup.classList.contains('hidden');
+        mobileTabPopup.classList.toggle('hidden', !willOpen);
+        mobileTabPickerBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      mobileTabPopup.addEventListener('click', (e) => {
+        if (e.target === mobileTabPopup) closeMobileTabPopup();
+      });
+      mobileTabPopupClose?.addEventListener('click', closeMobileTabPopup);
+      mobileTabPopup.querySelectorAll('.mobile-drawer-popup-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const targetTab = opt.dataset.popupTab;
+          closeMobileTabPopup();
+          if (targetTab) {
+            state.setDrawerTab(targetTab);
+          }
+        });
+      });
+    }
 
     // Theme Palette Modal Trigger
     document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {

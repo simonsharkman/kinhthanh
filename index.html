@@ -216,12 +216,12 @@
   <!-- Stylesheets (Loaded asynchronously with preload to eliminate 2,860ms render-blocking) -->
   <link rel="preload" href="css/design-tokens.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/layout.css?v=5.2.3" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/layout.css?v=5.2.4" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/components.css?v=5.2.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/design-tokens.css?v=4.8.0">
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
-    <link rel="stylesheet" href="css/layout.css?v=5.2.3">
+    <link rel="stylesheet" href="css/layout.css?v=5.2.4">
     <link rel="stylesheet" href="css/components.css?v=5.2.0">
   </noscript>
 </head>
@@ -1274,8 +1274,13 @@
         <span id="drawer-verse-genre" class="drawer-badge">Phúc Âm</span>
       </div>
       <div class="drawer-header-actions">
+        <button id="mobile-drawer-tab-picker-btn" class="drawer-action-btn mobile-only-drawer-tab-btn" type="button" title="Chọn mục khảo cứu (So Sánh, Tham Chiếu, Ẩn Dụ, Bối Cảnh)" aria-haspopup="true" aria-expanded="false">
+          <i class="fa-solid fa-layer-group"></i>
+          <span id="mobile-drawer-tab-picker-label">So Sánh</span>
+          <i class="fa-solid fa-chevron-down mobile-tab-caret"></i>
+        </button>
         <button id="drawer-manage-versions-btn" class="drawer-action-btn" title="Chọn các bản dịch để đối chiếu">
-          <i class="fa-solid fa-sliders"></i> Chọn Bản Dịch
+          <i class="fa-solid fa-sliders"></i> <span class="drawer-versions-btn-label">Chọn Bản Dịch</span>
         </button>
         <button id="drawer-close-btn" class="drawer-close-btn" title="Đóng bảng đối chiếu">&times;</button>
       </div>
@@ -1299,6 +1304,50 @@
       <!-- Render động bởi hermeneutics-engine, bible-engine, crossref-engine, ai-assistant -->
     </div>
   </aside>
+
+  <!-- Pop-up Chọn Mục Khảo Cứu Gọn Nhẹ Trên Điện Thoại (Không chiếm diện tích đọc) -->
+  <div id="mobile-drawer-tab-popup" class="mobile-drawer-tab-popup hidden" role="dialog" aria-modal="true" aria-label="Chọn mục khảo cứu">
+    <div class="mobile-drawer-tab-popup-card">
+      <div class="mobile-drawer-tab-popup-head">
+        <span><i class="fa-solid fa-compass"></i> Chọn Mục Khảo Cứu</span>
+        <button type="button" id="mobile-drawer-tab-popup-close" class="mobile-drawer-popup-close-btn" title="Đóng">&times;</button>
+      </div>
+      <div class="mobile-drawer-tab-popup-list">
+        <button type="button" class="mobile-drawer-popup-option active" data-popup-tab="parallel">
+          <span class="popup-opt-icon"><i class="fa-solid fa-columns"></i></span>
+          <span class="popup-opt-text">
+            <strong>So Sánh Bản Dịch</strong>
+            <small>Đối chiếu song song đa bản dịch</small>
+          </span>
+          <i class="fa-solid fa-check popup-opt-check"></i>
+        </button>
+        <button type="button" class="mobile-drawer-popup-option" data-popup-tab="crossref">
+          <span class="popup-opt-icon"><i class="fa-solid fa-link"></i></span>
+          <span class="popup-opt-text">
+            <strong>Câu Tham Chiếu</strong>
+            <small>Kho tàng câu liên kết Kinh Thánh TSK</small>
+          </span>
+          <i class="fa-solid fa-check popup-opt-check"></i>
+        </button>
+        <button type="button" class="mobile-drawer-popup-option" data-popup-tab="metaphors">
+          <span class="popup-opt-icon"><i class="fa-solid fa-dove"></i></span>
+          <span class="popup-opt-text">
+            <strong>Ẩn Dụ &amp; Biểu Tượng</strong>
+            <small>Quy Tắc Tam Kỳ &amp; Truy xuất toàn Kinh Thánh</small>
+          </span>
+          <i class="fa-solid fa-check popup-opt-check"></i>
+        </button>
+        <button type="button" class="mobile-drawer-popup-option" data-popup-tab="context">
+          <span class="popup-opt-icon"><i class="fa-solid fa-landmark"></i></span>
+          <span class="popup-opt-text">
+            <strong>Bối Cảnh &amp; Thể Loại</strong>
+            <small>Thánh Kinh Lược Khảo &amp; Hồ sơ sách</small>
+          </span>
+          <i class="fa-solid fa-check popup-opt-check"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal 1: Bộ Chọn Sách & Chương Kinh Thánh (Gọn gàng, tìm kiếm tức thì) -->
   <div id="book-picker-modal" class="modal-overlay hidden">
@@ -2611,6 +2660,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.2.3"></script>
+  <script type="module" src="js/app.js?v=5.2.4"></script>
 </body>
 </html>
