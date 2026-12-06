@@ -17,7 +17,7 @@ export class LogosStorage {
   }
 
   autoHealCorruptedCache() {
-    if (!this.getPreference('bdy_clean_v474', false) || !this.getPreference('csb_clean_v475', false)) {
+    if (!this.getPreference('bdy_clean_v474', false) || !this.getPreference('csb_clean_v475', false) || !this.getPreference('ethnic_clean_v530', false)) {
       try {
         if (this.db && this.db.objectStoreNames && this.db.objectStoreNames.contains(STORE_PASSAGES)) {
           const tx = this.db.transaction([STORE_PASSAGES], 'readwrite');
@@ -32,6 +32,7 @@ export class LogosStorage {
         }
         this.savePreference('bdy_clean_v474', true);
         this.savePreference('csb_clean_v475', true);
+        this.savePreference('ethnic_clean_v530', true);
       } catch (e) {
         console.warn('Auto heal cache cleanup error:', e);
       }

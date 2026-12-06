@@ -916,7 +916,7 @@ class LogosApp {
         const baseViItem = versesList.find(i => i.version_id === primaryVer && i.lang === 'vi')
           || versesList.find(i => i.version_id === 'BTT' && i.lang === 'vi')
           || versesList.find(i => i.lang === 'vi');
-        const baseViText = baseViItem ? bibleEngine.cleanScriptureText(baseViItem.text) : '';
+        const baseViText = baseViItem ? bibleEngine.cleanScriptureText(baseViItem.text, baseViItem.version_id) : '';
 
         if (baseViItem) {
           html += `
@@ -928,7 +928,8 @@ class LogosApp {
         }
 
         versesList.forEach((item, idx) => {
-          let displayText = bibleEngine.cleanScriptureText(item.text);
+          let displayText = bibleEngine.cleanScriptureText(item.text, item.version_id);
+          const isEthnicItem = bibleEngine.isEthnicVersion(item.version_id);
           if (item.version_id === 'INTERLINEAR') {
             displayText = this.renderInterlinearWordTiles(item, currentBookId, currentChapterNum);
           } else if (item.lang === 'vi' && baseViItem && item.version_id !== baseViItem.version_id && baseViText) {
@@ -946,7 +947,7 @@ class LogosApp {
                   <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </button>
               </div>
-              <div class="parallel-card-text ${item.version_id === 'INTERLINEAR' ? 'interlinear-text' : ''}">
+              <div class="parallel-card-text ${item.version_id === 'INTERLINEAR' ? 'interlinear-text' : ''} ${isEthnicItem ? 'ethnic-script-text' : ''}" data-version-code="${item.version_id}">
                 ${displayText}
               </div>
             </div>
@@ -7528,10 +7529,11 @@ class LogosApp {
           </div>
         `;
       } else {
+        const isEthnicPopout = bibleEngine.isEthnicVersion(versionId);
         versesHtml += `
           <div class="popout-verse-item ${isTarget ? 'verse-focus-target' : ''}" data-verse="${v.verse_num}">
             <span class="popout-vnum">${v.verse_num}</span>
-            <span class="popout-vtext">${bibleEngine.cleanScriptureText(vText)}</span>
+            <span class="popout-vtext${isEthnicPopout ? ' ethnic-script-text' : ''}"${isEthnicPopout ? ` data-version-code="${versionId}"` : ''}>${bibleEngine.cleanScriptureText(vText, versionId)}</span>
           </div>
         `;
       }

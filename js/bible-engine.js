@@ -100,10 +100,23 @@ export class BibleEngine {
     return this.books.find(b => b.id === bookId) || null;
   }
 
-  // Normalization and Auto-Healing Pipeline for Vietnamese Scripture Text
-  // Heals broken composite accents, detached acute/grave marks (e.g. biê´ t -> biết, nhắ´ c -> nhắc, bằ` ng -> bằng)
-  // and fixes legacy VNI/VPS capitalization artifacts (Aáy -> Ấy).
-  cleanScriptureText(text) {
+  isEthnicVersion(versionCode) {
+    if (!versionCode) return false;
+    const up = String(versionCode).toUpperCase();
+    return ['EDE', 'RRB', 'JARAI', 'JBSV', 'MNONG', 'BBSV', 'BRU', 'HMONG_W', 'HMOWSV', 'HMONG_B', 'HMOBSV', 'DAO', 'IUMINR'].includes(up);
+  }
+
+  isVietnameseVersion(versionCode) {
+    if (!versionCode) return true; // default backward-compatible behavior
+    const up = String(versionCode).toUpperCase();
+    return ['BTT', 'VI1934', 'BDM', 'KTHD', 'CGKPV', 'BPT', 'BD2011', 'NVB', 'BTHD', 'RVV11', 'BTHĐ', 'BDY', 'BHD', 'VIE'].includes(up);
+  }
+
+  // Normalization and Auto-Healing Pipeline for Scripture Text (Language-Aware)
+  // - Cleans HTML space/punctuation entities (&emsp;, &ensp;, &nbsp;, &lang;, &rang;) across ALL versions
+  // - Strictly isolates legacy Vietnamese VNI healing to Vietnamese translations so Ede ('Aê Diê'),
+  //   Jarai, Mnong, Bru, Hmong, Dao, and English scripts are NEVER corrupted!
+  cleanScriptureText(text, versionCode = null) {
     if (!text || typeof text !== 'string') return text;
     let t = text.normalize('NFC');
     
@@ -115,54 +128,78 @@ export class BibleEngine {
       t = t.replace(/\s*\d+:\["\$[\s\S]*$/g, '').trim();
     }
 
-    // 1. Old VNI/VPS uppercase vowel-diacritic artifacts (Aáy -> Ấy, Eùp-ra-im -> Ép-ra-im, Oâi -> Ôi, Oâng -> Ông, etc.) and k" -> kỳ
-    t = t.replace(/\bAáy\b/g, 'Ấy').replace(/\baáy\b/g, 'ấy');
-    const vniUpperPairs = [
-      ['Aá', 'Ấ'], ['Aà', 'Ầ'], ['Aả', 'Ẩ'], ['Aã', 'Ẫ'], ['Aạ', 'Ậ'], ['Aâ', 'Â'],
-      ['Aé', 'Ắ'], ['Aè', 'Ằ'], ['Aẻ', 'Ẳ'], ['Aẽ', 'Ẵ'], ['Aë', 'Ặ'], ['Aê', 'Ă'],
-      ['Aù', 'Á'], ['Aø', 'À'], ['Aû', 'Ả'], ['Aõ', 'Ã'], ['Aï', 'Ạ'],
-      ['Eá', 'Ế'], ['Eà', 'Ề'], ['Eả', 'Ể'], ['Eã', 'Ễ'], ['Eạ', 'Ệ'], ['Eâ', 'Ê'],
-      ['Eù', 'É'], ['Eø', 'È'], ['Eû', 'Ẻ'], ['Eõ', 'Ẽ'], ['Eï', 'Ẹ'],
-      ['Oá', 'Ố'], ['Oà', 'Ồ'], ['Oả', 'Ổ'], ['Oã', 'Ỗ'], ['Oạ', 'Ộ'], ['Oâ', 'Ô'],
-      ['Où', 'Ó'], ['Oø', 'Ò'], ['Oû', 'Ỏ'], ['Oõ', 'Õ'], ['Oï', 'Ọ'],
-      ['Uù', 'Ú'], ['Uø', 'Ù'], ['Uû', 'Ủ'], ['Uõ', 'Ũ'], ['Uï', 'Ụ'],
-      ['Iù', 'Í'], ['Iø', 'Ì'], ['Iû', 'Ỉ'], ['Iõ', 'Ĩ'], ['Iï', 'Ị']
-    ];
-    for (const [bad, good] of vniUpperPairs) {
-      if (t.includes(bad)) t = t.split(bad).join(good);
-    }
-    t = t.replace(/\baù/g, 'á');
-    t = t.replace(/(^|[\s\(\[\{])ỗ([a-zà-ỹ\-]+)/g, '$1Í$2');
-    t = t.replace(/(^|[\s\(\[\{])([kK])\"([,\.\s:;!\?\)\]\—”]|$)/g, (m, p1, p2, p3) => `${p1}${p2 === 'K' ? 'Kỳ' : 'kỳ'}${p3}`);
-
-    // 2. Diphthongs with detached acute/grave: iê´ -> iế, iê` -> iề, uô´ -> uố, uô` -> uồ
-    t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)iê[\u00b4\u02ca\'\u2019]\s*(ng|nh|ch|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1iế$2');
-    t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)iê[\u0060\u02cb]\s*(ng|nh|ch|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1iề$2');
-    t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)uô[\u00b4\u02ca\'\u2019]\s*(ng|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1uố$2');
-    t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)uô[\u0060\u02cb]\s*(ng|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1uồ$2');
-
-    // 3. Syllable reconnect when base vowel already has accent and detached mark is duplicate:
-    // e.g., nhắ´ c -> nhắc, đế´ n -> đến, vố´ n -> vốn, thấ´ y -> thấy, xuố´ ng -> xuống, bằ` ng -> bằng, Thầ` y -> Thầy
-    const suffixes = ['ng', 'nh', 'ch', 'c', 'n', 'm', 'p', 't', 'y', 'u', 'i', 'o'];
-    for (const suf of suffixes) {
-      const re = new RegExp('([áàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵÁÀẢÃẠẮẰẲẴẶẤẦẨẪẬÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ])\\s*[\\u00b4\\u02ca\\u0060\\u02cb]\\s*' + suf + '(?![a-zA-Z\\u00C0-\\u1EF9])', 'g');
-      t = t.replace(re, '$1' + suf);
+    // 0c. Decode HTML whitespace & punctuation entities across ALL versions (fixes huge &emsp;/&ensp;/&nbsp; gaps in HTTLVN Psalms!)
+    if (t.includes('&')) {
+      t = t
+        .replace(/&(?:nbsp|ensp|emsp|thinsp|#160|#8194|#8195|#8201);/gi, ' ')
+        .replace(/&lang;/gi, '‹')
+        .replace(/&rang;/gi, '›')
+        .replace(/&ldquo;/gi, '“')
+        .replace(/&rdquo;/gi, '”')
+        .replace(/&lsquo;/gi, '‘')
+        .replace(/&rsquo;/gi, '’')
+        .replace(/&mdash;/gi, '—')
+        .replace(/&ndash;/gi, '–')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&');
     }
 
-    // 4. Detached accent before another word: bồ` câu -> bồ câu
-    t = t.replace(/([a-zA-Z\u00C0-\u1EF9]+)[\u00b4\u02ca\u0060\u02cb]\s+([a-zA-Z\u00C0-\u1EF9]+)/g, '$1 $2');
+    // 0d. Normalize legacy Latin Eth (Ð/ð -> Đ/đ) used in BD2011 & older scans
+    t = t.replace(/\u00d0/g, '\u0110').replace(/\u00f0/g, '\u0111');
 
-    // 5. Detached mark before punctuation: công bố´ : -> công bố:
-    t = t.replace(/([a-zA-Z\u00C0-\u1EF9]+)\s*[\u00b4\u02ca\u0060\u02cb]\s*([,.:;?!])/g, '$1$2');
+    // Only apply Vietnamese-specific legacy VNI/VPS healing to Vietnamese versions
+    if (this.isVietnameseVersion(versionCode)) {
+      // 1. Old VNI/VPS uppercase vowel-diacritic artifacts (Aáy -> Ấy, Eùp-ra-im -> Ép-ra-im, Oâi -> Ôi, Oâng -> Ông, etc.) and k" -> kỳ
+      t = t.replace(/\bAáy\b/g, 'Ấy').replace(/\baáy\b/g, 'ấy');
+      const vniUpperPairs = [
+        ['Aá', 'Ấ'], ['Aà', 'Ầ'], ['Aả', 'Ẩ'], ['Aã', 'Ẫ'], ['Aạ', 'Ậ'], ['Aâ', 'Â'],
+        ['Aé', 'Ắ'], ['Aè', 'Ằ'], ['Aẻ', 'Ẳ'], ['Aẽ', 'Ẵ'], ['Aë', 'Ặ'],
+        ['Aù', 'Á'], ['Aø', 'À'], ['Aû', 'Ả'], ['Aõ', 'Ã'], ['Aï', 'Ạ'],
+        ['Eá', 'Ế'], ['Eà', 'Ề'], ['Eả', 'Ể'], ['Eã', 'Ễ'], ['Eạ', 'Ệ'], ['Eâ', 'Ê'],
+        ['Eù', 'É'], ['Eø', 'È'], ['Eû', 'Ẻ'], ['Eõ', 'Ẽ'], ['Eï', 'Ẹ'],
+        ['Oá', 'Ố'], ['Oà', 'Ồ'], ['Oả', 'Ổ'], ['Oã', 'Ỗ'], ['Oạ', 'Ộ'], ['Oâ', 'Ô'],
+        ['Où', 'Ó'], ['Oø', 'Ò'], ['Oû', 'Ỏ'], ['Oõ', 'Õ'], ['Oï', 'Ọ'],
+        ['Uù', 'Ú'], ['Uø', 'Ù'], ['Uû', 'Ủ'], ['Uõ', 'Ũ'], ['Uï', 'Ụ'],
+        ['Iù', 'Í'], ['Iø', 'Ì'], ['Iû', 'Ỉ'], ['Iõ', 'Ĩ'], ['Iï', 'Ị']
+      ];
+      for (const [bad, good] of vniUpperPairs) {
+        if (t.includes(bad)) t = t.split(bad).join(good);
+      }
+      // Only fix VNI 'Aê' -> 'Ă' when followed by a Vietnamese coda consonant (e.g. Aên -> Ăn, Aêt -> Ăt), NEVER breaking Ede 'Aê Diê'!
+      t = t.replace(/\bAê([ntmcg])/g, 'Ă$1');
+      t = t.replace(/\baù/g, 'á');
+      t = t.replace(/(^|[\s\(\[\{])ỗ([a-zà-ỹ\-]+)/g, '$1Í$2');
+      t = t.replace(/(^|[\s\(\[\{])([kK])\"([,\.\s:;!\?\)\]\—”]|$)/g, (m, p1, p2, p3) => `${p1}${p2 === 'K' ? 'Kỳ' : 'kỳ'}${p3}`);
 
-    // 6. Remove any remaining stray detached acute/grave marks
-    t = t.replace(/[\u00b4\u02ca\u0060\u02cb]/g, '');
+      // 2. Diphthongs with detached acute/grave: iê´ -> iế, iê` -> iề, uô´ -> uố, uô` -> uồ
+      t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)iê[\u00b4\u02ca\'\u2019]\s*(ng|nh|ch|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1iế$2');
+      t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)iê[\u0060\u02cb]\s*(ng|nh|ch|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1iề$2');
+      t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)uô[\u00b4\u02ca\'\u2019]\s*(ng|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1uố$2');
+      t = t.replace(/([bBcCdDđĐgGhHkKlLmMnNpPqrRsStTvVxX]?)uô[\u0060\u02cb]\s*(ng|[cmnpt])(?![a-zA-Z\u00C0-\u1EF9])/gi, '$1uồ$2');
 
-    // 7. Spacing before punctuation cleanup
+      // 3. Syllable reconnect when base vowel already has accent and detached mark is duplicate:
+      const suffixes = ['ng', 'nh', 'ch', 'c', 'n', 'm', 'p', 't', 'y', 'u', 'i', 'o'];
+      for (const suf of suffixes) {
+        const re = new RegExp('([áàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵÁÀẢÃẠẮẰẲẴẶẤẦẨẪẬÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ])\\s*[\\u00b4\\u02ca\\u0060\\u02cb]\\s*' + suf + '(?![a-zA-Z\\u00C0-\\u1EF9])', 'g');
+        t = t.replace(re, '$1' + suf);
+      }
+
+      // 4. Detached accent before another word: bồ` câu -> bồ câu
+      t = t.replace(/([a-zA-Z\u00C0-\u1EF9]+)[\u00b4\u02ca\u0060\u02cb]\s+([a-zA-Z\u00C0-\u1EF9]+)/g, '$1 $2');
+
+      // 5. Detached mark before punctuation: công bố´ : -> công bố:
+      t = t.replace(/([a-zA-Z\u00C0-\u1EF9]+)\s*[\u00b4\u02ca\u0060\u02cb]\s*([,.:;?!])/g, '$1$2');
+
+      // 6. Remove any remaining stray detached acute/grave marks
+      t = t.replace(/[\u00b4\u02ca\u0060\u02cb]/g, '');
+    }
+
+    // 7. Spacing before punctuation cleanup (all versions)
     t = t.replace(/([a-zA-Z\u00C0-\u1EF9])\s+([,.:;?!])/g, '$1$2');
 
-    // 8. Collapse spaces and normalize
-    return t.replace(/[\u200b\ufeff\u00a0]/g, ' ').replace(/\s+/g, ' ').trim();
+    // 8. Collapse Unicode whitespace (em-space, en-space, nbsp, zero-width) to single clean space
+    return t.replace(/[\u200b\ufeff\u00a0\u2002-\u200a\u202f\u205f\u3000]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   // Deep sanitize an array of verse objects
@@ -172,12 +209,12 @@ export class BibleEngine {
       if (!v) return v;
       const cleanV = { ...v };
       if (cleanV.text_primary && typeof cleanV.text_primary === 'string') {
-        cleanV.text_primary = this.cleanScriptureText(cleanV.text_primary);
+        cleanV.text_primary = this.cleanScriptureText(cleanV.text_primary, 'BTT');
       }
       if (cleanV.translations && typeof cleanV.translations === 'object') {
         const cleanTrans = {};
         for (const [k, val] of Object.entries(cleanV.translations)) {
-          cleanTrans[k] = typeof val === 'string' ? this.cleanScriptureText(val) : val;
+          cleanTrans[k] = typeof val === 'string' ? this.cleanScriptureText(val, k) : val;
         }
         cleanV.translations = cleanTrans;
       }
@@ -495,7 +532,8 @@ export class BibleEngine {
         corrBadge = `<span class="verse-corrected-tag" title="Câu đã được Quản Trị Viên hiệu đính: ${corr.note || 'Sửa lỗi chính tả'}"><i class="fa-solid fa-check"></i> Đã hiệu đính</span>`;
       }
 
-      verseText = this.cleanScriptureText(verseText);
+      verseText = this.cleanScriptureText(verseText, primaryVersion);
+      const isEthnicPrimary = this.isEthnicVersion(primaryVersion);
 
       const isAdmin = storage.getPreference('user_role') === 'admin';
       const adminEditBtn = isAdmin ? `
@@ -507,7 +545,7 @@ export class BibleEngine {
       html += `
         <div class="verse-item" data-verse="${v.verse_num}">
           <span class="verse-number">${v.verse_num}</span>
-          <span class="verse-text">${verseText}</span>
+          <span class="verse-text${isEthnicPrimary ? ' ethnic-script-text' : ''}" data-version-code="${primaryVersion}">${verseText}</span>
           ${corrBadge}
           ${metaphorIcon}
           ${adminEditBtn}
@@ -588,12 +626,13 @@ export class BibleEngine {
 
         // Check for Admin Verse Correction in Parallel View
         const corrParallel = storage.getVerseCorrection(passageData.book_id, passageData.chapter_num, v.verse_num, vId);
-        let parallelClean = this.cleanScriptureText(cleanText);
+        let parallelClean = this.cleanScriptureText(cleanText, vId);
         let corrParallelBadge = '';
         if (corrParallel && corrParallel.correctedText) {
-          parallelClean = this.cleanScriptureText(corrParallel.correctedText);
+          parallelClean = this.cleanScriptureText(corrParallel.correctedText, vId);
           corrParallelBadge = `<span class="verse-corrected-tag" title="Đã hiệu đính: ${corrParallel.note || 'Lỗi văn bản'}"><i class="fa-solid fa-check"></i> Hiệu đính</span>`;
         }
+        const isEthnicCol = this.isEthnicVersion(vId);
 
         const isParallelAdmin = storage.getPreference('user_role') === 'admin';
         const adminParallelEditBtn = isParallelAdmin ? `
@@ -605,7 +644,7 @@ export class BibleEngine {
         html += `
           <div class="compare-trans-row" data-vid="${vId}">
             <span class="compare-trans-pill trans-${vId.toLowerCase()}">${vId}</span>
-            <span class="compare-trans-text">${parallelClean}</span>
+            <span class="compare-trans-text${isEthnicCol ? ' ethnic-script-text' : ''}" data-version-code="${vId}">${parallelClean}</span>
             ${corrParallelBadge}
             ${adminParallelEditBtn}
           </div>
@@ -849,7 +888,7 @@ export class BibleEngine {
       }
 
       if (text) {
-        text = this.cleanScriptureText(text);
+        text = this.cleanScriptureText(text, t.id);
         results.push({
           version_id: t.id,
           code: t.code,
@@ -901,13 +940,28 @@ export class BibleEngine {
         segment = segment.substring(0, stopIdx);
       }
 
-      // Clean out sup tags, footnote tooltip anchors, html tags, anchor symbols
+      // Clean out sup tags, footnote tooltip anchors, html tags, anchor symbols & HTML whitespace entities (&emsp;, &ensp;, &nbsp;)
       segment = segment
         .replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, ' ')
         .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
+        .replace(/&(?:nbsp|ensp|emsp|thinsp|#160|#8194|#8195|#8201);/gi, ' ')
+        .replace(/&lang;/gi, '‹')
+        .replace(/&rang;/gi, '›')
+        .replace(/&ldquo;/gi, '“')
+        .replace(/&rdquo;/gi, '”')
+        .replace(/&lsquo;/gi, '‘')
+        .replace(/&rsquo;/gi, '’')
+        .replace(/&mdash;/gi, '—')
+        .replace(/&ndash;/gi, '–')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .replace(/\u00d0/g, '\u0110')
+        .replace(/\u00f0/g, '\u0111')
         .replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '')
         .replace(/&copy;.*$/gi, '')
+        .replace(/[\u200b\ufeff\u00a0\u2002-\u200a\u202f\u205f\u3000]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 
@@ -933,7 +987,13 @@ export class BibleEngine {
           if (vNum) {
             const clone = span.cloneNode(true);
             clone.querySelectorAll('.verse, div.titl, div.title, h1, h2, h3, h4, sup, a, script, style').forEach(el => el.remove());
-            let text = clone.textContent.replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '').trim();
+            let text = clone.textContent
+              .replace(/\u00d0/g, '\u0110')
+              .replace(/\u00f0/g, '\u0111')
+              .replace(/[\u2693\u2694\u2695\u2696\u2697\u2698\u2699⚓]/g, '')
+              .replace(/[\u200b\ufeff\u00a0\u2002-\u200a\u202f\u205f\u3000]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
             if (text) versesMap[vNum] = text;
           }
         });
@@ -1382,7 +1442,7 @@ export class BibleEngine {
       try {
         const vData = await this.getVersesByRef(cleanQ);
         if (vData && vData.verses && vData.verses.length > 0) {
-          const vText = vData.verses.map(v => `<b>[${v.verse_num}]</b> ${this.cleanScriptureText(v.text)}`).join(' ');
+          const vText = vData.verses.map(v => `<b>[${v.verse_num}]</b> ${this.cleanScriptureText(v.text, versionCode)}`).join(' ');
           directCoordItem = {
             index: 1,
             ref: `${parsedCoord.book.name_vi} ${parsedCoord.chapter}:${parsedCoord.verseStart}${parsedCoord.verseEnd && parsedCoord.verseEnd !== parsedCoord.verseStart ? `-${parsedCoord.verseEnd}` : ''}`,

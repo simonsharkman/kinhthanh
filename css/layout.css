@@ -1876,6 +1876,23 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ==========================================================================
+   ETHNIC MINORITY SCRIPT TYPOGRAPHY (v5.3.0 — Ede, Jarai, Mnong, Bru, Hmong, Dao)
+   Uses Noto Sans with OpenType mark/mkmk positioning so Central Highlands
+   combining diacritics (ơ̆, ư̆, ê̆, ô̆, ƀ, Ƀ, č, ñ, ĭ, ŭ, ĕ, ŏ) render cleanly
+   ========================================================================== */
+.ethnic-script-text,
+.ethnic-script-text .verse-text,
+.verse-text.ethnic-script-text,
+.parallel-card-text.ethnic-script-text,
+.compare-trans-text.ethnic-script-text,
+.popout-vtext.ethnic-script-text {
+  font-family: var(--font-ethnic, 'Noto Sans', 'Charis SIL', 'Gentium Plus', 'Noto Serif', 'Segoe UI', sans-serif) !important;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "mark" 1, "mkmk" 1;
+}
+
+/* ==========================================================================
    MOBILE DRAWER TAB POP-UP PICKER (v5.2.4 — 0px Vertical Overhead on Mobile)
    ========================================================================== */
 .mobile-only-drawer-tab-btn {

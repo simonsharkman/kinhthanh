@@ -14,10 +14,10 @@ def test_bible_engine_auto_healing_methods_exist():
     with open("js/bible-engine.js", "r", encoding="utf-8") as f:
         content = f.read()
 
-    assert "cleanScriptureText(text)" in content
+    assert "cleanScriptureText(text" in content
     assert "sanitizePassageVerses(verses)" in content
-    assert "this.cleanScriptureText(verseText)" in content
-    assert "this.cleanScriptureText(cleanText)" in content
+    assert "this.cleanScriptureText(verseText" in content
+    assert "this.cleanScriptureText(cleanText" in content
 
 def test_database_zero_aay_and_detached_accents():
     """Ensure all 333 JSON files in data/ have 0 occurrences of Aáy and 0 detached acute/grave marks."""
@@ -143,8 +143,8 @@ def test_app_js_clean_drawer_and_popout():
     with open("js/app.js", "r", encoding="utf-8") as f:
         app_js = f.read()
 
-    assert "bibleEngine.cleanScriptureText(item.text)" in app_js
-    assert "bibleEngine.cleanScriptureText(vText)" in app_js
+    assert "bibleEngine.cleanScriptureText(item.text" in app_js
+    assert "bibleEngine.cleanScriptureText(vText" in app_js
 
 def test_database_zero_aup_and_ky_han_artifacts():
     """Ensure all JSON files in data/bibles have zero legacy Aùp-ra-ham and zero k\\" hạn."""
