@@ -1648,15 +1648,45 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     padding: 0 0.2rem !important;
   }
 
-  /* ẨN TOÀN BỘ CÁC MỤC THỪA TRONG KHUNG ĐỐI CHIẾU TRÊN ĐIỆN THOẠI */
-  .drawer-tabs,
-  .drawer-tab-btn,
+  /* ẨN CÁC MỤC THỪA TRONG KHUNG ĐỐI CHIẾU TRÊN ĐIỆN THOẠI (GIỮ LẠI ĐẦY ĐỦ 4 TAB KHẢO CỨU: SO SÁNH, THAM CHIẾU, ẨN DỤ, BỐI CẢNH) */
   #drawer-version-bar,
   #drawer-verse-genre,
   .parallel-intro-banner,
   .parallel-card-footer-hint,
   .card-popout-btn {
     display: none !important;
+  }
+
+  /* Thanh 4 Tab Khảo Cứu Siêu Gọn 2x2 Trên Điện Thoại (Hiển thị đủ chữ, 0 tràn ngang) */
+  .drawer-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 5px 6px !important;
+    background: var(--bg-surface) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .drawer-tab-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.3rem !important;
+    padding: 0.3rem 0.35rem !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .drawer-tab-btn i {
+    font-size: 0.72rem !important;
+    flex-shrink: 0 !important;
   }
 
   .drawer-body {

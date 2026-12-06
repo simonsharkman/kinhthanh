@@ -175,6 +175,15 @@ def test_mobile_equal_50_50_split_and_no_redundant_clutter():
     assert "parallel-intro-banner" in app_js
     assert "state.activeDrawerTab = 'parallel'" in app_js
 
+    # Đảm bảo trên điện thoại hiển thị đầy đủ 4 tab Khảo Cứu (So Sánh, Tham Chiếu, Ẩn Dụ, Bối Cảnh) và KHÔNG bị khóa vào 1 tab
+    assert "window.innerWidth <= 991 && state.activeDrawerTab !== 'parallel'" not in app_js
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr)) !important;" in layout_css
+    hide_block_start = layout_css.find("#drawer-version-bar,")
+    hide_block_end = layout_css.find("}", hide_block_start)
+    hide_block = layout_css[hide_block_start:hide_block_end]
+    assert ".drawer-tabs" not in hide_block
+    assert ".drawer-tab-btn" not in hide_block
+
 
 
 

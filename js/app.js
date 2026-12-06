@@ -204,7 +204,7 @@ class LogosApp {
           this.updateUrlHash('tsk', state.currentBook, state.currentChapter, data.verse, null, true);
           break;
         }
-        if (typeof window !== 'undefined' && window.innerWidth <= 991 && state.activeDrawerTab !== 'parallel') {
+        if (!state.activeDrawerTab) {
           state.activeDrawerTab = 'parallel';
         }
         this.highlightActiveVerse(data.verse);
@@ -853,8 +853,8 @@ class LogosApp {
     const verseRefStr = `${book.name_vi} ${currentChapterNum}:${state.currentVerse}`;
     const verseKey = `${currentBookId}.${currentChapterNum}.${state.currentVerse}`;
 
-    // Trên điện thoại (<= 991px): Luôn khóa vào tab 'parallel' để chỉ tập trung vào các bản đối chiếu, không hiện mục thừa
-    if (typeof window !== 'undefined' && window.innerWidth <= 991) {
+    // Đảm bảo luôn có tab hợp lệ (cho phép chuyển tự do cả 4 tab So Sánh, Tham Chiếu, Ẩn Dụ, Bối Cảnh trên mọi thiết bị kể cả điện thoại)
+    if (!state.activeDrawerTab) {
       state.activeDrawerTab = 'parallel';
     }
 
@@ -1083,6 +1083,13 @@ class LogosApp {
       }
 
       case 'context': {
+        if (!hermeneuticsEngine.genres || Object.keys(hermeneuticsEngine.genres).length === 0) {
+          drawerBody.innerHTML = '<div style="padding: 1.5rem; text-align: center; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải Bối Cảnh &amp; Thể Loại...</div>';
+          this.ensureSecondaryEnginesLoaded().then(() => {
+            if (state.isDrawerOpen && state.activeDrawerTab === 'context') this.renderDrawerContent();
+          });
+          break;
+        }
         // Tab 4: Bối Cảnh Lịch Sử, Thánh Kinh Lược Khảo & 8 Thể Loại Văn Chương
         const tklkBookChapter = (this.tklkIndex || []).find(x => {
           if (x.book_id === currentBookId) return true;
