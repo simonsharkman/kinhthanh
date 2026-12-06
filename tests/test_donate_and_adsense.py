@@ -76,3 +76,20 @@ def test_no_intrusive_popup_or_vignette_ads():
         assert token not in sw, f"Forbidden intrusive ad token found in sw.js: {token}"
 
 
+def test_donate_view_text_overflow_immunity():
+    """Đảm bảo mục Dâng Hiến không bị tràn chữ / tràn ngang trên điện thoại và máy tính"""
+    with open("css/components.css", "r", encoding="utf-8") as f:
+        css = f.read()
+
+    assert "grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);" in css
+    assert "repeat(auto-fill, minmax(min(280px, 100%), 1fr))" in css
+    assert "grid-template-columns: repeat(3, minmax(0, 1fr));" in css
+    # Ensure bank-transfer-memo wraps cleanly instead of clipping
+    memo_start = css.find(".bank-transfer-memo {")
+    memo_end = css.find("}", memo_start)
+    memo_block = css[memo_start:memo_end]
+    assert "white-space: normal;" in memo_block
+    assert "overflow-wrap: anywhere;" in memo_block
+
+
+
