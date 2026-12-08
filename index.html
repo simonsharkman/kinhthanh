@@ -217,12 +217,12 @@
   <link rel="preload" href="css/design-tokens.css?v=5.4.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/layout.css?v=5.4.1" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/components.css?v=5.4.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/components.css?v=5.4.2" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/design-tokens.css?v=5.4.0">
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
     <link rel="stylesheet" href="css/layout.css?v=5.4.1">
-    <link rel="stylesheet" href="css/components.css?v=5.4.0">
+    <link rel="stylesheet" href="css/components.css?v=5.4.2">
   </noscript>
 </head>
 <body>
@@ -936,8 +936,11 @@
               <div class="portal-card-body">
                 <!-- 1. Câu Gốc -->
                 <div class="devotion-block">
-                  <div class="devotion-block-title">
-                    <i class="fa-solid fa-scroll"></i> Câu Gốc
+                  <div class="devotion-block-title devotion-block-title-row">
+                    <span><i class="fa-solid fa-scroll"></i> Câu Gốc</span>
+                    <button type="button" id="portal-devotion-share-btn" class="devotion-share-chip" title="Chia sẻ Câu Gốc hôm nay ra Facebook, Zalo, Messenger..." aria-label="Chia sẻ Câu Gốc">
+                      <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+                    </button>
                   </div>
                   <div class="devotion-verse-box" id="portal-devotion-verse-box">
                     <strong>3:19</strong> Đức Giê-hô-va là Chúa, là sức mạnh của tôi, Ngài làm cho chân tôi giống như chân con hươu, Khiến tôi đi trên các nơi cao của mình. (Phó cho quan phường nhạc, khảy đàn mà hát bài nầy). 
@@ -1278,6 +1281,9 @@
           <i class="fa-solid fa-layer-group"></i>
           <span id="mobile-drawer-tab-picker-label">So Sánh</span>
           <i class="fa-solid fa-chevron-down mobile-tab-caret"></i>
+        </button>
+        <button id="drawer-share-verse-btn" class="drawer-action-btn drawer-share-btn" type="button" title="Chia sẻ câu Kinh Thánh đang chọn ra các nền tảng" aria-label="Chia sẻ câu Kinh Thánh">
+          <i class="fa-solid fa-share-nodes"></i> <span class="drawer-share-btn-label">Chia Sẻ</span>
         </button>
         <button id="drawer-manage-versions-btn" class="drawer-action-btn" title="Chọn các bản dịch để đối chiếu">
           <i class="fa-solid fa-sliders"></i> <span class="drawer-versions-btn-label">Chọn Bản Dịch</span>
@@ -2182,6 +2188,9 @@
           </button>
         </div>
         <div class="popout-header-actions">
+          <button id="popout-share-btn" class="popout-tool-btn" type="button" title="Chia sẻ câu Kinh Thánh đang chọn ra các nền tảng" aria-label="Chia sẻ câu Kinh Thánh">
+            <i class="fa-solid fa-share-nodes"></i> <span class="popout-tool-label">Chia sẻ</span>
+          </button>
           <button id="popout-copy-btn" class="popout-tool-btn" title="Sao chép toàn bộ phân đoạn">
             <i class="fa-solid fa-copy"></i> <span class="popout-tool-label">Sao chép</span>
           </button>
@@ -2597,6 +2606,90 @@
     </div>
   </div>
 
+  <!-- Modal 10: Chia Sẻ Câu Kinh Thánh Đa Nền Tảng (Verse Share Studio - Lightweight Text + Deep Link) -->
+  <div id="verse-share-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="verse-share-modal-title">
+    <div class="modal-card verse-share-modal-card animate-scale-up">
+      <div class="modal-header verse-share-header">
+        <div class="verse-share-title-wrap">
+          <h3 id="verse-share-modal-title"><i class="fa-solid fa-share-nodes" style="color: var(--accent-gold);"></i> Chia Sẻ Lời Chúa</h3>
+          <span id="verse-share-ref-badge" class="verse-share-ref-badge">Giăng 3:16 (BTT)</span>
+        </div>
+        <button type="button" class="modal-close-btn verse-share-close-btn" data-modal="verse-share-modal" title="Đóng cửa sổ chia sẻ [Esc]" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="modal-body verse-share-body">
+        <!-- Thanh tùy chọn nhanh: Phạm vi câu, Bản dịch, Kèm link -->
+        <div class="verse-share-controls">
+          <div class="verse-share-ctrl-group verse-share-range-group" title="Mở rộng để chia sẻ nhiều câu liên tiếp trong cùng đoạn">
+            <span class="verse-share-ctrl-label">Phạm vi:</span>
+            <button type="button" id="verse-share-range-dec" class="verse-share-step-btn" title="Bớt 1 câu" aria-label="Bớt 1 câu">−</button>
+            <span id="verse-share-range-label" class="verse-share-range-val">Câu 16</span>
+            <button type="button" id="verse-share-range-inc" class="verse-share-step-btn" title="Thêm câu tiếp theo" aria-label="Thêm câu tiếp theo">+</button>
+          </div>
+
+          <div class="verse-share-ctrl-group verse-share-ver-group">
+            <label for="verse-share-version-select" class="verse-share-ctrl-label">Bản dịch:</label>
+            <select id="verse-share-version-select" class="verse-share-select" aria-label="Chọn bản dịch Kinh Thánh để chia sẻ"></select>
+          </div>
+
+          <label class="verse-share-link-toggle" title="Đính kèm đường link mở thẳng câu Kinh Thánh này trên web">
+            <input type="checkbox" id="verse-share-include-link" checked>
+            <span>Kèm link web</span>
+          </label>
+        </div>
+
+        <!-- Khung xem trước trích dẫn -->
+        <div class="verse-share-preview-box">
+          <div id="verse-share-preview-text" class="verse-share-preview-text"></div>
+          <div id="verse-share-link-preview" class="verse-share-link-preview"></div>
+        </div>
+
+        <!-- Nút chia sẻ hệ thống gốc trên điện thoại (Web Share API - tự ẩn nếu trình duyệt không hỗ trợ) -->
+        <button type="button" id="verse-share-native-btn" class="verse-share-native-btn hidden" data-share-platform="native">
+          <i class="fa-solid fa-mobile-screen-button"></i> Chia Sẻ Nhanh Qua Ứng Dụng Trên Thiết Bị
+        </button>
+
+        <!-- Lưới nền tảng mạng xã hội & nhắn tin -->
+        <div class="verse-share-platforms-grid" role="group" aria-label="Chọn nền tảng chia sẻ">
+          <button type="button" class="verse-share-plat-btn plat-facebook" data-share-platform="facebook" title="Chia sẻ lên Facebook">
+            <i class="fa-brands fa-facebook-f"></i><span>Facebook</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-zalo" data-share-platform="zalo" title="Chép sẵn & mở Zalo để gửi ngay">
+            <span class="zalo-glyph" aria-hidden="true">Z</span><span>Zalo</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-messenger" data-share-platform="messenger" title="Chép sẵn & mở Messenger">
+            <i class="fa-brands fa-facebook-messenger"></i><span>Messenger</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-telegram" data-share-platform="telegram" title="Chia sẻ qua Telegram">
+            <i class="fa-brands fa-telegram"></i><span>Telegram</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-threads" data-share-platform="threads" title="Đăng lên Threads">
+            <i class="fa-brands fa-threads"></i><span>Threads</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-x" data-share-platform="x" title="Chia sẻ lên X (Twitter)">
+            <i class="fa-brands fa-x-twitter"></i><span>X / Twitter</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-whatsapp" data-share-platform="whatsapp" title="Gửi qua WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span>
+          </button>
+          <button type="button" class="verse-share-plat-btn plat-email" data-share-platform="email" title="Gửi qua Email">
+            <i class="fa-solid fa-envelope"></i><span>Email</span>
+          </button>
+        </div>
+
+        <!-- Hàng sao chép nhanh -->
+        <div class="verse-share-copy-row">
+          <button type="button" id="verse-share-copy-all-btn" class="verse-share-copy-btn primary" data-share-platform="copy_all">
+            <i class="fa-regular fa-copy"></i> Sao Chép Trích Dẫn
+          </button>
+          <button type="button" id="verse-share-copy-link-btn" class="verse-share-copy-btn" data-share-platform="copy_link">
+            <i class="fa-solid fa-link"></i> Sao Chép Link Câu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Thanh Phát Âm Thanh Thánh Kinh Cố Định (Docked Audio Player Bar) -->
   <div id="portal-audio-player-bar" class="portal-audio-player-bar hidden">
     <!-- Thẻ HTML5 Audio cho luồng phát âm thanh phòng thu MP3 Studio HD -->
@@ -2645,7 +2738,7 @@
     "imports": {
       "./js/state.js": "./js/state.js?v=4.8.0",
       "./js/storage.js": "./js/storage.js?v=5.3.0",
-      "./js/bible-engine.js": "./js/bible-engine.js?v=5.3.0",
+      "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.2",
       "./js/hermeneutics-engine.js": "./js/hermeneutics-engine.js?v=4.9.0",
       "./js/crossref-engine.js": "./js/crossref-engine.js?v=4.8.0",
       "./js/media-engine.js": "./js/media-engine.js?v=4.8.0",
@@ -2655,11 +2748,12 @@
       "./js/devotion-calendar-engine.js": "./js/devotion-calendar-engine.js?v=4.8.0",
       "./js/quiz-engine.js": "./js/quiz-engine.js?v=4.8.0",
       "./js/portal-data.js": "./js/portal-data.js?v=4.8.0",
-      "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=5.4.1",
-      "./js/soulful-tts-engine.js": "./js/soulful-tts-engine.js?v=4.8.0"
+      "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=5.4.2",
+      "./js/soulful-tts-engine.js": "./js/soulful-tts-engine.js?v=4.8.0",
+      "./js/verse-share.js": "./js/verse-share.js?v=5.4.2"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.1"></script>
+  <script type="module" src="js/app.js?v=5.4.2"></script>
 </body>
 </html>

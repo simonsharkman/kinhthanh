@@ -548,6 +548,9 @@ export class BibleEngine {
           <span class="verse-text${isEthnicPrimary ? ' ethnic-script-text' : ''}" data-version-code="${primaryVersion}">${verseText}</span>
           ${corrBadge}
           ${metaphorIcon}
+          <button type="button" class="verse-share-inline-btn" data-book="${book.id}" data-ch="${chNum}" data-v="${v.verse_num}" data-ver="${primaryVersion}" title="Chia sẻ câu ${v.verse_num}" aria-label="Chia sẻ câu ${v.verse_num}">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
           ${adminEditBtn}
         </div>
       `;
@@ -603,9 +606,14 @@ export class BibleEngine {
         <div class="verse-compare-card" data-verse="${v.verse_num}">
           <div class="compare-card-header">
             <span class="compare-verse-num"><i class="fa-solid fa-bookmark" style="color: var(--accent-gold);"></i> Câu ${v.verse_num}</span>
-            <button class="compare-quick-drawer-btn" data-verse="${v.verse_num}" title="Mở bảng khảo cứu & Strong's Hy Lạp cho câu này">
-              <i class="fa-solid fa-sparkles"></i> Khảo Cứu Sâu & Strong's
-            </button>
+            <div class="compare-card-actions">
+              <button type="button" class="compare-share-btn" data-book="${passageData.book_id}" data-ch="${passageData.chapter_num}" data-verse="${v.verse_num}" data-ver="${primaryVersion}" title="Chia sẻ câu ${v.verse_num} ra các nền tảng" aria-label="Chia sẻ câu ${v.verse_num}">
+                <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+              </button>
+              <button class="compare-quick-drawer-btn" data-verse="${v.verse_num}" title="Mở bảng khảo cứu & Strong's Hy Lạp cho câu này">
+                <i class="fa-solid fa-sparkles"></i> Khảo Cứu Sâu & Strong's
+              </button>
+            </div>
           </div>
           <div class="compare-translations-stack">
       `;

@@ -16,6 +16,7 @@ import { devotionCalendarEngine } from './devotion-calendar-engine.js';
 import { quizEngine } from './quiz-engine.js';
 import { refTaggerEngine } from './reftagger-engine.js';
 import { soulfulTTSEngine, getVoiceProfile, segmentParagraphIntoSoulfulPhrases } from './soulful-tts-engine.js';
+import { verseShareEngine } from './verse-share.js';
 import { FAV_VERSES_DATA, BIBLE_QUIZ_DATA, RESPONSIVE_READINGS_DATA, BIBLE_STORIES_DATA, BIBLE_DICT_DATA, STRONG_DICT_DATA, BIBLE_BOOK_ORDER_MAP, getChapterAudioUrl } from './portal-data.js';
 
 class LogosApp {
@@ -83,6 +84,9 @@ class LogosApp {
     state.subscribe((event, data) => this.handleStateEvent(event, data));
     this.bindEvents();
     this.initMobileResponsiveUX();
+    verseShareEngine.init({
+      onToast: (msg, type) => this.showToast(msg, type)
+    });
 
     try {
       localStorage.removeItem('logos_pref_reading_mode');
@@ -158,6 +162,9 @@ class LogosApp {
         onNavigate: (bookId, chapter, verseStart) => {
           state.setActiveView('bible');
           this.navigateToPassage(bookId, chapter, verseStart);
+        },
+        onShare: ({ bookId, chapter, verseStart, verseEnd, versionCode }) => {
+          verseShareEngine.openShareModal({ bookId, chapter, verseStart, verseEnd, versionCode });
         }
       });
     }, 1000);
@@ -713,7 +720,8 @@ class LogosApp {
 
     // Gắn sự kiện click cho từng câu trong chế độ đọc thường
     readerContainer.querySelectorAll('.verse-item').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.verse-share-inline-btn') || e.target.closest('.btn-admin-edit-verse')) return;
         const verseNum = el.dataset.verse;
         state.selectVerse(verseNum, true);
 
@@ -724,13 +732,36 @@ class LogosApp {
       });
     });
 
+    // Nút chia sẻ siêu gọn trực tiếp trên từng câu Kinh Thánh
+    readerContainer.querySelectorAll('.verse-share-inline-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const bookId = btn.dataset.book || this.currentPassageData?.book_id || state.currentBook;
+        const chapter = parseInt(btn.dataset.ch || this.currentPassageData?.chapter_num || state.currentChapter, 10) || 1;
+        const verseStart = parseInt(btn.dataset.v, 10) || 1;
+        const versionCode = btn.dataset.ver || state.primaryVersion || 'BTT';
+        verseShareEngine.openShareModal({ bookId, chapter, verseStart, versionCode });
+      });
+    });
+
     // Gắn sự kiện click cho thẻ đối chiếu trong chế độ đối chiếu trực tiếp
     readerContainer.querySelectorAll('.verse-compare-card').forEach(card => {
       card.addEventListener('click', (e) => {
-        if (!e.target.closest('.compare-quick-drawer-btn')) {
+        if (!e.target.closest('.compare-quick-drawer-btn') && !e.target.closest('.compare-share-btn')) {
           const verseNum = card.dataset.verse;
           state.selectVerse(verseNum, true);
         }
+      });
+    });
+
+    readerContainer.querySelectorAll('.compare-share-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const bookId = btn.dataset.book || this.currentPassageData?.book_id || state.currentBook;
+        const chapter = parseInt(btn.dataset.ch || this.currentPassageData?.chapter_num || state.currentChapter, 10) || 1;
+        const verseStart = parseInt(btn.dataset.verse, 10) || 1;
+        const versionCode = btn.dataset.ver || state.primaryVersion || 'BTT';
+        verseShareEngine.openShareModal({ bookId, chapter, verseStart, versionCode });
       });
     });
 
@@ -943,9 +974,15 @@ class LogosApp {
                   <span class="badge-vcode">${item.version_id}</span>
                   <span class="badge-vname">${item.version_name}</span>
                 </span>
-                <button class="card-popout-btn" data-version="${item.version_id}" title="Mở cửa sổ đọc trọn đoạn ${verseRefStr}" aria-label="Mở cửa sổ đọc">
-                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </button>
+                <span class="parallel-card-actions">
+                  ${item.version_id !== 'INTERLINEAR' ? `
+                  <button type="button" class="card-share-btn" data-version="${item.version_id}" title="Chia sẻ câu ${verseRefStr} (${item.version_id})" aria-label="Chia sẻ bản ${item.version_id}">
+                    <i class="fa-solid fa-share-nodes"></i>
+                  </button>` : ''}
+                  <button class="card-popout-btn" data-version="${item.version_id}" title="Mở cửa sổ đọc trọn đoạn ${verseRefStr}" aria-label="Mở cửa sổ đọc">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </button>
+                </span>
               </div>
               <div class="parallel-card-text ${item.version_id === 'INTERLINEAR' ? 'interlinear-text' : ''} ${isEthnicItem ? 'ethnic-script-text' : ''}" data-version-code="${item.version_id}">
                 ${displayText}
@@ -968,6 +1005,18 @@ class LogosApp {
           card.addEventListener('click', () => {
             const vId = card.dataset.version;
             this.openPopoutReader(currentBookId, currentChapterNum, vId, state.currentVerse);
+          });
+        });
+        drawerBody.querySelectorAll('.card-share-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const vId = btn.dataset.version || state.primaryVersion || 'BTT';
+            verseShareEngine.openShareModal({
+              bookId: currentBookId,
+              chapter: currentChapterNum,
+              verseStart: state.currentVerse || 1,
+              versionCode: vId
+            });
           });
         });
         drawerBody.querySelectorAll('.card-popout-btn').forEach(btn => {
@@ -1306,6 +1355,9 @@ class LogosApp {
           onNavigate: (bookId, chapter, verseStart) => {
             state.setActiveView('bible');
             this.navigateToPassage(bookId, chapter, verseStart);
+          },
+          onShare: ({ bookId, chapter, verseStart, verseEnd, versionCode }) => {
+            verseShareEngine.openShareModal({ bookId, chapter, verseStart, verseEnd, versionCode });
           }
         });
       }
@@ -8659,6 +8711,31 @@ class LogosApp {
       if (state.isDrawerOpen) this.renderDrawerContent();
     });
 
+    // Drawer inline share verse button
+    document.getElementById('drawer-share-verse-btn')?.addEventListener('click', () => {
+      const bookId = this.currentPassageData?.book_id || state.currentBook;
+      const chapter = this.currentPassageData?.chapter_num || state.currentChapter;
+      const verseStart = state.currentVerse || 1;
+      const versionCode = state.primaryVersion || 'BTT';
+      verseShareEngine.openShareModal({ bookId, chapter, verseStart, versionCode });
+    });
+
+    // Portal Daily Verse (Câu Gốc Hôm Nay) share button
+    document.getElementById('portal-devotion-share-btn')?.addEventListener('click', () => {
+      const refLink = document.querySelector('#portal-devotion-verse-box .devotion-ref-tag');
+      const bookId = refLink?.dataset?.book || 'HAB';
+      const chapter = parseInt(refLink?.dataset?.ch, 10) || 3;
+      const verseStart = parseInt(refLink?.dataset?.v, 10) || 19;
+      const rawBoxText = (document.getElementById('portal-devotion-verse-box')?.innerText || '').trim();
+      verseShareEngine.openShareModal({
+        bookId,
+        chapter,
+        verseStart,
+        versionCode: state.primaryVersion || 'BTT',
+        fallbackText: rawBoxText
+      });
+    });
+
     // Drawer inline version manage button
     document.getElementById('drawer-manage-versions-btn')?.addEventListener('click', () => {
       this.populateVersionSelector('vi');
@@ -8697,6 +8774,15 @@ class LogosApp {
       if (ch < maxCh) {
         this.openPopoutReader(bookId, ch + 1, vId, 1);
       }
+    });
+
+    document.getElementById('popout-share-btn')?.addEventListener('click', () => {
+      const modal = document.getElementById('popout-reader-modal');
+      const bookId = modal?.dataset?.currentBook || state.currentBook;
+      const chapter = parseInt(modal?.dataset?.currentChapter || state.currentChapter, 10) || 1;
+      const verseStart = parseInt(modal?.dataset?.currentVerse || state.currentVerse, 10) || 1;
+      const versionCode = modal?.dataset?.currentVersion || state.primaryVersion || 'BTT';
+      verseShareEngine.openShareModal({ bookId, chapter, verseStart, versionCode });
     });
 
     document.getElementById('popout-copy-btn')?.addEventListener('click', () => {

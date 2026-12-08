@@ -276,13 +276,15 @@ export class LogosRefTagger {
     this.activeRef = null;
     this.activeTooltipVersion = null;
     this.onNavigateCallback = null;
+    this.onShareCallback = null;
     this.isInitialized = false;
   }
 
-  init({ onNavigate } = {}) {
+  init({ onNavigate, onShare } = {}) {
     if (typeof document === 'undefined' || this.isInitialized) return;
     this.isInitialized = true;
     this.onNavigateCallback = typeof onNavigate === 'function' ? onNavigate : null;
+    this.onShareCallback = typeof onShare === 'function' ? onShare : null;
 
     this.createTooltipElement();
     this.bindGlobalEvents();
@@ -316,6 +318,9 @@ export class LogosRefTagger {
         <button type="button" class="reftag-tip-copy-btn" id="reftag-tip-copy">
           <i class="fa-regular fa-copy"></i> Sao chép
         </button>
+        <button type="button" class="reftag-tip-share-btn" id="reftag-tip-share" title="Chia sẻ câu Kinh Thánh ra các nền tảng">
+          <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+        </button>
         <button type="button" class="reftag-tip-open-btn" id="reftag-tip-open">
           <i class="fa-solid fa-book-open"></i> Đọc &amp; Đối Chiếu
         </button>
@@ -344,6 +349,17 @@ export class LogosRefTagger {
         this.onNavigateCallback(bookId, chapter, verseStart);
       } else {
         window.location.hash = `#bible/${bookId}/${chapter}/${verseStart}`;
+      }
+    });
+
+    el.querySelector('#reftag-tip-share')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!this.activeRef) return;
+      const { bookId, chapter, verseStart, verseEnd } = this.activeRef;
+      const ver = this.activeTooltipVersion || 'BTT';
+      this.hideTooltip(true);
+      if (this.onShareCallback) {
+        this.onShareCallback({ bookId, chapter, verseStart, verseEnd, versionCode: ver });
       }
     });
 
