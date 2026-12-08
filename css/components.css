@@ -11309,3 +11309,97 @@
     font-size: 0.8rem;
   }
 }
+
+/* ==========================================================================
+   OMNI-SEARCH DIRECT VERSE PREVIEW CARD (v5.4.5)
+   Hiển thị ngay nội dung câu Kinh Thánh khi người dùng gõ địa chỉ có cả câu
+   ========================================================================== */
+.omni-direct-verse-card {
+  background: rgba(212, 175, 55, 0.11) !important;
+  border-left: 3px solid var(--accent-gold) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28) !important;
+  padding: 0.72rem 0.9rem !important;
+}
+
+.omni-direct-verse-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.omni-direct-ver-pill {
+  margin-left: auto;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--accent-gold);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.omni-direct-verse-body {
+  margin-top: 0.48rem;
+  padding: 0.52rem 0.68rem;
+  border-radius: 8px;
+  background: var(--bg-card, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  font-family: var(--font-bible);
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--text-primary);
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.omni-direct-verse-body .omni-dv-num {
+  color: var(--accent-gold);
+  font-weight: 700;
+  font-size: 0.78rem;
+  margin-right: 0.25rem;
+}
+
+.omni-direct-loading {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.omni-direct-verse-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.omni-dv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.omni-dv-btn:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.omni-dv-open-btn {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #111827;
+}
+
+.omni-dv-open-btn:hover {
+  filter: brightness(1.06);
+  color: #111827;
+}

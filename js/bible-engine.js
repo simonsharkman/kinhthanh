@@ -222,59 +222,179 @@ export class BibleEngine {
     });
   }
 
-  // Parse Scripture Reference String (e.g., "Ê-sai 53:7", "Công vụ các Sứ đồ 13:26", "Giăng 1:29")
+  // Parse Scripture Reference String (e.g., "Ê-sai 53:7", "Rô-ma 8:28", "1Co 13:4-7", "Giăng 3:16", "Giăng đoạn 3 câu 16", "Giu-đe 3")
   parseReference(refString) {
     if (!refString || typeof refString !== 'string') return null;
     let clean = refString.replace(/^[#\[(]+|[#\])]+$/g, '').trim();
     // Normalize words like "đoạn", "chương", "câu" with lookahead to digits
     clean = clean.replace(/\s*(?:đoạn|chương|ch\.?)\s*(?=\d+)/gi, ' ');
     clean = clean.replace(/\s*(?:câu|verse|v\.?)\s*(?=\d+)/gi, ':');
+    // Normalize en-dash / em-dash ranges
+    clean = clean.replace(/[–—]/g, '-');
     clean = clean.replace(/\s+/g, ' ').trim();
 
-    const match = clean.match(/^(.*?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
+    // Support: "Book Ch:V", "Book Ch:V-V2", "Book Ch,V", "Book Ch.V", "Book Ch V", "Book Ch"
+    const match = clean.match(/^(.*?)\s+(\d+)(?:\s*[:,\.\s]\s*(\d+)(?:\s*-\s*(\d+))?)?$/);
     if (!match) return null;
 
-    const bookPart = match[1].trim().toLowerCase().replace(/[-_\s]+/g, '');
-    const chapter = parseInt(match[2], 10);
-    const verseStart = match[3] ? parseInt(match[3], 10) : 1;
-    const verseEnd = match[4] ? parseInt(match[4], 10) : (match[3] ? parseInt(match[3], 10) : null);
+    const rawBookPart = match[1].trim();
+    if (!rawBookPart) return null;
+
+    const bookPart = rawBookPart.toLowerCase().replace(/[-_\s\.]+/g, '');
+    const num1 = parseInt(match[2], 10);
+    const hasExplicitSecond = match[3] !== undefined;
+    const num2 = hasExplicitSecond ? parseInt(match[3], 10) : null;
+    const num3 = match[4] ? parseInt(match[4], 10) : null;
 
     const normalize = (str) => (str || '')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[-_\sđ]+/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[-_\s\.]+/g, '')
       .trim();
 
-    const bPartNorm = normalize(match[1]);
+    const bPartNorm = normalize(rawBookPart);
+    if (!bPartNorm) return null;
 
-    // Find book by comparing normalized names
-    const book = this.books.find(b => {
-      const nVi = (b.name_vi || '').toLowerCase().replace(/[-_\s]+/g, '');
-      const nHtt = (b.httlvn_name || '').toLowerCase().replace(/[-_\s]+/g, '');
-      const nEn = (b.name_en || '').toLowerCase().replace(/[-_\s]+/g, '');
-      const id = (b.id || '').toLowerCase();
-      const slug = (b.httlvn_slug || '').toLowerCase();
-      const nViNorm = normalize(b.name_vi);
+    // Common Vietnamese & English compact aliases -> canonical USFM book ID
+    const BOOK_ALIASES = {
+      'sa': 'GEN', 'sang': 'GEN', 'sangthe': 'GEN', 'sangtheky': 'GEN', 'stk': 'GEN', 'gen': 'GEN',
+      'xu': 'EXO', 'xuat': 'EXO', 'xuatediptoky': 'EXO', 'xuatky': 'EXO', 'exo': 'EXO',
+      'le': 'LEV', 'levi': 'LEV', 'leviky': 'LEV', 'lev': 'LEV',
+      'dan': 'NUM', 'danso': 'NUM', 'dansoky': 'NUM', 'num': 'NUM',
+      'phu': 'DEU', 'phuc': 'DEU', 'phuctruyen': 'DEU', 'phuctruyenluatleky': 'DEU', 'deu': 'DEU', 'deut': 'DEU',
+      'gios': 'JOS', 'giosue': 'JOS', 'jos': 'JOS', 'josh': 'JOS',
+      'cacquanxet': 'JDG', 'quanxet': 'JDG', 'cax': 'JDG', 'jdg': 'JDG', 'judg': 'JDG',
+      'ru': 'RUT', 'ruto': 'RUT', 'rut': 'RUT', 'ruth': 'RUT',
+      '1sa': '1SA', '1sam': '1SA', '1samuen': '1SA', 'isa': 'ISA',
+      '2sa': '2SA', '2sam': '2SA', '2samuen': '2SA',
+      '1vua': '1KI', '1cacvua': '1KI', '1ki': '1KI', '1kgs': '1KI',
+      '2vua': '2KI', '2cacvua': '2KI', '2ki': '2KI', '2kgs': '2KI',
+      '1su': '1CH', '1suky': '1CH', '1ch': '1CH', '1chr': '1CH',
+      '2su': '2CH', '2suky': '2CH', '2ch': '2CH', '2chr': '2CH',
+      'exora': 'EZR', 'ezr': 'EZR', 'ezra': 'EZR',
+      'ne': 'NEH', 'nehemi': 'NEH', 'neh': 'NEH',
+      'ete': 'EST', 'exote': 'EST', 'est': 'EST', 'esth': 'EST',
+      'giop': 'JOB', 'job': 'JOB',
+      'thi': 'PSA', 'thithien': 'PSA', 'tv': 'PSA', 'thanhvinh': 'PSA', 'ps': 'PSA', 'psa': 'PSA', 'psalm': 'PSA', 'psalms': 'PSA',
+      'cham': 'PRO', 'chamngon': 'PRO', 'cn': 'PRO', 'pro': 'PRO', 'prov': 'PRO',
+      'truyen': 'ECC', 'truyendao': 'ECC', 'giangvien': 'ECC', 'ecc': 'ECC', 'eccl': 'ECC',
+      'nha': 'SNG', 'nhaca': 'SNG', 'sng': 'SNG', 'song': 'SNG',
+      'es': 'ISA', 'esai': 'ISA', 'is': 'ISA', 'isaiah': 'ISA',
+      'gie': 'JER', 'gieremi': 'JER', 'jer': 'JER',
+      'ca': 'LAM', 'cathom': 'LAM', 'ai': 'LAM', 'aica': 'LAM', 'lam': 'LAM',
+      'exe': 'EZK', 'exechien': 'EZK', 'ezk': 'EZK', 'ezek': 'EZK',
+      'da': 'DAN', 'danien': 'DAN', 'dn': 'DAN',
+      'ho': 'HOS', 'hose': 'HOS', 'hos': 'HOS',
+      'gioen': 'JOL', 'jol': 'JOL', 'joel': 'JOL',
+      'am': 'AMO', 'amot': 'AMO', 'amo': 'AMO', 'amos': 'AMO',
+      'ap': 'OBA', 'apdia': 'OBA', 'oba': 'OBA', 'obad': 'OBA',
+      'giona': 'JON', 'jon': 'JON', 'jonah': 'JON',
+      'mi': 'MIC', 'miche': 'MIC', 'mic': 'MIC',
+      'na': 'NAM', 'nahum': 'NAM', 'nam': 'NAM', 'nah': 'NAM',
+      'ha': 'HAB', 'habacuc': 'HAB', 'hab': 'HAB',
+      'so': 'ZEP', 'sophoni': 'ZEP', 'zep': 'ZEP', 'zeph': 'ZEP',
+      'ag': 'HAG', 'agai': 'HAG', 'hag': 'HAG',
+      'xa': 'ZEC', 'xachari': 'ZEC', 'zec': 'ZEC', 'zech': 'ZEC',
+      'mal': 'MAL', 'malachi': 'MAL',
+      'mat': 'MAT', 'mathio': 'MAT', 'mt': 'MAT', 'matt': 'MAT',
+      'mac': 'MRK', 'mc': 'MRK', 'mk': 'MRK', 'mrk': 'MRK', 'mark': 'MRK',
+      'lu': 'LUK', 'luca': 'LUK', 'lc': 'LUK', 'lk': 'LUK', 'luk': 'LUK', 'luke': 'LUK',
+      'gi': 'JHN', 'giang': 'JHN', 'ga': 'GAL', 'jn': 'JHN', 'jhn': 'JHN', 'john': 'JHN',
+      'cong': 'ACT', 'congvu': 'ACT', 'congvucacsudo': 'ACT', 'cv': 'ACT', 'act': 'ACT', 'acts': 'ACT',
+      'ro': 'ROM', 'roma': 'ROM', 'rm': 'ROM', 'rom': 'ROM',
+      '1co': '1CO', '1cor': '1CO', '1corinhto': '1CO', 'ico': '1CO',
+      '2co': '2CO', '2cor': '2CO', '2corinhto': '2CO', 'iico': '2CO',
+      'gal': 'GAL', 'galati': 'GAL',
+      'eph': 'EPH', 'epheso': 'EPH', 'ep': 'EPH',
+      'ph': 'PHP', 'phi': 'PHP', 'philip': 'PHP', 'php': 'PHP', 'phil': 'PHP',
+      'co': 'COL', 'colose': 'COL', 'col': 'COL',
+      '1th': '1TH', '1the': '1TH', '1thesalonica': '1TH', '1thess': '1TH',
+      '2th': '2TH', '2the': '2TH', '2thesalonica': '2TH', '2thess': '2TH',
+      '1ti': '1TI', '1tim': '1TI', '1timothe': '1TI',
+      '2ti': '2TI', '2tim': '2TI', '2timothe': '2TI',
+      'tit': 'TIT', 'titto': 'TIT', 'titus': 'TIT',
+      'phm': 'PHM', 'philemon': 'PHM', 'phlm': 'PHM',
+      'he': 'HEB', 'heb': 'HEB', 'heboro': 'HEB', 'dt': 'HEB',
+      'gia': 'JAS', 'giaco': 'JAS', 'gc': 'JAS', 'jas': 'JAS', 'james': 'JAS',
+      '1pe': '1PE', '1ph': '1PE', '1phiero': '1PE', '1pet': '1PE', '1pr': '1PE',
+      '2pe': '2PE', '2ph': '2PE', '2phiero': '2PE', '2pet': '2PE', '2pr': '2PE',
+      '1gi': '1JN', '1giang': '1JN', '1jn': '1JN', '1john': '1JN',
+      '2gi': '2JN', '2giang': '2JN', '2jn': '2JN', '2john': '2JN',
+      '3gi': '3JN', '3giang': '3JN', '3jn': '3JN', '3john': '3JN',
+      'giude': 'JUD', 'gd': 'JUD', 'jud': 'JUD', 'jude': 'JUD',
+      'kh': 'REV', 'khai': 'REV', 'khaihuyen': 'REV', 'rev': 'REV'
+    };
 
-      return nVi === bookPart || nHtt === bookPart || nEn === bookPart || id === bookPart || slug === bookPart ||
-             nViNorm === bPartNorm || nViNorm.startsWith(bPartNorm) || bPartNorm.startsWith(nViNorm) ||
-             nVi.startsWith(bookPart) || bookPart.startsWith(nVi);
-    });
+    let book = null;
+    const aliasId = BOOK_ALIASES[bPartNorm];
+    if (aliasId) {
+      book = this.books.find(b => b.id === aliasId) || null;
+    }
+
+    // Priority 1: exact match on id, slug, Vietnamese name, HTTLVN name, or English name
+    if (!book) {
+      book = this.books.find(b => {
+        const nVi = (b.name_vi || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+        const nHtt = (b.httlvn_name || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+        const nEn = (b.name_en || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+        const id = (b.id || '').toLowerCase();
+        const slug = (b.httlvn_slug || '').toLowerCase();
+        const nViNorm = normalize(b.name_vi);
+        const nHttNorm = normalize(b.httlvn_name);
+        return id === bookPart || slug === bookPart || nVi === bookPart || nHtt === bookPart || nEn === bookPart ||
+               nViNorm === bPartNorm || nHttNorm === bPartNorm;
+      }) || null;
+    }
+
+    // Priority 2: prefix match (min 2 chars to avoid single-letter false matches)
+    if (!book && bPartNorm.length >= 2) {
+      book = this.books.find(b => {
+        const nViNorm = normalize(b.name_vi);
+        const nEnNorm = normalize(b.name_en);
+        return nViNorm.startsWith(bPartNorm) || bPartNorm.startsWith(nViNorm) || nEnNorm.startsWith(bPartNorm);
+      }) || null;
+    }
 
     if (!book) return null;
+
+    // Handle single-chapter books (e.g. "Giu-đe 3" or "Giu-đe 24-25" means chapter 1, verse 3)
+    const SINGLE_CHAPTER_BOOKS = new Set(['OBA', 'PHM', '2JN', '3JN', 'JUD']);
+    let chapter = num1;
+    let verseStart = hasExplicitSecond ? num2 : 1;
+    let verseEnd = hasExplicitSecond ? (num3 || num2) : null;
+    let hasExplicitVerse = hasExplicitSecond;
+
+    if (SINGLE_CHAPTER_BOOKS.has(book.id) && !hasExplicitSecond && num1 > 1) {
+      chapter = 1;
+      verseStart = num1;
+      verseEnd = num1;
+      hasExplicitVerse = true;
+    }
+
+    const maxCh = book.chapters_count || 150;
+    if (chapter < 1 || chapter > maxCh) return null;
 
     return {
       rawRef: refString,
       book: book,
       chapter: chapter,
       verseStart: verseStart,
-      verseEnd: verseEnd
+      verseEnd: verseEnd,
+      hasExplicitVerse: hasExplicitVerse
     };
   }
 
-  // Fetch full verses for any reference string
-  async getVersesByRef(refString) {
+  // Resolve version code (e.g. VI1934 -> BTT, NVB -> BDM) to canonical translation ID
+  resolveTranslationId(versionCode = 'BTT') {
+    const raw = String(versionCode || 'BTT').trim().toUpperCase();
+    const transObj = ALL_TRANSLATIONS.find(t => t.id === raw || t.code === raw);
+    return transObj ? transObj.id : raw;
+  }
+
+  // Fetch full verses for any reference string in a specific translation version
+  async getVersesByRef(refString, versionCode = 'BTT') {
     const parsed = this.parseReference(refString);
     if (!parsed) {
       return {
@@ -283,21 +403,30 @@ export class BibleEngine {
         chapter: 1,
         verseStart: 1,
         verseEnd: 1,
+        hasExplicitVerse: false,
         verses: [{ verse_num: 1, text: `Lời Chúa từ phân đoạn ${refString}` }]
       };
     }
 
-    const { book, chapter, verseStart, verseEnd } = parsed;
+    const { book, chapter, verseStart, verseEnd, hasExplicitVerse } = parsed;
+    const verId = this.resolveTranslationId(versionCode);
     const passage = await this.loadPassage(book.id, chapter);
+    if (verId && verId !== 'BTT' && verId !== 'INTERLINEAR') {
+      try {
+        await this.ensurePassageTranslations(book.id, chapter, [verId]);
+      } catch (e) {}
+    }
 
     let extractedVerses = [];
     if (passage && passage.verses && passage.verses.length > 0) {
-      if (verseStart) {
-        const vEnd = verseEnd || verseStart;
+      if (hasExplicitVerse && verseStart) {
+        const vEnd = Math.min(verseStart + 9, verseEnd || verseStart);
         extractedVerses = passage.verses.filter(v => v.verse_num >= verseStart && v.verse_num <= vEnd);
+      } else {
+        extractedVerses = passage.verses.slice(0, 3);
       }
       if (extractedVerses.length === 0) {
-        extractedVerses = passage.verses.slice(0, 5);
+        extractedVerses = passage.verses.slice(0, 3);
       }
     }
 
@@ -313,11 +442,23 @@ export class BibleEngine {
       book: book,
       chapter: chapter,
       verseStart: verseStart,
-      verseEnd: verseEnd,
-      verses: extractedVerses.map(v => ({
-        verse_num: v.verse_num,
-        text: (v.translations && (v.translations.BTT || v.translations.VI1934 || v.translations.BDM)) || v.text_primary || Object.values(v.translations || {})[0] || ''
-      }))
+      verseEnd: verseEnd || verseStart,
+      hasExplicitVerse: hasExplicitVerse,
+      versionId: verId,
+      verses: extractedVerses.map(v => {
+        let raw = '';
+        if (verId !== 'BTT' && v.translations && v.translations[verId]) {
+          raw = v.translations[verId];
+        } else if (verId === 'BTT') {
+          raw = (v.translations && (v.translations.BTT || v.translations.VI1934)) || v.text_primary || '';
+        } else {
+          raw = this.generateVerseTranslation(v, verId, book, chapter) || v.text_primary || '';
+        }
+        return {
+          verse_num: v.verse_num,
+          text: this.cleanScriptureText(String(raw || '').replace(/^\[.*?\]\s*/, ''), verId)
+        };
+      })
     };
   }
 
@@ -1443,28 +1584,48 @@ export class BibleEngine {
     const cleanQ = (query || '').trim();
     if (!cleanQ) return { total: 0, time_ms: 0, items: [] };
 
-    // 0. Detect direct Scripture Coordinates (e.g. "Công vụ các Sứ đồ 13:26", "Giăng 3:16", "Thi Thiên 23")
+    // 0. Detect direct Scripture Coordinates (e.g. "Công vụ các Sứ đồ 13:26", "Giăng 3:16", "Rô-ma 8:28", "1Co 13:4-7")
     let directCoordItem = null;
     const parsedCoord = this.parseReference(cleanQ);
     if (parsedCoord && parsedCoord.book) {
       try {
-        const vData = await this.getVersesByRef(cleanQ);
+        const vData = await this.getVersesByRef(cleanQ, versionCode);
         if (vData && vData.verses && vData.verses.length > 0) {
-          const vText = vData.verses.map(v => `<b>[${v.verse_num}]</b> ${this.cleanScriptureText(v.text, versionCode)}`).join(' ');
+          const vText = vData.verses.map(v => `<b>[${v.verse_num}]</b> ${v.text}`).join(' ');
+          const vRangeStr = parsedCoord.verseEnd && parsedCoord.verseEnd !== parsedCoord.verseStart
+            ? `${parsedCoord.verseStart}–${parsedCoord.verseEnd}`
+            : `${parsedCoord.verseStart}`;
           directCoordItem = {
             index: 1,
-            ref: `${parsedCoord.book.name_vi} ${parsedCoord.chapter}:${parsedCoord.verseStart}${parsedCoord.verseEnd && parsedCoord.verseEnd !== parsedCoord.verseStart ? `-${parsedCoord.verseEnd}` : ''}`,
+            ref: parsedCoord.hasExplicitVerse
+              ? `${parsedCoord.book.name_vi} ${parsedCoord.chapter}:${vRangeStr}`
+              : `${parsedCoord.book.name_vi} - Đoạn ${parsedCoord.chapter}`,
             book_id: parsedCoord.book.id,
             book_name: parsedCoord.book.name_vi,
             chapter: parsedCoord.chapter,
             verse: parsedCoord.verseStart,
+            verse_end: parsedCoord.verseEnd || parsedCoord.verseStart,
+            has_explicit_verse: parsedCoord.hasExplicitVerse,
             snippet: vText,
+            plain_text: vData.verses.map(v => v.text).join(' '),
             is_coordinate_match: true,
-            version_code: versionCode
+            version_code: vData.versionId || this.resolveTranslationId(versionCode)
           };
         }
       } catch (e) {
         console.warn('Failed to load direct coordinate verse:', e);
+      }
+
+      // Khi người dùng tìm địa chỉ CÓ CẢ CÂU (vd: Giăng 3:16, Rô-ma 8:28), trả về ngay lập tức câu đó (0ms chờ mạng/CORS)
+      if (directCoordItem && parsedCoord.hasExplicitVerse) {
+        const elapsedMs = Math.round(performance.now() - startTime);
+        return {
+          total: 1,
+          time_ms: elapsedMs,
+          items: [directCoordItem],
+          is_online: false,
+          is_direct_verse: true
+        };
       }
     }
 
@@ -1666,41 +1827,55 @@ export class BibleEngine {
 
     const results = [];
 
-    // 1. Search Coordinates & Book References (e.g. "Giang", "Giang 1", "Giang 3:16", "Giang doan 3 cau 16", "Mat 13:3", "Gen 1:1")
+    // 1. Search Coordinates & Book References (e.g. "Giăng 3:16", "Rô-ma 8:28", "1Co 13:4-7", "Giang doan 3 cau 16", "Sáng 1:1")
     let coordMatched = false;
-    const cleanedCoord = q.replace(/đoạn|chương|ch\b|câu|verse|v\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    const coordMatch = cleanedCoord.match(/^([a-z0-9\s\u00C0-\u024F\u1EA0-\u1EF9]+?)\s+(\d+)(?:[:\s](\d+))?$/i) ||
-                       q.match(/^([a-z0-9\s\u00C0-\u024F\u1EA0-\u1EF9]+?)\s*(\d+)(?::(\d+))?$/i);
-    if (coordMatch) {
-      const searchBook = coordMatch[1].trim().toLowerCase();
-      const searchBookNorm = normalize(searchBook);
-      const chapter = parseInt(coordMatch[2], 10);
-      const verse = coordMatch[3] ? parseInt(coordMatch[3], 10) : 1;
+    const parsedRef = this.parseReference(rawQ);
+    if (parsedRef && parsedRef.book) {
+      coordMatched = true;
+      const matchedBook = parsedRef.book;
+      const chapter = parsedRef.chapter;
+      const verse = parsedRef.verseStart || 1;
+      const verseEnd = parsedRef.verseEnd || verse;
+      const isExactVerse = Boolean(parsedRef.hasExplicitVerse);
+      const vRangeLabel = verseEnd > verse ? `${verse}–${verseEnd}` : `${verse}`;
 
-      const matchedBook = this.books.find(b =>
-        b.name_vi.toLowerCase() === searchBook ||
-        normalize(b.name_vi) === searchBookNorm ||
-        b.id.toLowerCase() === searchBook ||
-        (b.httlvn_slug && b.httlvn_slug.toLowerCase() === searchBook) ||
-        b.name_vi.toLowerCase().includes(searchBook) ||
-        normalize(b.name_vi).includes(searchBookNorm) ||
-        b.name_en.toLowerCase().includes(searchBook)
-      );
-
-      if (matchedBook) {
-        coordMatched = true;
-        const isExactVerse = coordMatch[3] !== undefined;
-        results.push({
-          type: 'coordinate',
-          badge: isExactVerse ? '📍 ĐỊA CHỈ' : '📖 CHƯƠNG',
-          title: isExactVerse ? `${matchedBook.name_vi} ${chapter}:${verse}` : `${matchedBook.name_vi} - Đoạn ${chapter}`,
-          subtitle: isExactVerse ? `Nhảy ngay đến ${matchedBook.name_vi} đoạn ${chapter}, câu ${verse} (Nhấn Enter)` : `Mở toàn bộ đoạn ${chapter} sách ${matchedBook.name_vi} (Nhấn Enter)`,
-          book_id: matchedBook.id,
-          chapter: chapter,
-          verse: verse,
-          priority: 2500
-        });
+      // Thử lấy ngay nội dung câu Kinh Thánh đồng bộ từ bộ đệm (passagesCache / searchIndex) nếu đã có sẵn
+      let cachedVerseText = '';
+      if (isExactVerse) {
+        const cachedPassage = this.passagesCache[`${matchedBook.id}.${chapter}`];
+        if (cachedPassage && Array.isArray(cachedPassage.verses)) {
+          const matchedVerses = cachedPassage.verses.filter(v => v.verse_num >= verse && v.verse_num <= Math.min(verse + 9, verseEnd));
+          if (matchedVerses.length > 0) {
+            cachedVerseText = matchedVerses
+              .map(v => `${matchedVerses.length > 1 ? `[${v.verse_num}] ` : ''}${this.cleanScriptureText(v.translations?.BTT || v.text_primary || '', 'BTT')}`)
+              .join(' ');
+          }
+        }
+        if (!cachedVerseText && Array.isArray(this.searchIndex) && this.searchIndex.length > 0) {
+          const idxEntry = this.searchIndex.find(it => it.b === matchedBook.id && it.c === chapter && it.v === verse);
+          if (idxEntry && idxEntry.t) {
+            cachedVerseText = this.cleanScriptureText(idxEntry.t, 'BTT');
+          }
+        }
       }
+
+      results.push({
+        type: 'coordinate',
+        badge: isExactVerse ? '📍 CÂU KINH THÁNH' : '📖 ĐOẠN',
+        title: isExactVerse ? `${matchedBook.name_vi} ${chapter}:${vRangeLabel}` : `${matchedBook.name_vi} - Đoạn ${chapter}`,
+        subtitle: cachedVerseText
+          ? cachedVerseText
+          : (isExactVerse
+            ? `Đang nạp nội dung ${matchedBook.name_vi} ${chapter}:${vRangeLabel}... (Nhấn Enter để mở ngay)`
+            : `Mở toàn bộ đoạn ${chapter} sách ${matchedBook.name_vi} (Nhấn Enter)`),
+        book_id: matchedBook.id,
+        chapter: chapter,
+        verse: verse,
+        verse_end: verseEnd,
+        hasExplicitVerse: isExactVerse,
+        hasCachedVerseText: Boolean(cachedVerseText),
+        priority: 2500
+      });
     }
 
     // 1b. Book Name Alone Matching (e.g. "Giang", "Ro-ma", "Khai Huyen", "Thi Thien", "Sang The Ky")

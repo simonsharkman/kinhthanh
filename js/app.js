@@ -201,7 +201,7 @@ class LogosApp {
         } else if (state.activeView === 'tsk') {
           this.updateUrlHash('tsk', data.book, data.chapter, data.verse || state.currentVerse || 1, null, true);
         }
-        this.renderChapter(data.book, data.chapter).then(() => {
+        this._latestRenderPromise = this.renderChapter(data.book, data.chapter).then(() => {
           if (state.isDrawerOpen) {
             this.renderDrawerContent();
           }
@@ -231,7 +231,10 @@ class LogosApp {
           this.updateUrlHash('portal', state.currentBook, state.currentChapter, data.verse, state.primaryVersion, true);
         }
         setTimeout(() => {
-          const activeEl = document.querySelector(`.verse-item[data-verse="${data.verse}"]`);
+          const activeSelector = state.activeView === 'portal'
+            ? `#portal-reader-chapter-container .verse-item[data-verse="${data.verse}"]`
+            : `#reader-chapter-container .verse-item[data-verse="${data.verse}"]`;
+          const activeEl = document.querySelector(activeSelector) || document.querySelector(`.verse-item[data-verse="${data.verse}"]`);
           if (!activeEl) return;
 
           if (window.innerWidth <= 991) {
@@ -2896,8 +2899,8 @@ class LogosApp {
       this.addToPlaylist(bookId, fromCh, toCh);
     });
 
-    // TÌM: Nút Tìm Chữ
-    document.getElementById('portal-search-submit-btn')?.addEventListener('click', () => {
+    // TÌM: Nút Tìm Chữ & phím Enter
+    const runPortalSearch = () => {
       const query = (document.getElementById('portal-search-query-input')?.value || '').trim();
       const fromBook = document.getElementById('portal-search-from-book')?.value || 'GEN';
       const toBook = document.getElementById('portal-search-to-book')?.value || 'REV';
@@ -2907,6 +2910,13 @@ class LogosApp {
         this.openHTTLVNSearchModal(query, { fromBook, toBook, version });
       } else {
         this.showToast('Vui lòng nhập từ khóa cần tìm kiếm.', 'warning');
+      }
+    };
+    document.getElementById('portal-search-submit-btn')?.addEventListener('click', runPortalSearch);
+    document.getElementById('portal-search-query-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runPortalSearch();
       }
     });
 
@@ -7735,17 +7745,22 @@ class LogosApp {
     let html = '';
     displayItems.forEach((item, i) => {
       const isCoord = item.is_coordinate_match;
+      const vEndAttr = item.verse_end ? `data-vend="${item.verse_end}"` : '';
+      const verAttr = item.version_code ? `data-ver="${item.version_code}"` : '';
       html += `
-        <div class="httlvn-result-item ${isCoord ? 'httlvn-coord-highlight' : ''}" data-book="${item.book_id}" data-ch="${item.chapter}" data-v="${item.verse}" style="${isCoord ? 'border: 1px solid var(--accent-gold); background: rgba(212, 175, 55, 0.08);' : ''}">
+        <div class="httlvn-result-item ${isCoord ? 'httlvn-coord-highlight' : ''}" data-book="${item.book_id}" data-ch="${item.chapter}" data-v="${item.verse}" ${vEndAttr} ${verAttr} style="${isCoord ? 'border: 1.5px solid var(--accent-gold); background: rgba(212, 175, 55, 0.1);' : ''}">
           <div class="httlvn-result-header">
             <span class="httlvn-result-ref">
               <i class="fa-solid ${isCoord ? 'fa-location-dot' : 'fa-scroll'}" style="color: var(--accent-gold); font-size: 0.85rem;"></i>
-              ${item.ref}
-              ${isCoord ? '<span class="badge-coord-tag" style="background: var(--accent-gold); color: #000; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">ĐỊA CHỈ KINH THÁNH</span>' : ''}
+              ${item.ref}${item.version_code ? ` <span style="opacity:0.75;font-size:0.76rem;">(${item.version_code})</span>` : ''}
+              ${isCoord ? '<span class="badge-coord-tag" style="background: var(--accent-gold); color: #000; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">ĐÚNG CÂU KINH THÁNH</span>' : ''}
             </span>
-            <span class="httlvn-result-index">${isCoord ? '<i class="fa-solid fa-arrow-right"></i> Xem ngay' : `#${item.index || i + 1}`}</span>
+            <span class="httlvn-result-index" style="display:inline-flex;align-items:center;gap:0.35rem;">
+              ${isCoord ? `<button type="button" class="omni-dv-btn httlvn-coord-share-btn" data-book="${item.book_id}" data-ch="${item.chapter}" data-v="${item.verse}" ${vEndAttr} ${verAttr} title="Chia sẻ câu Kinh Thánh này kèm link web"><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>` : ''}
+              <span>${isCoord ? '<i class="fa-solid fa-arrow-right"></i> Đọc cả đoạn' : `#${item.index || i + 1}`}</span>
+            </span>
           </div>
-          <div class="httlvn-result-snippet">
+          <div class="httlvn-result-snippet" style="${isCoord ? 'font-size: 1rem; line-height: 1.65; color: var(--text-primary); margin-top: 0.35rem;' : ''}">
             ${item.snippet}
           </div>
         </div>
@@ -7753,6 +7768,19 @@ class LogosApp {
     });
 
     resultsContainer.innerHTML = html;
+
+    resultsContainer.querySelectorAll('.httlvn-coord-share-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        verseShareEngine.openShareModal({
+          bookId: btn.dataset.book,
+          chapter: parseInt(btn.dataset.ch, 10) || 1,
+          verseStart: parseInt(btn.dataset.v, 10) || 1,
+          verseEnd: parseInt(btn.dataset.vend, 10) || parseInt(btn.dataset.v, 10) || 1,
+          versionCode: btn.dataset.ver || state.primaryVersion || 'BTT'
+        });
+      });
+    });
 
     resultsContainer.querySelectorAll('.httlvn-result-item').forEach(itemEl => {
       itemEl.addEventListener('click', () => {
@@ -8922,32 +8950,41 @@ class LogosApp {
       });
 
       searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          searchDropdown.classList.add('hidden');
+          searchInput.blur();
+          return;
+        }
         if (e.key === 'Enter') {
           e.preventDefault();
+          e.stopPropagation();
           const q = searchInput.value.trim();
           if (q) {
             const parsed = bibleEngine.parseReference(q);
             if (parsed && parsed.book) {
-              searchDropdown.classList.add('hidden');
-              this.navigateToPassage(parsed.book.id, parsed.chapter, parsed.verseStart);
               searchInput.value = '';
               searchInput.blur();
+              searchDropdown.classList.add('hidden');
+              this.navigateToPassage(parsed.book.id, parsed.chapter, parsed.verseStart);
               return;
             }
             const results = bibleEngine.searchScripture(q, hermeneuticsEngine.metaphors);
             const coordItem = results.find(r => r.type === 'coordinate');
             if (coordItem) {
-              searchDropdown.classList.add('hidden');
-              this.navigateToPassage(coordItem.book_id, coordItem.chapter, coordItem.verse);
               searchInput.value = '';
               searchInput.blur();
+              searchDropdown.classList.add('hidden');
+              this.navigateToPassage(coordItem.book_id, coordItem.chapter, coordItem.verse);
               return;
             }
+            searchInput.blur();
             searchDropdown.classList.add('hidden');
             this.openHTTLVNSearchModal(q);
           }
         }
       });
+
+      let omniDirectSearchSeq = 0;
 
       searchInput.addEventListener('input', (e) => {
         const query = e.target.value;
@@ -8975,18 +9012,53 @@ class LogosApp {
           return;
         }
 
-        let html = `
+        const directCoordResult = results.find(r => r.type === 'coordinate' && r.hasExplicitVerse);
+        const activeVer = state.primaryVersion || 'BTT';
+        let html = '';
+
+        // Ưu tiên số 1: Nếu người dùng tìm địa chỉ CÓ CẢ CÂU (vd: Giăng 3:16, Rô-ma 8:28, 1Co 13:4-7), hiển thị ĐÚNG CÂU ĐÓ ngay trên đầu!
+        if (directCoordResult) {
+          const vEnd = directCoordResult.verse_end || directCoordResult.verse;
+          html += `
+            <div class="search-item search-item-coord omni-direct-verse-card" data-type="coordinate" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+              <div class="search-item-header omni-direct-verse-header">
+                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 800;">${directCoordResult.badge}</span>
+                <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.96rem;">${directCoordResult.title}</strong>
+                <span class="omni-direct-ver-pill">${activeVer}</span>
+              </div>
+              <div id="omni-direct-verse-body" class="omni-direct-verse-body${bibleEngine.isEthnicVersion(activeVer) ? ' ethnic-script-text' : ''}">
+                ${directCoordResult.hasCachedVerseText && activeVer === 'BTT'
+                  ? `“${directCoordResult.subtitle}”`
+                  : `<span class="omni-direct-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang hiển thị ${directCoordResult.title} (${activeVer})...</span>`}
+              </div>
+              <div class="omni-direct-verse-actions">
+                <button type="button" class="omni-dv-btn omni-dv-open-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}">
+                  <i class="fa-solid fa-book-open"></i> Đọc cả đoạn
+                </button>
+                <button type="button" class="omni-dv-btn omni-dv-copy-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+                <button type="button" class="omni-dv-btn omni-dv-share-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+                  <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
           <div class="search-item search-item-httlvn-action" data-type="open_httlvn_search" data-query="${encodeURIComponent(query)}" style="background: rgba(212, 175, 55, 0.08); border-bottom: 1px dashed var(--accent-gold-border);">
             <div class="search-item-header">
               <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;"><i class="fa-solid fa-magnifying-glass-location"></i> HTTLVN</span>
               <strong style="color: var(--accent-gold-light);">Tra cứu toàn văn chuẩn HTTLVN cho "${query}"</strong>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
-              Nhấn <span style="background: rgba(0,0,0,0.4); padding: 1px 4px; border-radius: 3px; color: var(--accent-gold);">Enter</span> để tìm trên các bản dịch & tiếng sắc tộc.
+              Nhấn <span style="background: rgba(0,0,0,0.4); padding: 1px 4px; border-radius: 3px; color: var(--accent-gold);">Enter</span> để ${directCoordResult ? 'nhảy thẳng tới câu này' : 'tìm trên các bản dịch & tiếng sắc tộc'}.
             </div>
           </div>
         `;
         results.forEach(r => {
+          if (r === directCoordResult) return;
           if (r.type === 'coordinate') {
             html += `
               <div class="search-item search-item-coord" data-type="coordinate" data-book="${r.book_id}" data-ch="${r.chapter}" data-v="${r.verse}" style="background: rgba(212, 175, 55, 0.12); border-left: 3px solid var(--accent-gold);">
@@ -9055,6 +9127,63 @@ class LogosApp {
         searchDropdown.innerHTML = html;
         searchDropdown.classList.remove('hidden');
 
+        // Nếu có địa chỉ cụ thể kèm số câu, tự động nạp nội dung câu Kinh Thánh thật và gắn nút Copy/Chia sẻ tức thì
+        if (directCoordResult) {
+          const seq = ++omniDirectSearchSeq;
+          const vStart = directCoordResult.verse;
+          const vEnd = directCoordResult.verse_end || vStart;
+          const bodyEl = searchDropdown.querySelector('#omni-direct-verse-body');
+
+          bibleEngine.getVersesByRef(query.trim(), activeVer).then(vData => {
+            if (seq !== omniDirectSearchSeq || !bodyEl || !document.body.contains(bodyEl)) return;
+            if (vData && Array.isArray(vData.verses) && vData.verses.length > 0) {
+              const formatted = vData.verses.length === 1
+                ? `“${vData.verses[0].text}”`
+                : vData.verses.map(v => `<span class="omni-dv-num">${v.verse_num}</span> ${v.text}`).join('<br>');
+              bodyEl.innerHTML = formatted;
+              bodyEl.dataset.loadedText = vData.verses.map(v => v.text).join(' ');
+            }
+          }).catch(() => {});
+
+          searchDropdown.querySelector('.omni-dv-open-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            this.navigateToPassage(directCoordResult.book_id, directCoordResult.chapter, vStart);
+            searchDropdown.classList.add('hidden');
+            searchInput.value = '';
+          });
+
+          searchDropdown.querySelector('.omni-dv-copy-btn')?.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            const vData = await bibleEngine.getVersesByRef(query.trim(), activeVer);
+            const versesArr = (vData && vData.verses) ? vData.verses : [];
+            const { formatSharePayload, copyTextSafe } = await import('./verse-share.js');
+            const payload = formatSharePayload({
+              bookName: vData?.book?.name_vi || directCoordResult.book_id,
+              bookId: directCoordResult.book_id,
+              chapter: directCoordResult.chapter,
+              verseStart: vStart,
+              verseEnd: vEnd,
+              versionCode: activeVer,
+              verses: versesArr,
+              includeLink: true
+            });
+            const ok = await copyTextSafe(payload.text);
+            this.showToast(ok ? `Đã sao chép ${payload.citation} kèm link web!` : 'Không thể sao chép.', ok ? 'success' : 'warning');
+          });
+
+          searchDropdown.querySelector('.omni-dv-share-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            searchDropdown.classList.add('hidden');
+            verseShareEngine.openShareModal({
+              bookId: directCoordResult.book_id,
+              chapter: directCoordResult.chapter,
+              verseStart: vStart,
+              verseEnd: vEnd,
+              versionCode: activeVer
+            });
+          });
+        }
+
         // Gắn sự kiện click cho các chip câu Kinh Thánh trong thẻ AI
         searchDropdown.querySelectorAll('.ai-passage-chip').forEach(chip => {
           chip.addEventListener('click', (ev) => {
@@ -9115,35 +9244,59 @@ class LogosApp {
     }
   }
 
-  // Navigate directly to passage and optionally scroll to verse
-  navigateToPassage(bookId, chapterNum, verseNum = 1, options = {}) {
-    state.setPassage(bookId, chapterNum, verseNum);
+  // Navigate directly to passage and reliably scroll/highlight the exact requested verse
+  async navigateToPassage(bookId, chapterNum, verseNum = 1, options = {}) {
+    document.getElementById('search-dropdown')?.classList.add('hidden');
+    const targetVerse = Math.max(1, parseInt(verseNum, 10) || 1);
+    const prevRender = this._latestRenderPromise;
+    state.setPassage(bookId, chapterNum, targetVerse);
 
     // Nếu đang ở cổng Tĩnh Nguyện (hoặc stayInPortal), giữ nguyên cổng và chuyển sang Tab Đọc Kinh Thánh của Portal
-    if (state.activeView === 'portal' || options.stayInPortal) {
+    const isPortal = state.activeView === 'portal' || options.stayInPortal;
+    if (isPortal) {
       this.switchPortalTab('reader');
-      const portalReader = document.getElementById('portal-reader-chapter-container');
-      if (portalReader) portalReader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (targetVerse <= 1) {
+        const portalReader = document.getElementById('portal-reader-chapter-container');
+        if (portalReader) portalReader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } else {
       state.setActiveView('bible');
-      const reader = document.getElementById('focus-reader');
-      if (reader) reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (targetVerse <= 1) {
+        const reader = document.getElementById('focus-reader');
+        if (reader) reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
-    setTimeout(() => {
-      state.selectVerse(verseNum, true);
-      const isPortal = state.activeView === 'portal' || options.stayInPortal;
+    // Đợi renderChapter hoàn tất (nếu sách/đoạn mới đang nạp JSON từ mạng) rồi mới cuộn chính xác tới đúng câu!
+    try {
+      if (this._latestRenderPromise && this._latestRenderPromise !== prevRender) {
+        await this._latestRenderPromise;
+      } else if (this._latestRenderPromise) {
+        await this._latestRenderPromise;
+      }
+    } catch (e) {}
+
+    // Bật Drawer & đánh dấu câu trước để layout (body.drawer-open) co giãn xong rồi mới cuộn chính xác tới câu!
+    state.selectVerse(targetVerse, true);
+    this.renderDrawerContent();
+
+    const scrollTargetVerseIntoView = () => {
       const selector = isPortal
-        ? `#portal-reader-chapter-container .verse-item[data-verse="${verseNum}"]`
-        : `.verse-item[data-verse="${verseNum}"]`;
-      const verseEl = document.querySelector(selector);
+        ? `#portal-reader-chapter-container .verse-item[data-verse="${targetVerse}"]`
+        : `#reader-chapter-container .verse-item[data-verse="${targetVerse}"]`;
+      const verseEl = document.querySelector(selector) || document.querySelector(`.verse-item[data-verse="${targetVerse}"]`);
       if (verseEl) {
         document.querySelectorAll('.verse-item.verse-selected').forEach(el => el.classList.remove('verse-selected'));
         verseEl.classList.add('verse-selected');
         verseEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      this.renderDrawerContent();
-    }, 250);
+    };
+
+    requestAnimationFrame(() => {
+      scrollTargetVerseIntoView();
+      // Căn chỉnh lại sau khi Drawer transition / reflow kết thúc (bảo đảm câu dài ở cuối đoạn vẫn nằm chính giữa màn hình)
+      setTimeout(scrollTargetVerseIntoView, 320);
+    });
   }
 
   // Open Floating AI Copilot Widget (Kimchi-Grade)
