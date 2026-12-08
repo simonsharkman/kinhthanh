@@ -113,7 +113,7 @@
 .ai-badge {
   background: linear-gradient(135deg, #d4af37, #f3e5ab);
   color: #1a1500;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .ai-topic-title {
@@ -278,7 +278,7 @@
   color: #0a0d14;
   background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
   border-color: var(--accent-gold-light);
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: 0 2px 10px var(--accent-gold-glow);
 }
 
@@ -372,7 +372,7 @@
 }
 
 .version-code-badge {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.76rem;
   color: var(--accent-gold);
   letter-spacing: 0.04em;
@@ -387,7 +387,7 @@
   color: var(--accent-gold);
   padding: 0.12rem 0.45rem;
   border-radius: 4px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.04em;
 }
@@ -1194,7 +1194,7 @@
 .chapter-btn.active-ch {
   background: var(--accent-gold) !important;
   color: #0a0d14 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   border-color: #fff !important;
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
 }
@@ -1224,7 +1224,7 @@
 
 .chapter-title-ver-btn {
   color: var(--accent-gold);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -1629,7 +1629,7 @@
   background: var(--accent-gold);
   color: #000;
   border-color: #fff;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow: 0 0 10px var(--accent-gold-glow);
 }
 
@@ -1982,7 +1982,7 @@
 .theological-masterclass-card .badge-gold {
   background: linear-gradient(135deg, var(--accent-gold), #b8932b);
   color: #1a1500;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.68rem;
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
@@ -3377,7 +3377,7 @@
 .popout-reader-title-compact {
   font-family: var(--font-brand);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.2;
@@ -3388,7 +3388,7 @@
   color: var(--accent-gold) !important;
   border: 1px solid rgba(229, 193, 88, 0.4) !important;
   font-size: 0.72rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   padding: 0.15rem 0.5rem !important;
   border-radius: 4px !important;
   letter-spacing: 0.04em !important;
@@ -4548,7 +4548,7 @@
 .tsk-coord-pill {
   font-family: var(--font-brand);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   padding: 0.5rem 1.25rem;
   background: rgba(212, 175, 55, 0.14);
@@ -5289,7 +5289,7 @@
   border: 1px solid rgba(212, 175, 55, 0.5);
   color: var(--accent-gold);
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.4;
   padding: 0.35rem 0.9rem;
@@ -5301,7 +5301,7 @@
 .donate-hero-title {
   font-family: var(--font-heading);
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.65rem;
 }
@@ -5371,7 +5371,7 @@
 
 .donate-card-header h3 {
   font-size: 1.12rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
@@ -5494,7 +5494,7 @@
 
 .bank-name-badge {
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #4ade80;
   white-space: nowrap;
 }
@@ -5506,7 +5506,7 @@
 .bank-account-number {
   font-family: var(--font-ui);
   font-size: 1.15rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--accent-gold);
 }
@@ -5600,7 +5600,7 @@
 
 .qr-box-title {
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   margin-bottom: 0.45rem;
   display: flex;
@@ -5738,7 +5738,7 @@
 
 .feedback-list-title {
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.85rem;
 }
@@ -5961,13 +5961,13 @@
   color: #4b5e28;
   font-family: var(--font-brand, Arial);
   font-size: 1.5rem;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
 }
 
 .portal-brand-text h2 {
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #f7e07b;
   margin: 0;
   line-height: 1.1;
@@ -6176,7 +6176,7 @@
   padding: 0.4rem 0.75rem;
   font-family: var(--font-ui, sans-serif);
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   color: #fff;
   text-transform: uppercase;
@@ -6255,7 +6255,7 @@
 
 .portal-subitem-link .portal-arrow {
   color: #b71c1c;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .portal-badge-new {
@@ -6367,7 +6367,7 @@
 }
 
 .devotion-header-title {
-  font-weight: 800;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -6413,7 +6413,7 @@
 .devotion-today-btn.is-not-today {
   background: var(--accent-gold);
   color: #000;
-  font-weight: 800;
+  font-weight: 700;
   border-color: var(--accent-gold);
   box-shadow: 0 0 6px rgba(247, 224, 123, 0.6);
 }
@@ -6479,7 +6479,7 @@
 
 .devotion-block-title {
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #963806;
   margin-bottom: 0.45rem;
   display: flex;
@@ -6848,7 +6848,7 @@
 }
 
 .utility-ref-badge {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   font-size: 0.88rem;
   display: inline-flex;
@@ -6900,7 +6900,7 @@
   color: var(--accent-gold);
   padding: 0.35rem 0.85rem;
   border-radius: 20px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.88rem;
 }
 
@@ -6990,7 +6990,7 @@
 
 .responsive-leader strong {
   color: #3b82f6;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .responsive-congregation {
@@ -7001,7 +7001,7 @@
 }
 
 .responsive-congregation strong {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* Book Survey Grid */
@@ -7032,7 +7032,7 @@
 }
 
 .survey-book-title {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   font-size: 0.95rem;
 }
@@ -7095,7 +7095,7 @@
 .tklk-simple-title {
   text-align: center;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 1.25rem 0 1.25rem;
   letter-spacing: -0.5px;
@@ -7182,7 +7182,7 @@
 .tklk-simple-chapter-title {
   text-align: center;
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 1.5rem 0 1.25rem;
 }
@@ -7222,7 +7222,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   background: rgba(212, 175, 55, 0.12);
   padding: 0.25rem 0.65rem;
@@ -7234,7 +7234,7 @@
 
 .survey-hero-title {
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 0.45rem;
 }
@@ -7277,7 +7277,7 @@
   background: var(--accent-gold);
   color: #111;
   border-color: var(--accent-gold);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tklk-card {
@@ -7364,7 +7364,7 @@
 }
 
 .tklk-card-title {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   font-size: 1rem;
   margin: 0.2rem 0;
@@ -7435,7 +7435,7 @@
 
 .tklk-chapter-title {
   font-size: 1.45rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0.35rem 0;
 }
@@ -7492,7 +7492,7 @@
 .tklk-reader-content h4 {
   color: var(--accent-gold);
   margin: 1.5rem 0 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tklk-reader-content b,
@@ -7555,7 +7555,7 @@
 
 .story-card-title {
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   display: flex;
   align-items: center;
@@ -7631,7 +7631,7 @@
 
 .dict-word-title {
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   margin-bottom: 0.35rem;
 }
@@ -7694,7 +7694,7 @@
 }
 
 .audio-title {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.92rem;
   color: var(--text-primary);
 }
@@ -7997,7 +7997,7 @@
   border-radius: 4px !important;
   border: none !important;
   opacity: 1 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.45) !important;
 }
 
@@ -8263,7 +8263,7 @@
 
   .drawer-brand-text h3 {
     font-size: 1.22rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--accent-gold);
     margin: 0;
     line-height: 1.2;
@@ -8625,7 +8625,7 @@
   color: var(--accent-gold);
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   margin-bottom: 0.75rem;
 }
@@ -8633,7 +8633,7 @@
 .quiz-hero-title {
   font-family: var(--font-brand);
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   letter-spacing: 0.02em;
   margin: 0 0 0.5rem 0;
@@ -8787,7 +8787,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: var(--accent-gold);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -8831,7 +8831,7 @@
 
 .feedback-title {
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 0.45rem;
 }
 
@@ -8872,14 +8872,14 @@
 .result-title {
   font-family: var(--font-brand);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
 
 .result-score-big {
   font-size: 2.8rem;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--accent-gold);
   line-height: 1.2;
 }
@@ -8977,7 +8977,7 @@
 
 .fc-cat-badge {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   background: rgba(229, 193, 88, 0.15);
   padding: 0.2rem 0.65rem;
@@ -8998,7 +8998,7 @@
 .fc-ref-highlight {
   font-family: var(--font-brand);
   font-size: 1.45rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   margin-bottom: 0.85rem;
 }
@@ -9039,7 +9039,7 @@
 .fc-flip-trigger-btn {
   padding: 0.5rem 1.4rem;
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 8px;
   cursor: pointer;
 }
@@ -9087,7 +9087,7 @@
 
 .set-badge {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   letter-spacing: 0.05em;
   display: block;
@@ -9096,7 +9096,7 @@
 
 .set-banner-title {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 0.25rem 0;
 }
@@ -9142,7 +9142,7 @@
 
 .eq-num {
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   background: rgba(229, 193, 88, 0.12);
   padding: 0.12rem 0.45rem;
@@ -9276,7 +9276,7 @@
 
 .theo-id-badge {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   background: rgba(229, 193, 88, 0.12);
   padding: 0.1rem 0.4rem;
@@ -9290,7 +9290,7 @@
 
 .theo-q-title {
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   line-height: 1.5;
   margin: 0 0 0.65rem 0;
@@ -9426,7 +9426,7 @@
   content: "🔊 ĐANG ĐỌC";
   display: inline-block;
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold);
   background: rgba(212, 175, 55, 0.22);
   padding: 0.1rem 0.45rem;
@@ -9542,7 +9542,7 @@
 .tklk-reader-content .Dehoa,
 .tklk-reader-content .Dehoa span {
   font-size: 1.35rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: var(--accent-gold) !important;
   margin: 0.25rem 0 0.5rem 0 !important;
   line-height: 1.3 !important;
@@ -9853,7 +9853,7 @@
 
 .reftag-vnum {
   color: var(--accent-gold, #d4af37);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.74rem;
   margin-right: 0.25rem;
 }
@@ -9946,7 +9946,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--accent-gold, #d4af37);
@@ -9985,7 +9985,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #0b0f17;
   background: var(--era-color, var(--accent-gold));
 }
@@ -10029,7 +10029,7 @@
   align-items: center;
   gap: 0.45rem;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold, #d4af37);
   margin-bottom: 0.6rem;
 }
@@ -10068,7 +10068,7 @@
   background: var(--accent-gold, #d4af37);
   color: #0b0f17;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: filter 0.15s ease;
 }
@@ -10229,7 +10229,7 @@
   justify-content: space-between;
   padding: 0.52rem 0.75rem;
   font-size: 0.79rem;
-  font-weight: 800;
+  font-weight: 700;
   background: rgba(255, 255, 255, 0.03);
   border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
 }
@@ -10276,7 +10276,7 @@
   padding: 0;
   color: var(--accent-gold, #d4af37);
   font-size: 0.79rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -10356,7 +10356,7 @@
   background: rgba(212, 175, 55, 0.14);
   color: var(--accent-gold, #d4af37);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -10400,7 +10400,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.74rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #0b0f17;
 }
 
@@ -10410,7 +10410,7 @@
 
 .metaphor-epoch-title {
   font-size: 0.84rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -11087,7 +11087,7 @@
   border-radius: 6px;
   background: #0068FF;
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.78rem;
   font-family: system-ui, -apple-system, sans-serif;
 }

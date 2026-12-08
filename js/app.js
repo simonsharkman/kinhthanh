@@ -1179,7 +1179,7 @@ class LogosApp {
             <div class="tklk-drawer-banner animate-fade-in" style="background: rgba(212, 175, 55, 0.08); border: 1.5px solid var(--accent-gold); border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 <div>
-                  <div style="font-weight: 800; color: var(--accent-gold); font-size: 0.95rem;">
+                  <div style="font-weight: 700; color: var(--accent-gold); font-size: 0.95rem;">
                     <i class="fa-solid fa-book-bookmark"></i> Thánh Kinh Lược Khảo: ${tklkBookChapter.title}
                   </div>
                   <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
@@ -2174,7 +2174,7 @@ class LogosApp {
             <span>|</span>
             <button type="button" class="tklk-nav-btn-link" id="btn-survey-prev" ${id <= 1 ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}>‹ Chương Trước</button>
             <span>|</span>
-            <button type="button" class="tklk-nav-btn-link tklk-chapter-jump-btn" id="btn-survey-chapter-jump" title="Bấm để nhảy nhanh đến chương bất kỳ (1 - 114)" style="font-weight: 800; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(212,175,55,0.08); padding: 0.2rem 0.55rem; border-radius: 4px; border: 1px dashed rgba(212,175,55,0.4); cursor: pointer;">
+            <button type="button" class="tklk-nav-btn-link tklk-chapter-jump-btn" id="btn-survey-chapter-jump" title="Bấm để nhảy nhanh đến chương bất kỳ (1 - 114)" style="font-weight: 700; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(212,175,55,0.08); padding: 0.2rem 0.55rem; border-radius: 4px; border: 1px dashed rgba(212,175,55,0.4); cursor: pointer;">
               <i class="fa-solid fa-bookmark"></i> Chương ${id} / 114 <i class="fa-solid fa-caret-down" style="font-size: 0.75rem;"></i>
             </button>
             <span>|</span>
@@ -2208,7 +2208,7 @@ class LogosApp {
                 <i class="fa-solid fa-stop"></i>
               </button>
               <div>
-                <div style="font-weight: 800; color: var(--accent-gold); font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                <div style="font-weight: 700; color: var(--accent-gold); font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
                   <i class="fa-solid fa-headphones"></i> Sách Nói: <span id="survey-audio-now-title">${chapterData.title || meta.title}</span>
                   <span id="survey-audio-voice-badge" style="background: rgba(212,175,55,0.15); color: var(--accent-gold); border: 1px solid var(--accent-gold); border-radius: 4px; padding: 0.1rem 0.45rem; font-size: 0.72rem; font-weight: 700;">
                     ${getVoiceProfile(savedVoice).badgeHtml}
@@ -3869,7 +3869,7 @@ class LogosApp {
       body.innerHTML = playlist.map((item) => `
         <div class="feedback-item-card" style="margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <div style="font-weight: 800; font-size: 0.96rem; color: var(--text-primary);">
+            <div style="font-weight: 700; font-size: 0.96rem; color: var(--text-primary);">
               <i class="fa-solid fa-book-bible" style="color: var(--accent-gold);"></i> ${item.bookNameVi}
             </div>
             <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">
@@ -4132,7 +4132,7 @@ class LogosApp {
             ${quizzes.map((q, idx) => `
               <div class="quiz-admin-card">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
-                  <span style="font-weight: 800; color: var(--accent-gold); font-size: 0.92rem;">
+                  <span style="font-weight: 700; color: var(--accent-gold); font-size: 0.92rem;">
                     #${idx + 1}. ${q.question}
                   </span>
                   <div style="display: flex; gap: 0.35rem; flex-shrink: 0;">
@@ -4203,7 +4203,7 @@ class LogosApp {
           <div style="font-size: 3.5rem; color: var(--accent-gold); margin-bottom: 1rem;">
             <i class="fa-solid fa-award"></i>
           </div>
-          <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+          <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">
             Chúc mừng bạn đã hoàn tất bài trắc nghiệm!
           </h3>
           <div style="font-size: 1.15rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 1.5rem;">
@@ -4213,7 +4213,7 @@ class LogosApp {
             "Hãy chuyên tâm cho được đẹp lòng Đức Chúa Trời như người làm công không chỗ trách được, lấy lòng ngay thẳng giảng dạy lời của lẽ thật." (2 Ti-mô-thê 2:15)
           </p>
           <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-            <button type="button" class="btn-primary" id="quiz-btn-restart" style="padding: 0.75rem 1.75rem; font-weight: 800;">
+            <button type="button" class="btn-primary" id="quiz-btn-restart" style="padding: 0.75rem 1.75rem; font-weight: 700;">
               <i class="fa-solid fa-rotate-left"></i> Làm lại từ đầu
             </button>
             ${isAdmin ? `
@@ -4244,7 +4244,7 @@ class LogosApp {
     bodyContainer.innerHTML = `
       <div class="quiz-container">
         <div class="quiz-header-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-          <span style="font-weight: 800; color: var(--text-muted); font-size: 0.92rem;">
+          <span style="font-weight: 700; color: var(--text-muted); font-size: 0.92rem;">
             Câu hỏi ${questionIndex + 1} / ${quizzes.length}
           </span>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -4302,7 +4302,7 @@ class LogosApp {
           btn.classList.add('correct');
           resultArea.className = 'quiz-feedback feedback-correct';
           resultArea.innerHTML = `
-            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 0.35rem;">
+            <div style="font-weight: 700; font-size: 1.05rem; margin-bottom: 0.35rem;">
               <i class="fa-solid fa-circle-check"></i> Chính xác!
             </div>
             <div style="font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.65rem;">${q.explanation || 'Xuất sắc! Bạn nắm rất vững Kinh Thánh.'}</div>
@@ -4322,7 +4322,7 @@ class LogosApp {
 
           resultArea.className = 'quiz-feedback feedback-wrong';
           resultArea.innerHTML = `
-            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 0.35rem;">
+            <div style="font-weight: 700; font-size: 1.05rem; margin-bottom: 0.35rem;">
               <i class="fa-solid fa-circle-xmark"></i> Chưa chính xác!
             </div>
             <div style="font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.65rem;">
@@ -4388,7 +4388,7 @@ class LogosApp {
       <div style="max-width: 720px; margin: 0 auto;">
         <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
           <div>
-            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--accent-gold); margin: 0;">${reading.title}</h3>
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--accent-gold); margin: 0;">${reading.title}</h3>
             <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-book-bible"></i> Kinh Thánh: ${reading.passage}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -4929,7 +4929,7 @@ class LogosApp {
       grid.innerHTML = filtered.map(item => `
         <button type="button" class="tklk-jump-item-btn ${item.id === currentChapterId ? 'tklk-jump-item-active' : ''}" data-chapter="${item.id}">
           <div style="display: flex; align-items: center; justify-content: space-between;">
-            <span style="font-weight: 800; color: var(--accent-gold);">Chương ${item.id}</span>
+            <span style="font-weight: 700; color: var(--accent-gold);">Chương ${item.id}</span>
             <span style="font-size: 0.72rem; color: var(--text-muted);">${item.category_name || ''}</span>
           </div>
           <div style="font-size: 0.88rem; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -5890,7 +5890,7 @@ class LogosApp {
       <div class="dict-entry-card animate-fade-in" style="border-left: 3px solid ${e.lang === 'hebrew' ? '#f59e0b' : '#38bdf8'};">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
-            <span class="badge" style="background: rgba(212,175,55,0.18); color: var(--accent-gold); font-family: monospace; font-size: 0.88rem; font-weight: 800; padding: 3px 8px; border-radius: 4px;">${e.id}</span>
+            <span class="badge" style="background: rgba(212,175,55,0.18); color: var(--accent-gold); font-family: monospace; font-size: 0.88rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">${e.id}</span>
             <span class="badge" style="background: ${e.lang === 'hebrew' ? 'rgba(245,158,11,0.18)' : 'rgba(56,189,248,0.18)'}; color: ${e.lang === 'hebrew' ? '#f59e0b' : '#38bdf8'}; font-size: 0.74rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;">${e.lang_vi}</span>
             <span style="font-family: ${e.lang === 'hebrew' ? "'SBL Hebrew', 'Ezra SIL', serif" : "'SBL Greek', serif"}; font-size: 1.35rem; color: ${e.lang === 'hebrew' ? '#fbbf24' : '#38bdf8'}; font-weight: 700; margin-left: 0.35rem;" ${e.lang === 'hebrew' ? 'dir="rtl"' : ''}>${e.orig}</span>
             <span style="font-style: italic; color: var(--text-muted); font-size: 0.86rem; margin-left: 0.25rem;">(${e.translit})</span>
@@ -5939,7 +5939,7 @@ class LogosApp {
               <span class="badge" style="background: rgba(212,175,55,0.15); color: var(--accent-gold); font-size: 0.78rem; font-weight: 700; padding: 2px 8px;">
                 <i class="fa-solid fa-calendar-day"></i> Kế Hoạch Đọc Kinh Thánh Hôm Nay
               </span>
-              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0.35rem 0 0;">
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0.35rem 0 0;">
                 ${devotion.date || 'Hôm Nay'} — 4 Phân Đoạn Mỗi Ngày
               </h3>
             </div>
@@ -5957,7 +5957,7 @@ class LogosApp {
               <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
                 <div>
                   <div style="font-size: 0.75rem; color: var(--accent-gold); font-weight: 700;">PHẦN ${idx + 1}</div>
-                  <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-primary); margin: 0.15rem 0;">${item.ref}</div>
+                  <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0.15rem 0;">${item.ref}</div>
                 </div>
                 <div style="display: flex; gap: 0.35rem;">
                   <button type="button" class="utility-action-btn btn-sched-read" data-book="${item.book}" data-ch="${item.ch}" title="Đọc đoạn này">
@@ -6084,7 +6084,7 @@ class LogosApp {
             <label style="display: block; font-weight: 700; margin-bottom: 0.35rem;">4 Phương Án Trả Lời:</label>
             ${[0, 1, 2, 3].map(i => `
               <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-                <span style="font-weight: 800; color: var(--accent-gold); width: 24px;">${String.fromCharCode(65 + i)}.</span>
+                <span style="font-weight: 700; color: var(--accent-gold); width: 24px;">${String.fromCharCode(65 + i)}.</span>
                 <input type="text" id="admin-quiz-opt-${i}" class="portal-input" style="flex: 1;" value="${(q.options && q.options[i]) || ''}" placeholder="Phương án ${String.fromCharCode(65 + i)}" required>
               </div>
             `).join('')}
@@ -9026,7 +9026,7 @@ class LogosApp {
           html += `
             <div class="search-item search-item-coord omni-direct-verse-card" data-type="coordinate" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
               <div class="search-item-header omni-direct-verse-header">
-                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 800;">${directCoordResult.badge}</span>
+                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 700;">${directCoordResult.badge}</span>
                 <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.96rem;">${directCoordResult.title}</strong>
                 <span class="omni-direct-ver-pill">${activeVer}</span>
               </div>

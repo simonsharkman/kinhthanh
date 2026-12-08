@@ -88,7 +88,7 @@ body {
   padding: 0.18rem 0.55rem;
   border-radius: 999px;
   font-size: 0.73rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   flex-shrink: 0;
@@ -414,7 +414,7 @@ body {
 
 .genre-filter-label {
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -571,7 +571,7 @@ body {
 .chapter-title {
   font-family: var(--font-brand);
   font-size: 1.02rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.2;
@@ -709,7 +709,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   padding: 0 !important;
   box-sizing: border-box !important;
   border-radius: 0 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   opacity: 1 !important;
   box-shadow: none !important;
 }
@@ -721,7 +721,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   border-radius: 0 !important;
   border: none !important;
   opacity: 1 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   box-shadow: none !important;
 }
 
@@ -1536,7 +1536,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     color: var(--highlight-verse-text, var(--accent-gold)) !important;
     padding: 0 !important;
     border-radius: 0 !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     opacity: 1 !important;
     box-shadow: none !important;
   }
@@ -1964,7 +1964,7 @@ h1, h2, h3, h4, h5, h6,
   background: rgba(212, 175, 55, 0.1);
   border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
   font-size: 0.84rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent-gold, #d4af37);
 }
 
