@@ -120,3 +120,117 @@ def test_parse_reference_and_search_scripture_node_runtime():
     assert data["searchRange"]["verse"] == 4
     assert data["searchRange"]["verse_end"] == 7
     assert data["searchRange"]["hasExplicitVerse"] is True
+
+
+def test_abbreviated_book_search_alone_and_with_verses():
+    """Verify v5.4.6 abbreviated book search works both alone (stk, tv, cv, rm, 1cr, kh, gd...)
+    and combined with chapter/verse (including Roman numerals I Co 13:4, II Ti 3:16) and in Book Picker."""
+    app_js = (ROOT_DIR / "js" / "app.js").read_text(encoding="utf-8")
+    assert "bibleEngine.matchBooksByQuery(searchQuery)" in app_js
+
+    node_script = """
+    import fs from 'fs';
+    import { BibleEngine } from './js/bible-engine.js';
+
+    const booksMeta = JSON.parse(fs.readFileSync('./data/books-metadata.json', 'utf8'));
+    const engine = new BibleEngine();
+    engine.books = booksMeta.books || booksMeta;
+
+    // 1. Abbreviated book names alone (no chapter/verse)
+    const bookOnlyQueries = [
+      ['stk', 'GEN'],
+      ['xh', 'EXO'],
+      ['ptl', 'DEU'],
+      ['tv', 'PSA'],
+      ['cn', 'PRO'],
+      ['es', 'ISA'],
+      ['gr', 'JER'],
+      ['dn', 'DAN'],
+      ['mt', 'MAT'],
+      ['mc', 'MRK'],
+      ['lc', 'LUK'],
+      ['gi', 'JHN'],
+      ['cv', 'ACT'],
+      ['rm', 'ROM'],
+      ['1co', '1CO'],
+      ['1cr', '1CO'],
+      ['2cr', '2CO'],
+      ['gl', 'GAL'],
+      ['eph', 'EPH'],
+      ['pl', 'PHP'],
+      ['cl', 'COL'],
+      ['1tx', '1TH'],
+      ['2tm', '2TI'],
+      ['dt', 'HEB'],
+      ['gc', 'JAS'],
+      ['1pr', '1PE'],
+      ['gd', 'JUD'],
+      ['kh', 'REV']
+    ];
+
+    const bookOnlyResults = bookOnlyQueries.map(([q, exp]) => {
+      const res = engine.searchScripture(q, []);
+      const firstCoord = res.find(r => r.type === 'coordinate');
+      const picker = engine.matchBooksByQuery(q);
+      return {
+        q,
+        exp,
+        searchId: firstCoord ? firstCoord.book_id : null,
+        pickerId: picker.length > 0 ? picker[0].id : null
+      };
+    });
+
+    // 2. Abbreviated book + verse (including Roman numerals)
+    const abbrRefs = [
+      ['stk 1:1', 'GEN', 1, 1],
+      ['tv 23:1', 'PSA', 23, 1],
+      ['cn 3:5', 'PRO', 3, 5],
+      ['mt 5:3', 'MAT', 5, 3],
+      ['mc 10:45', 'MRK', 10, 45],
+      ['lc 2:11', 'LUK', 2, 11],
+      ['cv 1:8', 'ACT', 1, 8],
+      ['rm 8:28', 'ROM', 8, 28],
+      ['1cr 13:4', '1CO', 13, 4],
+      ['I Co 13:4', '1CO', 13, 4],
+      ['II Ti 3:16', '2TI', 3, 16],
+      ['pl 4:13', 'PHP', 4, 13],
+      ['cl 3:23', 'COL', 3, 23],
+      ['dt 11:1', 'HEB', 11, 1],
+      ['1pr 5:7', '1PE', 5, 7],
+      ['1v 18:21', '1KI', 18, 21],
+      ['1ch 4:10', '1CH', 4, 10],
+      ['rev 21:4', 'REV', 21, 4],
+      ['gd 3', 'JUD', 1, 3],
+      ['kh 21:4', 'REV', 21, 4]
+    ];
+
+    const abbrRefResults = abbrRefs.map(([q, id, ch, v]) => {
+      const p = engine.parseReference(q);
+      return {
+        q,
+        exp: [id, ch, v],
+        got: p ? [p.book.id, p.chapter, p.verseStart] : null,
+        hasV: p ? p.hasExplicitVerse : false
+      };
+    });
+
+    console.log(JSON.stringify({ bookOnlyResults, abbrRefResults }));
+    """
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        cwd=str(ROOT_DIR),
+        capture_output=True,
+        text=True,
+        encoding="utf-8"
+    )
+    assert res.returncode == 0, f"Node runtime error: {res.stderr}"
+    data = json.loads(res.stdout.strip())
+
+    for row in data["bookOnlyResults"]:
+        assert row["searchId"] == row["exp"], f"Book-only search failed for {row['q']}: got {row['searchId']}, expected {row['exp']}"
+        assert row["pickerId"] == row["exp"], f"Book Picker search failed for {row['q']}: got {row['pickerId']}, expected {row['exp']}"
+
+    for row in data["abbrRefResults"]:
+        assert row["got"] == row["exp"], f"Abbreviated ref failed for {row['q']}: got {row['got']}, expected {row['exp']}"
+        assert row["hasV"] is True, f"Expected explicit verse for {row['q']}"
+

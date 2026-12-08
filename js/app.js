@@ -7211,14 +7211,8 @@ class LogosApp {
       grid.style.removeProperty('--rows-4');
       grid.style.removeProperty('--rows-3');
       grid.style.removeProperty('--rows-2');
-      // Khi tìm kiếm: Tìm tức thì trên toàn bộ 66 sách để người đọc tìm ngay không cần nhớ Cựu hay Tân
-      displayBooks = bibleEngine.books.filter(b => {
-        const nVi = (b.name_vi || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd');
-        const nEn = (b.name_en || '').toLowerCase();
-        const slug = (b.httlvn_slug || '').toLowerCase();
-        const id = (b.id || '').toLowerCase();
-        return nVi.includes(normQ) || nEn.includes(normQ) || slug.includes(normQ) || id.includes(normQ);
-      });
+      // Khi tìm kiếm: Tìm tức thì trên toàn bộ 66 sách (hỗ trợ đầy đủ tên có dấu, không dấu & viết tắt như stk, tv, cn, mt, cv, rm, 1co, kh...)
+      displayBooks = bibleEngine.matchBooksByQuery(searchQuery);
     } else {
       grid.setAttribute('data-testament', testament);
       displayBooks = bibleEngine.books.filter(b => b.testament === testament);

@@ -222,13 +222,193 @@ export class BibleEngine {
     });
   }
 
-  // Parse Scripture Reference String (e.g., "Ê-sai 53:7", "Rô-ma 8:28", "1Co 13:4-7", "Giăng 3:16", "Giăng đoạn 3 câu 16", "Giu-đe 3")
+  // Chuẩn hóa chuỗi tên sách (bỏ dấu tiếng Việt, chuyển số La Mã đầu chuỗi I/II/III -> 1/2/3)
+  normalizeBookToken(rawStr) {
+    let s = String(rawStr || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/^\s*iii[\s.\-_]+/, '3')
+      .replace(/^\s*ii[\s.\-_]+/, '2')
+      .replace(/^\s*i[\s.\-_]+/, '1')
+      .replace(/[-_\s\.]+/g, '')
+      .trim();
+    return s;
+  }
+
+  // Bảng viết tắt chuẩn 66 sách Kinh Thánh (Tin Lành HTTLVN + Công Giáo + Quốc tế)
+  getBookAbbreviationMap() {
+    if (this._bookAbbrMap) return this._bookAbbrMap;
+    this._bookAbbrMap = {
+      // Cựu Ước (39 sách)
+      'sa': 'GEN', 'st': 'GEN', 'stk': 'GEN', 'sang': 'GEN', 'sangthe': 'GEN', 'sangtheky': 'GEN', 'gen': 'GEN', 'gn': 'GEN',
+      'xu': 'EXO', 'xh': 'EXO', 'xuat': 'EXO', 'xuathanh': 'EXO', 'xuatediptoky': 'EXO', 'xuatky': 'EXO', 'exo': 'EXO', 'ex': 'EXO',
+      'le': 'LEV', 'lv': 'LEV', 'levi': 'LEV', 'leviky': 'LEV', 'lev': 'LEV',
+      'dan': 'NUM', 'ds': 'NUM', 'danso': 'NUM', 'dansoky': 'NUM', 'num': 'NUM', 'nm': 'NUM',
+      'phu': 'DEU', 'ptl': 'DEU', 'dnl': 'DEU', 'phuc': 'DEU', 'phuctruyen': 'DEU', 'phuctruyenluatleky': 'DEU', 'deu': 'DEU', 'deut': 'DEU', 'dtl': 'DEU',
+      'gs': 'JOS', 'gios': 'JOS', 'giosue': 'JOS', 'jos': 'JOS', 'josh': 'JOS',
+      'cax': 'JDG', 'qx': 'JDG', 'tl': 'JDG', 'quan': 'JDG', 'quanxet': 'JDG', 'cacquanxet': 'JDG', 'thulan': 'JDG', 'jdg': 'JDG', 'judg': 'JDG',
+      'ru': 'RUT', 'rt': 'RUT', 'ruto': 'RUT', 'rut': 'RUT', 'ruth': 'RUT',
+      '1s': '1SA', '1sa': '1SA', '1sm': '1SA', '1sam': '1SA', '1samuen': '1SA',
+      '2s': '2SA', '2sa': '2SA', '2sm': '2SA', '2sam': '2SA', '2samuen': '2SA',
+      '1v': '1KI', '1vua': '1KI', '1cv': '1KI', '1cacvua': '1KI', '1ki': '1KI', '1kgs': '1KI', '1kg': '1KI',
+      '2v': '2KI', '2vua': '2KI', '2cv': '2KI', '2cacvua': '2KI', '2ki': '2KI', '2kgs': '2KI', '2kg': '2KI',
+      '1sk': '1CH', '1su': '1CH', '1suky': '1CH', '1sb': '1CH', '1ch': '1CH', '1chr': '1CH',
+      '2sk': '2CH', '2su': '2CH', '2suky': '2CH', '2sb': '2CH', '2ch': '2CH', '2chr': '2CH',
+      'exr': 'EZR', 'exora': 'EZR', 'ezr': 'EZR', 'ezra': 'EZR', 'er': 'EZR',
+      'ne': 'NEH', 'nhm': 'NEH', 'nehemi': 'NEH', 'neh': 'NEH',
+      'ete': 'EST', 'et': 'EST', 'exote': 'EST', 'est': 'EST', 'esth': 'EST',
+      'gp': 'JOB', 'giop': 'JOB', 'jb': 'JOB', 'job': 'JOB',
+      'thi': 'PSA', 'tv': 'PSA', 'tt': 'PSA', 'thithien': 'PSA', 'thanhvinh': 'PSA', 'ps': 'PSA', 'psa': 'PSA', 'psalm': 'PSA', 'psalms': 'PSA',
+      'cn': 'PRO', 'cham': 'PRO', 'chamngon': 'PRO', 'pro': 'PRO', 'prov': 'PRO', 'pr': 'PRO',
+      'td': 'ECC', 'trd': 'ECC', 'gv': 'ECC', 'truyen': 'ECC', 'truyendao': 'ECC', 'giangvien': 'ECC', 'ecc': 'ECC', 'eccl': 'ECC',
+      'nc': 'SNG', 'nha': 'SNG', 'nhaca': 'SNG', 'dc': 'SNG', 'sng': 'SNG', 'song': 'SNG', 'sos': 'SNG',
+      'es': 'ISA', 'is': 'ISA', 'esai': 'ISA', 'isa': 'ISA', 'isaiah': 'ISA',
+      'gr': 'JER', 'gie': 'JER', 'gieremi': 'JER', 'jer': 'JER',
+      'ca': 'LAM', 'ac': 'LAM', 'cathom': 'LAM', 'ai': 'LAM', 'aica': 'LAM', 'lam': 'LAM',
+      'exe': 'EZK', 'ed': 'EZK', 'exechien': 'EZK', 'ezk': 'EZK', 'ezek': 'EZK', 'ez': 'EZK',
+      'da': 'DAN', 'dn': 'DAN', 'danien': 'DAN',
+      'ho': 'HOS', 'hs': 'HOS', 'os': 'HOS', 'hose': 'HOS', 'hos': 'HOS',
+      'ge': 'JOL', 'gioen': 'JOL', 'jol': 'JOL', 'joel': 'JOL', 'jl': 'JOL',
+      'am': 'AMO', 'amot': 'AMO', 'amo': 'AMO', 'amos': 'AMO',
+      'ap': 'OBA', 'ob': 'OBA', 'apdia': 'OBA', 'oba': 'OBA', 'obad': 'OBA',
+      'giona': 'JON', 'jon': 'JON', 'jonah': 'JON',
+      'mi': 'MIC', 'miche': 'MIC', 'mic': 'MIC',
+      'na': 'NAM', 'nh': 'NAM', 'nahum': 'NAM', 'nam': 'NAM', 'nah': 'NAM',
+      'ha': 'HAB', 'hb': 'HAB', 'habacuc': 'HAB', 'hab': 'HAB',
+      'so': 'ZEP', 'sp': 'ZEP', 'xp': 'ZEP', 'sophoni': 'ZEP', 'zep': 'ZEP', 'zeph': 'ZEP',
+      'ag': 'HAG', 'hg': 'HAG', 'agai': 'HAG', 'hag': 'HAG',
+      'xa': 'ZEC', 'xc': 'ZEC', 'dcr': 'ZEC', 'xachari': 'ZEC', 'zec': 'ZEC', 'zech': 'ZEC',
+      'ml': 'MAL', 'mal': 'MAL', 'malachi': 'MAL', 'mala': 'MAL',
+      // Tân Ước (27 sách)
+      'mt': 'MAT', 'mat': 'MAT', 'mathio': 'MAT', 'matt': 'MAT',
+      'mc': 'MRK', 'mk': 'MRK', 'mac': 'MRK', 'mrk': 'MRK', 'mark': 'MRK',
+      'lc': 'LUK', 'lk': 'LUK', 'lu': 'LUK', 'luca': 'LUK', 'luk': 'LUK', 'luke': 'LUK',
+      'gi': 'JHN', 'jn': 'JHN', 'jhn': 'JHN', 'giang': 'JHN', 'gioan': 'JHN', 'john': 'JHN',
+      'cv': 'ACT', 'cong': 'ACT', 'congvu': 'ACT', 'congvucacsudo': 'ACT', 'act': 'ACT', 'acts': 'ACT',
+      'ro': 'ROM', 'rm': 'ROM', 'rom': 'ROM', 'roma': 'ROM',
+      '1co': '1CO', '1cr': '1CO', '1cor': '1CO', '1corinhto': '1CO', 'ico': '1CO', 'icr': '1CO',
+      '2co': '2CO', '2cr': '2CO', '2cor': '2CO', '2corinhto': '2CO', 'iico': '2CO', 'iicr': '2CO',
+      'ga': 'GAL', 'gl': 'GAL', 'gal': 'GAL', 'galati': 'GAL',
+      'ep': 'EPH', 'eph': 'EPH', 'epheso': 'EPH',
+      'ph': 'PHP', 'pl': 'PHP', 'phi': 'PHP', 'philip': 'PHP', 'php': 'PHP', 'phil': 'PHP',
+      'co': 'COL', 'cl': 'COL', 'col': 'COL', 'colose': 'COL',
+      '1th': '1TH', '1te': '1TH', '1tx': '1TH', '1the': '1TH', '1thesalonica': '1TH', '1thess': '1TH',
+      '2th': '2TH', '2te': '2TH', '2tx': '2TH', '2the': '2TH', '2thesalonica': '2TH', '2thess': '2TH',
+      '1ti': '1TI', '1tm': '1TI', '1tim': '1TI', '1timothe': '1TI',
+      '2ti': '2TI', '2tm': '2TI', '2tim': '2TI', '2timothe': '2TI',
+      'tit': 'TIT', 'titto': 'TIT', 'titus': 'TIT',
+      'phm': 'PHM', 'plm': 'PHM', 'philemon': 'PHM', 'phlm': 'PHM',
+      'he': 'HEB', 'heb': 'HEB', 'heboro': 'HEB', 'dt': 'HEB', 'dothai': 'HEB',
+      'gc': 'JAS', 'gia': 'JAS', 'giaco': 'JAS', 'jc': 'JAS', 'jas': 'JAS', 'james': 'JAS',
+      '1pe': '1PE', '1pr': '1PE', '1ph': '1PE', '1phiero': '1PE', '1pet': '1PE',
+      '2pe': '2PE', '2pr': '2PE', '2ph': '2PE', '2phiero': '2PE', '2pet': '2PE',
+      '1gi': '1JN', '1ga': '1JN', '1giang': '1JN', '1jn': '1JN', '1john': '1JN',
+      '2gi': '2JN', '2ga': '2JN', '2giang': '2JN', '2jn': '2JN', '2john': '2JN',
+      '3gi': '3JN', '3ga': '3JN', '3giang': '3JN', '3jn': '3JN', '3john': '3JN',
+      'gd': 'JUD', 'giude': 'JUD', 'jud': 'JUD', 'jude': 'JUD',
+      'kh': 'REV', 'khai': 'REV', 'khaihuyen': 'REV', 'rev': 'REV'
+    };
+    return this._bookAbbrMap;
+  }
+
+  // Tìm 1 sách chuẩn nhất theo tên đầy đủ, không dấu hoặc viết tắt
+  resolveBookByQuery(rawQuery) {
+    const token = this.normalizeBookToken(rawQuery);
+    if (!token || !Array.isArray(this.books) || this.books.length === 0) return null;
+
+    const abbrMap = this.getBookAbbreviationMap();
+    const aliasId = abbrMap[token];
+    if (aliasId) {
+      const found = this.books.find(b => b.id === aliasId);
+      if (found) return found;
+    }
+
+    const rawCompact = String(rawQuery || '').trim().toLowerCase().replace(/[-_\s\.]+/g, '');
+
+    // Priority 1: exact match on id, slug, Vietnamese name, HTTLVN name, or English name
+    let book = this.books.find(b => {
+      const nVi = (b.name_vi || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+      const nHtt = (b.httlvn_name || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+      const nEn = (b.name_en || '').toLowerCase().replace(/[-_\s\.]+/g, '');
+      const id = (b.id || '').toLowerCase();
+      const slug = (b.httlvn_slug || '').toLowerCase();
+      const nViNorm = this.normalizeBookToken(b.name_vi);
+      const nHttNorm = this.normalizeBookToken(b.httlvn_name);
+      return id === rawCompact || slug === rawCompact || nVi === rawCompact || nHtt === rawCompact || nEn === rawCompact ||
+             nViNorm === token || nHttNorm === token;
+    }) || null;
+
+    // Priority 2: prefix match (min 2 chars to avoid single-letter noise)
+    if (!book && token.length >= 2) {
+      book = this.books.find(b => {
+        const nViNorm = this.normalizeBookToken(b.name_vi);
+        const nEnNorm = this.normalizeBookToken(b.name_en);
+        return nViNorm.startsWith(token) || token.startsWith(nViNorm) || nEnNorm.startsWith(token);
+      }) || null;
+    }
+
+    return book;
+  }
+
+  // Tìm danh sách các sách khớp với từ khóa hoặc chữ viết tắt (dùng cho Omni-Search & Bộ Chọn Sách)
+  matchBooksByQuery(rawQuery) {
+    const token = this.normalizeBookToken(rawQuery);
+    if (!token || !Array.isArray(this.books) || this.books.length === 0) return [];
+
+    const abbrMap = this.getBookAbbreviationMap();
+    const matchedIds = new Set();
+    const ordered = [];
+
+    const pushBook = (b) => {
+      if (b && !matchedIds.has(b.id)) {
+        matchedIds.add(b.id);
+        ordered.push(b);
+      }
+    };
+
+    // 1. Khớp chính xác từ bảng viết tắt
+    if (abbrMap[token]) {
+      pushBook(this.books.find(b => b.id === abbrMap[token]));
+    }
+
+    // 2. Khớp tên sách / ID / slug / viết tắt theo prefix hoặc substring
+    this.books.forEach(b => {
+      const nVi = this.normalizeBookToken(b.name_vi);
+      const nHtt = this.normalizeBookToken(b.httlvn_name);
+      const nEn = this.normalizeBookToken(b.name_en);
+      const id = (b.id || '').toLowerCase();
+      const slug = (b.httlvn_slug || '').toLowerCase();
+      if (
+        nVi === token || nHtt === token || nEn === token || id === token || slug === token ||
+        nVi.startsWith(token) || nEn.startsWith(token) ||
+        (token.length >= 2 && (nVi.includes(token) || nEn.includes(token) || id.includes(token) || slug.includes(token)))
+      ) {
+        pushBook(b);
+      }
+    });
+
+    // 3. Khớp prefix trong bảng viết tắt (vd gõ "1c" -> 1 Cô-rinh-tô, "kh" -> Khải-huyền)
+    if (token.length >= 2) {
+      Object.entries(abbrMap).forEach(([abbr, bookId]) => {
+        if (abbr.startsWith(token)) {
+          pushBook(this.books.find(b => b.id === bookId));
+        }
+      });
+    }
+
+    return ordered;
+  }
+
+  // Parse Scripture Reference String (e.g., "Ê-sai 53:7", "Rô-ma 8:28", "1Co 13:4-7", "stk 1:1", "tv 23:1", "I Co 13:4", "Giu-đe 3")
   parseReference(refString) {
     if (!refString || typeof refString !== 'string') return null;
     let clean = refString.replace(/^[#\[(]+|[#\])]+$/g, '').trim();
-    // Normalize words like "đoạn", "chương", "câu" with lookahead to digits
-    clean = clean.replace(/\s*(?:đoạn|chương|ch\.?)\s*(?=\d+)/gi, ' ');
-    clean = clean.replace(/\s*(?:câu|verse|v\.?)\s*(?=\d+)/gi, ':');
+    // Normalize words like "đoạn", "chương", "câu" with strict boundary guards so abbreviations ending in "v"/"ch" (tv, cv, rev, 1v, 1ch) are never corrupted
+    clean = clean.replace(/(?<=\s)(?:đoạn|chương|ch\.?)\s*(?=\d+)/gi, ' ');
+    clean = clean.replace(/(?<=\d)\s+(?:câu|verse|v\.?)\s*(?=\d+)/gi, ':');
     // Normalize en-dash / em-dash ranges
     clean = clean.replace(/[–—]/g, '-');
     clean = clean.replace(/\s+/g, ' ').trim();
@@ -240,126 +420,15 @@ export class BibleEngine {
     const rawBookPart = match[1].trim();
     if (!rawBookPart) return null;
 
-    const bookPart = rawBookPart.toLowerCase().replace(/[-_\s\.]+/g, '');
     const num1 = parseInt(match[2], 10);
     const hasExplicitSecond = match[3] !== undefined;
     const num2 = hasExplicitSecond ? parseInt(match[3], 10) : null;
     const num3 = match[4] ? parseInt(match[4], 10) : null;
 
-    const normalize = (str) => (str || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/[-_\s\.]+/g, '')
-      .trim();
-
-    const bPartNorm = normalize(rawBookPart);
-    if (!bPartNorm) return null;
-
-    // Common Vietnamese & English compact aliases -> canonical USFM book ID
-    const BOOK_ALIASES = {
-      'sa': 'GEN', 'sang': 'GEN', 'sangthe': 'GEN', 'sangtheky': 'GEN', 'stk': 'GEN', 'gen': 'GEN',
-      'xu': 'EXO', 'xuat': 'EXO', 'xuatediptoky': 'EXO', 'xuatky': 'EXO', 'exo': 'EXO',
-      'le': 'LEV', 'levi': 'LEV', 'leviky': 'LEV', 'lev': 'LEV',
-      'dan': 'NUM', 'danso': 'NUM', 'dansoky': 'NUM', 'num': 'NUM',
-      'phu': 'DEU', 'phuc': 'DEU', 'phuctruyen': 'DEU', 'phuctruyenluatleky': 'DEU', 'deu': 'DEU', 'deut': 'DEU',
-      'gios': 'JOS', 'giosue': 'JOS', 'jos': 'JOS', 'josh': 'JOS',
-      'cacquanxet': 'JDG', 'quanxet': 'JDG', 'cax': 'JDG', 'jdg': 'JDG', 'judg': 'JDG',
-      'ru': 'RUT', 'ruto': 'RUT', 'rut': 'RUT', 'ruth': 'RUT',
-      '1sa': '1SA', '1sam': '1SA', '1samuen': '1SA', 'isa': 'ISA',
-      '2sa': '2SA', '2sam': '2SA', '2samuen': '2SA',
-      '1vua': '1KI', '1cacvua': '1KI', '1ki': '1KI', '1kgs': '1KI',
-      '2vua': '2KI', '2cacvua': '2KI', '2ki': '2KI', '2kgs': '2KI',
-      '1su': '1CH', '1suky': '1CH', '1ch': '1CH', '1chr': '1CH',
-      '2su': '2CH', '2suky': '2CH', '2ch': '2CH', '2chr': '2CH',
-      'exora': 'EZR', 'ezr': 'EZR', 'ezra': 'EZR',
-      'ne': 'NEH', 'nehemi': 'NEH', 'neh': 'NEH',
-      'ete': 'EST', 'exote': 'EST', 'est': 'EST', 'esth': 'EST',
-      'giop': 'JOB', 'job': 'JOB',
-      'thi': 'PSA', 'thithien': 'PSA', 'tv': 'PSA', 'thanhvinh': 'PSA', 'ps': 'PSA', 'psa': 'PSA', 'psalm': 'PSA', 'psalms': 'PSA',
-      'cham': 'PRO', 'chamngon': 'PRO', 'cn': 'PRO', 'pro': 'PRO', 'prov': 'PRO',
-      'truyen': 'ECC', 'truyendao': 'ECC', 'giangvien': 'ECC', 'ecc': 'ECC', 'eccl': 'ECC',
-      'nha': 'SNG', 'nhaca': 'SNG', 'sng': 'SNG', 'song': 'SNG',
-      'es': 'ISA', 'esai': 'ISA', 'is': 'ISA', 'isaiah': 'ISA',
-      'gie': 'JER', 'gieremi': 'JER', 'jer': 'JER',
-      'ca': 'LAM', 'cathom': 'LAM', 'ai': 'LAM', 'aica': 'LAM', 'lam': 'LAM',
-      'exe': 'EZK', 'exechien': 'EZK', 'ezk': 'EZK', 'ezek': 'EZK',
-      'da': 'DAN', 'danien': 'DAN', 'dn': 'DAN',
-      'ho': 'HOS', 'hose': 'HOS', 'hos': 'HOS',
-      'gioen': 'JOL', 'jol': 'JOL', 'joel': 'JOL',
-      'am': 'AMO', 'amot': 'AMO', 'amo': 'AMO', 'amos': 'AMO',
-      'ap': 'OBA', 'apdia': 'OBA', 'oba': 'OBA', 'obad': 'OBA',
-      'giona': 'JON', 'jon': 'JON', 'jonah': 'JON',
-      'mi': 'MIC', 'miche': 'MIC', 'mic': 'MIC',
-      'na': 'NAM', 'nahum': 'NAM', 'nam': 'NAM', 'nah': 'NAM',
-      'ha': 'HAB', 'habacuc': 'HAB', 'hab': 'HAB',
-      'so': 'ZEP', 'sophoni': 'ZEP', 'zep': 'ZEP', 'zeph': 'ZEP',
-      'ag': 'HAG', 'agai': 'HAG', 'hag': 'HAG',
-      'xa': 'ZEC', 'xachari': 'ZEC', 'zec': 'ZEC', 'zech': 'ZEC',
-      'mal': 'MAL', 'malachi': 'MAL',
-      'mat': 'MAT', 'mathio': 'MAT', 'mt': 'MAT', 'matt': 'MAT',
-      'mac': 'MRK', 'mc': 'MRK', 'mk': 'MRK', 'mrk': 'MRK', 'mark': 'MRK',
-      'lu': 'LUK', 'luca': 'LUK', 'lc': 'LUK', 'lk': 'LUK', 'luk': 'LUK', 'luke': 'LUK',
-      'gi': 'JHN', 'giang': 'JHN', 'ga': 'GAL', 'jn': 'JHN', 'jhn': 'JHN', 'john': 'JHN',
-      'cong': 'ACT', 'congvu': 'ACT', 'congvucacsudo': 'ACT', 'cv': 'ACT', 'act': 'ACT', 'acts': 'ACT',
-      'ro': 'ROM', 'roma': 'ROM', 'rm': 'ROM', 'rom': 'ROM',
-      '1co': '1CO', '1cor': '1CO', '1corinhto': '1CO', 'ico': '1CO',
-      '2co': '2CO', '2cor': '2CO', '2corinhto': '2CO', 'iico': '2CO',
-      'gal': 'GAL', 'galati': 'GAL',
-      'eph': 'EPH', 'epheso': 'EPH', 'ep': 'EPH',
-      'ph': 'PHP', 'phi': 'PHP', 'philip': 'PHP', 'php': 'PHP', 'phil': 'PHP',
-      'co': 'COL', 'colose': 'COL', 'col': 'COL',
-      '1th': '1TH', '1the': '1TH', '1thesalonica': '1TH', '1thess': '1TH',
-      '2th': '2TH', '2the': '2TH', '2thesalonica': '2TH', '2thess': '2TH',
-      '1ti': '1TI', '1tim': '1TI', '1timothe': '1TI',
-      '2ti': '2TI', '2tim': '2TI', '2timothe': '2TI',
-      'tit': 'TIT', 'titto': 'TIT', 'titus': 'TIT',
-      'phm': 'PHM', 'philemon': 'PHM', 'phlm': 'PHM',
-      'he': 'HEB', 'heb': 'HEB', 'heboro': 'HEB', 'dt': 'HEB',
-      'gia': 'JAS', 'giaco': 'JAS', 'gc': 'JAS', 'jas': 'JAS', 'james': 'JAS',
-      '1pe': '1PE', '1ph': '1PE', '1phiero': '1PE', '1pet': '1PE', '1pr': '1PE',
-      '2pe': '2PE', '2ph': '2PE', '2phiero': '2PE', '2pet': '2PE', '2pr': '2PE',
-      '1gi': '1JN', '1giang': '1JN', '1jn': '1JN', '1john': '1JN',
-      '2gi': '2JN', '2giang': '2JN', '2jn': '2JN', '2john': '2JN',
-      '3gi': '3JN', '3giang': '3JN', '3jn': '3JN', '3john': '3JN',
-      'giude': 'JUD', 'gd': 'JUD', 'jud': 'JUD', 'jude': 'JUD',
-      'kh': 'REV', 'khai': 'REV', 'khaihuyen': 'REV', 'rev': 'REV'
-    };
-
-    let book = null;
-    const aliasId = BOOK_ALIASES[bPartNorm];
-    if (aliasId) {
-      book = this.books.find(b => b.id === aliasId) || null;
-    }
-
-    // Priority 1: exact match on id, slug, Vietnamese name, HTTLVN name, or English name
-    if (!book) {
-      book = this.books.find(b => {
-        const nVi = (b.name_vi || '').toLowerCase().replace(/[-_\s\.]+/g, '');
-        const nHtt = (b.httlvn_name || '').toLowerCase().replace(/[-_\s\.]+/g, '');
-        const nEn = (b.name_en || '').toLowerCase().replace(/[-_\s\.]+/g, '');
-        const id = (b.id || '').toLowerCase();
-        const slug = (b.httlvn_slug || '').toLowerCase();
-        const nViNorm = normalize(b.name_vi);
-        const nHttNorm = normalize(b.httlvn_name);
-        return id === bookPart || slug === bookPart || nVi === bookPart || nHtt === bookPart || nEn === bookPart ||
-               nViNorm === bPartNorm || nHttNorm === bPartNorm;
-      }) || null;
-    }
-
-    // Priority 2: prefix match (min 2 chars to avoid single-letter false matches)
-    if (!book && bPartNorm.length >= 2) {
-      book = this.books.find(b => {
-        const nViNorm = normalize(b.name_vi);
-        const nEnNorm = normalize(b.name_en);
-        return nViNorm.startsWith(bPartNorm) || bPartNorm.startsWith(nViNorm) || nEnNorm.startsWith(bPartNorm);
-      }) || null;
-    }
-
+    const book = this.resolveBookByQuery(rawBookPart);
     if (!book) return null;
 
-    // Handle single-chapter books (e.g. "Giu-đe 3" or "Giu-đe 24-25" means chapter 1, verse 3)
+    // Handle single-chapter books (e.g. "Giu-đe 3" or "gd 3" means chapter 1, verse 3)
     const SINGLE_CHAPTER_BOOKS = new Set(['OBA', 'PHM', '2JN', '3JN', 'JUD']);
     let chapter = num1;
     let verseStart = hasExplicitSecond ? num2 : 1;
@@ -1878,27 +1947,21 @@ export class BibleEngine {
       });
     }
 
-    // 1b. Book Name Alone Matching (e.g. "Giang", "Ro-ma", "Khai Huyen", "Thi Thien", "Sang The Ky")
+    // 1b. Book Name & Abbreviation Alone Matching (e.g. "Giang", "stk", "tv", "cn", "mt", "cv", "rm", "1co", "1cr", "kh", "gd", "es", "gr")
     if (!coordMatched) {
-      const matchedBook = this.books.find(b =>
-        normalize(b.name_vi) === qNorm ||
-        b.name_vi.toLowerCase() === q ||
-        b.id.toLowerCase() === q ||
-        (b.httlvn_slug && b.httlvn_slug.toLowerCase() === qNorm) ||
-        (qNorm.length >= 3 && normalize(b.name_vi).startsWith(qNorm))
-      );
-      if (matchedBook) {
+      const matchedBooks = this.matchBooksByQuery(rawQ).slice(0, 4);
+      matchedBooks.forEach((matchedBook, idx) => {
         results.push({
           type: 'coordinate',
           badge: '📚 SÁCH',
           title: `${matchedBook.name_vi} (${matchedBook.testament === 'OT' ? 'Cựu Ước' : 'Tân Ước'})`,
-          subtitle: `Mở sách ${matchedBook.name_vi} (có ${matchedBook.chapters_count || 1} chương) - Nhấn Enter để đọc từ Đoạn 1`,
+          subtitle: `Mở sách ${matchedBook.name_vi} (${matchedBook.chapters_count || 1} chương) — Gõ thêm số đoạn:câu (vd: ${rawQ.trim()} 1:1) hoặc nhấn Enter đọc từ Đoạn 1`,
           book_id: matchedBook.id,
           chapter: 1,
           verse: 1,
-          priority: 2200
+          priority: 2200 - idx * 20
         });
-      }
+      });
     }
 
     // 2. AI Thematic & Story Recognition (Gợi ý AI thông minh)
