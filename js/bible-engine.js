@@ -54,17 +54,57 @@ export class BibleEngine {
     if (this._searchDataPromise) {
       return this._searchDataPromise;
     }
+    const normalizeCache = (str) => (str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+
     this._searchDataPromise = (async () => {
       try {
-        const [topicsRes, indexRes] = await Promise.all([
+        const [topicsRes, fullRes] = await Promise.all([
           fetch('data/ai-theological-topics.json'),
-          fetch('data/bible-search-index.json')
+          fetch('data/bible-full-index.json')
         ]);
         if (topicsRes.ok) {
           this.aiTopics = await topicsRes.json();
         }
-        if (indexRes.ok) {
-          this.searchIndex = await indexRes.json();
+        if (fullRes.ok) {
+          const fullData = await fullRes.json();
+          this.fullBibleIndex = fullData;
+          const booksMap = fullData.books || {};
+          const rawVerses = Array.isArray(fullData.verses) ? fullData.verses : [];
+          if (rawVerses.length > 0) {
+            this.searchIndex = rawVerses.map(item => {
+              const bId = item[0];
+              const ch = item[1];
+              const vNum = item[2];
+              const text = item[3] || '';
+              const bName = booksMap[bId] || bId;
+              return {
+                book_id: bId,
+                book_name: bName,
+                chapter: ch,
+                verse: vNum,
+                ref: `${bName} ${ch}:${vNum}`,
+                text: text,
+                _lower: text.toLowerCase(),
+                _norm: normalizeCache(text)
+              };
+            });
+          }
+        }
+        // Fallback sang chỉ mục rút gọn nếu bible-full-index.json không nạp được
+        if (!this.searchIndex || this.searchIndex.length === 0) {
+          const fallbackRes = await fetch('data/bible-search-index.json');
+          if (fallbackRes.ok) {
+            const arr = await fallbackRes.json();
+            this.searchIndex = (Array.isArray(arr) ? arr : []).map(v => ({
+              ...v,
+              _lower: (v.text || '').toLowerCase(),
+              _norm: normalizeCache(v.text || '')
+            }));
+          }
         }
         this.isSearchDataLoaded = true;
       } catch (e) {
@@ -1762,8 +1802,8 @@ export class BibleEngine {
       console.warn('Live HTTLVN search fetch failed, using local search index fallback:', e);
     }
 
-    // Local Search Index Fallback (Instant, 100% offline)
-    const localResults = this.searchScripture(cleanQ, [], { limit: 50 });
+    // Local Search Index Fallback (Instant, 100% offline across all 31,102 verses)
+    const localResults = this.searchScripture(cleanQ, [], { limit: 120, maxResults: 120 });
     const verseResults = localResults.filter(r => r.type === 'verse');
     let finalItems = verseResults.map((vr, idx) => ({
       index: idx + 1,
@@ -1864,20 +1904,57 @@ export class BibleEngine {
       'mười điều răn': ['luật pháp', 'hai bảng đá', 'chớ phạm tội', 'núi si-na-i'],
       'tình yêu thương': ['yêu thương', 'nhân từ', 'chẳng hề hư mất bao giờ'],
       'cứu rỗi': ['sự cứu', 'cứu chuộc', 'được cứu', 'sự sống đời đời'],
-      'sự sống lại': ['sống lại', 'phục sinh', 'la-xa-rơ', 'mộ trống']
+      'sự sống lại': ['sống lại', 'phục sinh', 'la-xa-rơ', 'mộ trống'],
+      // Nhóm danh từ vật dụng Kinh Thánh (đối chiếu từ vựng giữa BTT 1925 & CGKPV / KTHD / BDM)
+      'chum': ['ché', 'vò', 'bình nước', 'bình dầu', 'bầu'],
+      'ché': ['chum', 'vò', 'bình nước', 'bình dầu', 'bầu'],
+      'vò': ['chum', 'ché', 'bình nước', 'bình dầu', 'bầu'],
+      'ly': ['chén', 'cốc', 'bát'],
+      'chén': ['ly', 'cốc', 'bát'],
+      'cốc': ['chén', 'ly', 'bát'],
+      'bầu': ['vò', 'ché', 'chum', 'bình nước', 'bình dầu']
     };
 
-    // Collect all search terms (original + synonyms)
+    // Collect all search terms (original + exact-key synonyms to avoid noisy partial expansions on 2-letter words)
     const cleanSearchStr = rawQ.replace(/"/g, '').trim();
-    const searchTerms = new Set([cleanSearchStr.toLowerCase()]);
-    if (qNorm) searchTerms.add(normalize(cleanSearchStr));
+    const cleanLower = cleanSearchStr.toLowerCase();
+    const cleanNorm = normalize(cleanSearchStr);
+    const hasVietnameseDiacritics = cleanLower !== cleanNorm;
+
+    // Ranh giới từ Tiếng Việt chuẩn (tránh "vò" khớp nhầm "vợ"/"với"/"vô", "ly" khớp nhầm "lý"/"lấy")
+    const VN_CHAR_RE = /[a-z0-9\u00C0-\u024F\u1E00-\u1EFF]/i;
+    const containsWholePhrase = (haystack, needle) => {
+      if (!haystack || !needle) return false;
+      let startIdx = 0;
+      const nLen = needle.length;
+      while (true) {
+        const idx = haystack.indexOf(needle, startIdx);
+        if (idx === -1) return false;
+        const prevChar = idx > 0 ? haystack[idx - 1] : '';
+        const nextChar = (idx + nLen < haystack.length) ? haystack[idx + nLen] : '';
+        const leftOk = !prevChar || !VN_CHAR_RE.test(prevChar);
+        const rightOk = !nextChar || !VN_CHAR_RE.test(nextChar);
+        if (leftOk && rightOk) return true;
+        startIdx = idx + 1;
+      }
+    };
+
+    const synonymTerms = new Set();
+    const searchTerms = new Set([cleanLower]);
+    if (cleanNorm && !hasVietnameseDiacritics) searchTerms.add(cleanNorm);
 
     Object.keys(SYNONYM_MAP).forEach(k => {
+      const kLower = k.toLowerCase();
       const kNorm = normalize(k);
-      if (q.includes(k) || k.includes(q) || qNorm.includes(kNorm) || kNorm.includes(qNorm)) {
+      const isShortKey = kLower.length <= 4;
+      const matchedKey = isShortKey
+        ? (cleanLower === kLower || (!hasVietnameseDiacritics && cleanNorm === kNorm))
+        : (cleanLower === kLower || cleanLower.includes(kLower) || kLower.includes(cleanLower) || cleanNorm === kNorm);
+      if (matchedKey) {
         SYNONYM_MAP[k].forEach(syn => {
-          searchTerms.add(syn.toLowerCase());
-          searchTerms.add(normalize(syn));
+          const sLower = syn.toLowerCase();
+          synonymTerms.add(sLower);
+          searchTerms.add(sLower);
         });
       }
     });
@@ -1885,10 +1962,11 @@ export class BibleEngine {
     const highlightText = (text, termList) => {
       if (!text) return '';
       let highlighted = text;
-      termList.forEach(t => {
-        if (!t || t.length < 2) return;
+      const uniqueTerms = Array.from(new Set(termList)).filter(t => t && t.length >= 2);
+      uniqueTerms.sort((a, b) => b.length - a.length);
+      uniqueTerms.forEach(t => {
         const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(`(${esc})`, 'gi');
+        const re = new RegExp(`(?<![a-z0-9\\u00C0-\\u024F\\u1E00-\\u1EFF])(${esc})(?![a-z0-9\\u00C0-\\u024F\\u1E00-\\u1EFF])`, 'gi');
         highlighted = highlighted.replace(re, '<mark class="search-highlight">$1</mark>');
       });
       return highlighted;
@@ -2006,21 +2084,22 @@ export class BibleEngine {
       });
     }
 
-    // 3. Full-Text Scripture Verse Search (Toàn văn 66 Sách - Hỗ trợ chuẩn HTTLVN)
+    // 3. Full-Text Scripture Verse Search (Toàn văn 66 Sách / 31.102 câu — Khớp nguyên từ chuẩn tiếng Việt + sắp xếp trước khi cắt limit)
     if (this.searchIndex && this.searchIndex.length > 0) {
       const matchedVerses = [];
-      const termsArr = Array.from(searchTerms).filter(t => t.length >= 2);
+      const synArr = Array.from(synonymTerms).filter(t => t.length >= 2);
       const limit = options.limit || 100;
       const targetTestament = options.testament || 'all';
+      const OT_SET = new Set(['GEN', 'EXO', 'LEV', 'NUM', 'DEU', 'JOS', 'JDG', 'RUT', '1SA', '2SA', '1KI', '2KI', '1CH', '2CH', 'EZR', 'NEH', 'EST', 'JOB', 'PSA', 'PRO', 'ECC', 'SNG', 'ISA', 'JER', 'LAM', 'EZK', 'DAN', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL']);
 
       for (let i = 0; i < this.searchIndex.length; i++) {
         const v = this.searchIndex[i];
-        const vTextLower = v.text.toLowerCase();
-        const vTextNorm = normalize(v.text);
+        const vTextLower = v._lower || (v.text || '').toLowerCase();
+        const vTextNorm = v._norm || normalize(v.text || '');
 
         // Filter by Testament (Cựu Ước / Tân Ước)
         if (targetTestament !== 'all') {
-          const isOT = ['GEN', 'EXO', 'LEV', 'NUM', 'DEU', 'JOS', 'JDG', 'RUT', '1SA', '2SA', '1KI', '2KI', '1CH', '2CH', 'EZR', 'NEH', 'EST', 'JOB', 'PSA', 'PRO', 'ECC', 'SNG', 'ISA', 'JER', 'LAM', 'EZK', 'DAN', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL'].includes(v.book_id);
+          const isOT = OT_SET.has(v.book_id);
           if (targetTestament === 'OT' && !isOT) continue;
           if (targetTestament === 'NT' && isOT) continue;
         }
@@ -2028,40 +2107,58 @@ export class BibleEngine {
         // HTTLVN Exact Phrase Search with quotes ("...")
         if (hasQuotes) {
           const matchedAllQuotes = quoteMatches.every(qm => {
-            return vTextLower.includes(qm.toLowerCase()) || vTextNorm.includes(normalize(qm));
+            const qmLower = qm.toLowerCase();
+            const qmNorm = normalize(qm);
+            return containsWholePhrase(vTextLower, qmLower) || (qmLower === qmNorm && containsWholePhrase(vTextNorm, qmNorm));
           });
           if (!matchedAllQuotes) continue;
         }
 
         let vScore = 0;
         const matchedTokens = [];
+        let matchedViaSynonym = null;
+        let hasExactDirectMatch = false;
 
         if (hasQuotes) {
-          vScore += 120;
+          hasExactDirectMatch = true;
+          vScore += 220;
           quoteMatches.forEach(qm => matchedTokens.push(qm));
         } else {
-          // Direct query check
-          if (vTextLower.includes(cleanSearchStr.toLowerCase())) {
-            vScore += 80;
-            matchedTokens.push(cleanSearchStr);
-          } else if (vTextNorm.includes(normalize(cleanSearchStr))) {
-            vScore += 60;
+          // Cấp 1: Khớp CHÍNH XÁC DẤU + NGUYÊN TỪ (luôn cao hơn tuyệt đối mọi nhóm từ đồng nghĩa)
+          if (containsWholePhrase(vTextLower, cleanLower)) {
+            hasExactDirectMatch = true;
+            vScore += 260;
             matchedTokens.push(cleanSearchStr);
           }
 
-          // Synonym tokens check
-          termsArr.forEach(term => {
-            if (vTextLower.includes(term) || vTextNorm.includes(term)) {
-              vScore += 25;
-              matchedTokens.push(term);
+          // Cấp 2: Khớp từ đồng nghĩa vật dụng/bản dịch (VD: gõ "chum" ưu tiên ra ngay "ché" Giăng 2:6–7, "vò" 1 Vua 17:12 — cao hơn khớp mờ mất dấu "chùm"/"chụm")
+          if (synArr.length > 0) {
+            for (let s = 0; s < synArr.length; s++) {
+              const syn = synArr[s];
+              if (containsWholePhrase(vTextLower, syn)) {
+                const synBonus = vScore > 0 ? 25 : (185 - Math.min(s * 6, 30));
+                vScore += synBonus;
+                matchedTokens.push(syn);
+                if (!matchedViaSynonym) matchedViaSynonym = syn;
+              }
             }
-          });
+          }
+
+          // Cấp 3: Người dùng gõ KHÔNG DẤU (VD: "chen" -> "chén", "vo" -> "vò") — khớp nguyên từ không dấu
+          if (vScore === 0 && !hasVietnameseDiacritics && containsWholePhrase(vTextNorm, cleanNorm)) {
+            vScore += 110;
+            matchedTokens.push(cleanSearchStr);
+          } else if (vScore === 0 && cleanLower.length >= 4 && vTextLower.includes(cleanLower)) {
+            // Cấp 4: Cụm từ dài hơn 4 ký tự khớp một phần
+            vScore += 80;
+            matchedTokens.push(cleanSearchStr);
+          }
         }
 
         if (vScore > 0) {
           matchedVerses.push({
             type: 'verse',
-            badge: '📖 CÂU KINH THÁNH',
+            badge: matchedViaSynonym && !hasExactDirectMatch ? `📖 ĐỒNG NGHĨA (${matchedViaSynonym.toUpperCase()})` : '📖 CÂU KINH THÁNH',
             title: v.ref,
             subtitle: highlightText(v.text, matchedTokens),
             book_id: v.book_id,
@@ -2069,11 +2166,12 @@ export class BibleEngine {
             verse: v.verse,
             priority: 300 + vScore
           });
-          if (matchedVerses.length >= limit) break;
         }
       }
 
-      results.push(...matchedVerses);
+      // Sắp xếp toàn bộ câu khớp từ 66 sách theo độ chính xác (khớp đúng nguyên từ lên đầu) rồi mới cắt theo limit
+      matchedVerses.sort((a, b) => b.priority - a.priority);
+      results.push(...matchedVerses.slice(0, limit));
     }
 
     // 4. Search Metaphors from HermeneuticsEngine
@@ -2121,7 +2219,8 @@ export class BibleEngine {
     // Sort by priority descending
     results.sort((a, b) => (b.priority || 0) - (a.priority || 0));
 
-    return results.slice(0, 10);
+    const maxOut = options.maxResults || options.limit || 18;
+    return results.slice(0, maxOut);
   }
 }
 

@@ -8987,7 +8987,17 @@ class LogosApp {
           return;
         }
 
-        const results = bibleEngine.searchScripture(query, hermeneuticsEngine.metaphors);
+        // Nếu bộ chỉ mục toàn văn 31.102 câu chưa nạp xong, nạp ngay và tự động cập nhật lại danh sách kết quả
+        if (!bibleEngine.isSearchDataLoaded || !bibleEngine.searchIndex || bibleEngine.searchIndex.length === 0) {
+          const pendingQuery = query;
+          bibleEngine.loadSearchData().then(() => {
+            if (searchInput.value === pendingQuery && !searchDropdown.classList.contains('hidden')) {
+              searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          }).catch(() => {});
+        }
+
+        const results = bibleEngine.searchScripture(query, hermeneuticsEngine.metaphors, { limit: 15, maxResults: 18 });
 
         if (results.length === 0) {
           searchDropdown.innerHTML = `
