@@ -1,8 +1,10 @@
 /* ==========================================================================
-   LOGOS MULTIVERSE - VERSE SHARE ENGINE (v5.4.2)
+   LOGOS MULTIVERSE - VERSE SHARE ENGINE (v5.4.3)
    Chia sẻ câu Kinh Thánh bất kỳ (Văn bản trích dẫn + Deep Link chuẩn)
    ra đa nền tảng: Facebook, Zalo, Messenger, Telegram, Threads, X, WhatsApp,
    Email & Web Share API gốc trên điện thoại.
+   Hỗ trợ thanh nổi Chia Sẻ & Copy tức thì khi người dùng bôi đen bất kỳ
+   câu Kinh Thánh nào (luôn kèm đường link web ngay dưới câu chia sẻ).
    ========================================================================== */
 
 import { state, ALL_TRANSLATIONS } from './state.js';
@@ -74,7 +76,19 @@ export function formatVerseCitation({
 }
 
 /**
- * Định dạng trọn gói văn bản chia sẻ (trích dẫn + địa chỉ + link gốc).
+ * Làm sạch đoạn văn bản người dùng vừa bôi đen (bỏ số câu thừa ở đầu nếu kéo qua cột số).
+ */
+export function normalizeSelectedExcerpt(rawText = '') {
+  return String(rawText || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{2,}/g, '\n')
+    .replace(/^\d+\s+/, '')
+    .trim();
+}
+
+/**
+ * Định dạng trọn gói văn bản chia sẻ (trích dẫn + địa chỉ + link web ở ngay phía dưới).
  */
 export function formatSharePayload({
   bookName,
@@ -84,6 +98,7 @@ export function formatSharePayload({
   verseEnd = null,
   versionCode = 'BTT',
   verses = [],
+  customSelectedText = '',
   includeLink = true,
   baseUrl = null
 }) {
@@ -104,6 +119,7 @@ export function formatSharePayload({
     baseUrl
   });
 
+  const cleanSelected = normalizeSelectedExcerpt(customSelectedText);
   const cleanVerses = (Array.isArray(verses) ? verses : [])
     .map(item => ({
       verse_num: parseInt(item.verse_num, 10) || v1,
@@ -112,13 +128,19 @@ export function formatSharePayload({
     .filter(item => item.text.length > 0);
 
   let bodyQuote = '';
-  if (cleanVerses.length === 1) {
+  if (cleanSelected && v2 === v1) {
+    const alreadyQuoted = /^[“"«].*[”"»]$/.test(cleanSelected);
+    bodyQuote = alreadyQuoted ? cleanSelected : `“${cleanSelected}”`;
+  } else if (cleanVerses.length === 1) {
     const rawSingle = cleanVerses[0].text;
     const alreadyQuoted = /^[“"«].*[”"»]$/.test(rawSingle);
     bodyQuote = alreadyQuoted ? rawSingle : `“${rawSingle}”`;
   } else if (cleanVerses.length > 1) {
     const joined = cleanVerses.map(v => `${v.verse_num} ${v.text}`).join('\n');
     bodyQuote = joined;
+  } else if (cleanSelected) {
+    const alreadyQuoted = /^[“"«].*[”"»]$/.test(cleanSelected);
+    bodyQuote = alreadyQuoted ? cleanSelected : `“${cleanSelected}”`;
   } else {
     bodyQuote = `Đọc Lời Chúa tại ${citation}`;
   }
@@ -139,6 +161,7 @@ export function formatSharePayload({
 
 /**
  * Tạo danh sách URL chia sẻ chuẩn cho từng nền tảng mạng xã hội & nhắn tin.
+ * Mọi nền tảng đều nhận câu Kinh Thánh kèm đường link web ngay bên dưới.
  */
 export function buildPlatformShareUrls(payload, isMobile = false) {
   const text = payload?.text || '';
@@ -199,6 +222,9 @@ class VerseShareEngine {
   constructor() {
     this.initialized = false;
     this.onToast = null;
+    this.getPassageContext = null;
+    this.selectionTimer = null;
+    this.activeSelectionCtx = null;
     this.session = {
       bookId: 'JHN',
       bookName: 'Giăng',
@@ -208,16 +234,19 @@ class VerseShareEngine {
       maxVerse: 36,
       versionCode: 'BTT',
       includeLink: true,
+      customSelectedText: '',
       fallbackText: '',
       passage: null
     };
   }
 
-  init({ onToast = null } = {}) {
+  init({ onToast = null, getPassageContext = null } = {}) {
     this.onToast = typeof onToast === 'function' ? onToast : null;
+    this.getPassageContext = typeof getPassageContext === 'function' ? getPassageContext : null;
     if (this.initialized) return;
     this.initialized = true;
     this.bindModalEvents();
+    this.bindSelectionToolbarEvents();
   }
 
   notify(message, type = 'success') {
@@ -231,6 +260,301 @@ class VerseShareEngine {
     return window.innerWidth <= 991 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
   }
 
+  getActivePassageContext() {
+    if (this.getPassageContext) {
+      const ctx = this.getPassageContext();
+      if (ctx) return ctx;
+    }
+    return {
+      bookId: state.currentBook || 'JHN',
+      chapter: state.currentChapter || 1,
+      verseStart: state.currentVerse || 1,
+      versionCode: state.primaryVersion || 'BTT'
+    };
+  }
+
+  /**
+   * Phát hiện ngữ cảnh câu Kinh Thánh khi người dùng bôi đen văn bản trên trang.
+   */
+  extractSelectionContext() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+
+    const rawSelected = sel.toString().trim();
+    if (rawSelected.length < 2) return null;
+
+    const range = sel.getRangeAt(0);
+    const getEl = (node) => (node && node.nodeType === 1 ? node : node?.parentElement || null);
+    const startEl = getEl(range.startContainer);
+    const endEl = getEl(range.endContainer);
+    const commonEl = getEl(range.commonAncestorContainer);
+    if (!startEl || !endEl) return null;
+
+    // Không bật thanh bôi đen bên trong các ô nhập liệu hoặc bên trong chính hộp thoại chia sẻ
+    if (
+      startEl.closest('input, textarea, select, [contenteditable="true"], #verse-share-modal, #verse-selection-toolbar') ||
+      endEl.closest('input, textarea, select, [contenteditable="true"], #verse-share-modal, #verse-selection-toolbar')
+    ) {
+      return null;
+    }
+
+    const baseCtx = this.getActivePassageContext();
+    let bookId = baseCtx.bookId || state.currentBook || 'JHN';
+    let chapter = parseInt(baseCtx.chapter || state.currentChapter, 10) || 1;
+    let verseStart = parseInt(baseCtx.verseStart || state.currentVerse, 10) || 1;
+    let verseEnd = verseStart;
+    let versionCode = baseCtx.versionCode || state.primaryVersion || 'BTT';
+    let matched = false;
+
+    // 1. Màn hình đọc chính (#focus-reader hoặc #portal-reader-chapter-container): .verse-item
+    const startVerseItem = startEl.closest('.verse-item');
+    const endVerseItem = endEl.closest('.verse-item');
+    if (startVerseItem || endVerseItem) {
+      matched = true;
+      const v1 = parseInt((startVerseItem || endVerseItem)?.dataset?.verse, 10) || verseStart;
+      const v2 = parseInt((endVerseItem || startVerseItem)?.dataset?.verse, 10) || v1;
+      verseStart = Math.min(v1, v2);
+      verseEnd = Math.min(verseStart + MAX_SHARE_VERSE_SPAN - 1, Math.max(v1, v2));
+      const shareBtn = (startVerseItem || endVerseItem)?.querySelector('.verse-share-inline-btn');
+      if (shareBtn?.dataset?.book) bookId = shareBtn.dataset.book;
+      if (shareBtn?.dataset?.ch) chapter = parseInt(shareBtn.dataset.ch, 10) || chapter;
+      const textSpan = (startVerseItem || endVerseItem)?.querySelector('.verse-text');
+      if (textSpan?.dataset?.versionCode) versionCode = textSpan.dataset.versionCode;
+    }
+
+    // 2. Chế độ đối chiếu trực tiếp: .verse-compare-card / .compare-trans-row
+    if (!matched) {
+      const startCompare = startEl.closest('.verse-compare-card');
+      const endCompare = endEl.closest('.verse-compare-card');
+      if (startCompare || endCompare) {
+        matched = true;
+        const v1 = parseInt((startCompare || endCompare)?.dataset?.verse, 10) || verseStart;
+        const v2 = parseInt((endCompare || startCompare)?.dataset?.verse, 10) || v1;
+        verseStart = Math.min(v1, v2);
+        verseEnd = Math.min(verseStart + MAX_SHARE_VERSE_SPAN - 1, Math.max(v1, v2));
+        const row = startEl.closest('.compare-trans-row') || endEl.closest('.compare-trans-row');
+        if (row?.dataset?.vid) versionCode = row.dataset.vid;
+      }
+    }
+
+    // 3. Thẻ bản dịch trong bảng Đối Chiếu (#drawer-body .parallel-verse-card)
+    if (!matched) {
+      const parallelCard = startEl.closest('.parallel-verse-card') || endEl.closest('.parallel-verse-card');
+      if (parallelCard) {
+        matched = true;
+        verseStart = state.currentVerse || verseStart;
+        verseEnd = verseStart;
+        if (parallelCard.dataset?.version && parallelCard.dataset.version !== 'INTERLINEAR') {
+          versionCode = parallelCard.dataset.version;
+        }
+      }
+    }
+
+    // 4. Cửa sổ đọc Popout (#popout-reader-body .popout-verse-item)
+    if (!matched) {
+      const startPop = startEl.closest('.popout-verse-item');
+      const endPop = endEl.closest('.popout-verse-item');
+      if (startPop || endPop) {
+        matched = true;
+        const popModal = document.getElementById('popout-reader-modal');
+        if (popModal?.dataset?.currentBook) bookId = popModal.dataset.currentBook;
+        if (popModal?.dataset?.currentChapter) chapter = parseInt(popModal.dataset.currentChapter, 10) || chapter;
+        if (popModal?.dataset?.currentVersion && popModal.dataset.currentVersion !== 'INTERLINEAR') {
+          versionCode = popModal.dataset.currentVersion;
+        }
+        const v1 = parseInt((startPop || endPop)?.dataset?.verse, 10) || verseStart;
+        const v2 = parseInt((endPop || startPop)?.dataset?.verse, 10) || v1;
+        verseStart = Math.min(v1, v2);
+        verseEnd = Math.min(verseStart + MAX_SHARE_VERSE_SPAN - 1, Math.max(v1, v2));
+      }
+    }
+
+    // 5. Câu Gốc Hôm Nay trên Cổng Tĩnh Nguyện (#portal-devotion-verse-box)
+    if (!matched) {
+      const devotionBox = startEl.closest('#portal-devotion-verse-box') || endEl.closest('#portal-devotion-verse-box') || commonEl?.closest?.('#portal-devotion-verse-box');
+      if (devotionBox) {
+        matched = true;
+        const refLink = devotionBox.querySelector('.devotion-ref-tag');
+        if (refLink?.dataset?.book) bookId = refLink.dataset.book;
+        if (refLink?.dataset?.ch) chapter = parseInt(refLink.dataset.ch, 10) || chapter;
+        if (refLink?.dataset?.v) {
+          verseStart = parseInt(refLink.dataset.v, 10) || verseStart;
+          verseEnd = verseStart;
+        }
+      }
+    }
+
+    if (!matched) return null;
+
+    const rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return null;
+
+    const bookObj = bibleEngine.getBookById(bookId);
+    const cleanedExcerpt = normalizeSelectedExcerpt(rawSelected);
+    if (!cleanedExcerpt) return null;
+
+    return {
+      bookId: String(bookId).toUpperCase(),
+      bookName: bookObj ? bookObj.name_vi : String(bookId).toUpperCase(),
+      chapter,
+      verseStart,
+      verseEnd,
+      versionCode: String(versionCode || 'BTT').toUpperCase(),
+      selectedText: cleanedExcerpt,
+      rect
+    };
+  }
+
+  showSelectionToolbar(ctx) {
+    const bar = document.getElementById('verse-selection-toolbar');
+    if (!bar || !ctx || !ctx.rect) return;
+
+    this.activeSelectionCtx = ctx;
+    const refTag = document.getElementById('vst-ref-label');
+    if (refTag) {
+      const vPart = ctx.verseEnd > ctx.verseStart ? `${ctx.verseStart}–${ctx.verseEnd}` : `${ctx.verseStart}`;
+      refTag.textContent = `${ctx.bookName} ${ctx.chapter}:${vPart}`;
+    }
+
+    bar.classList.remove('hidden');
+
+    // Tính vị trí nổi ngay phía trên đoạn bôi đen (lật xuống dưới nếu sát mép trên)
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const barW = bar.offsetWidth || 220;
+    const barH = bar.offsetHeight || 40;
+    const margin = 10;
+
+    let left = Math.round(ctx.rect.left + ctx.rect.width / 2 - barW / 2);
+    if (left < margin) left = margin;
+    if (left + barW > vw - margin) left = vw - barW - margin;
+
+    let top = Math.round(ctx.rect.top - barH - 10);
+    let flipped = false;
+    if (top < 58) {
+      top = Math.round(ctx.rect.bottom + 10);
+      flipped = true;
+    }
+    if (top + barH > vh - margin) {
+      top = Math.max(margin, vh - barH - margin);
+    }
+
+    bar.style.left = `${left}px`;
+    bar.style.top = `${top}px`;
+    bar.classList.toggle('vst-flipped', flipped);
+  }
+
+  hideSelectionToolbar() {
+    const bar = document.getElementById('verse-selection-toolbar');
+    if (bar) bar.classList.add('hidden');
+    this.activeSelectionCtx = null;
+  }
+
+  scheduleSelectionCheck(delayMs = 80) {
+    clearTimeout(this.selectionTimer);
+    this.selectionTimer = setTimeout(() => {
+      const ctx = this.extractSelectionContext();
+      if (ctx) {
+        this.showSelectionToolbar(ctx);
+      } else {
+        this.hideSelectionToolbar();
+      }
+    }, delayMs);
+  }
+
+  bindSelectionToolbarEvents() {
+    if (typeof document === 'undefined') return;
+    const bar = document.getElementById('verse-selection-toolbar');
+    if (!bar) return;
+
+    // Giữ nguyên vùng bôi đen khi người dùng bấm nút trên thanh nổi
+    bar.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    bar.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+
+    // Nút Copy tức thì: chép đoạn bôi đen + địa chỉ + link web ở ngay bên dưới
+    document.getElementById('vst-copy-btn')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ctx = this.activeSelectionCtx || this.extractSelectionContext();
+      if (!ctx) return;
+
+      const payload = formatSharePayload({
+        bookName: ctx.bookName,
+        bookId: ctx.bookId,
+        chapter: ctx.chapter,
+        verseStart: ctx.verseStart,
+        verseEnd: ctx.verseEnd,
+        versionCode: ctx.versionCode,
+        customSelectedText: ctx.selectedText,
+        includeLink: true
+      });
+      const ok = await copyTextSafe(payload.text);
+      this.notify(
+        ok ? `Đã sao chép ${payload.citation} kèm link web!` : 'Không thể truy cập bộ nhớ tạm.',
+        ok ? 'success' : 'warning'
+      );
+      this.hideSelectionToolbar();
+      try { window.getSelection()?.removeAllRanges(); } catch (err) {}
+    });
+
+    // Nút Chia Sẻ: mở hộp thoại chọn nền tảng kèm sẵn câu bôi đen + link web ở dưới
+    document.getElementById('vst-share-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ctx = this.activeSelectionCtx || this.extractSelectionContext();
+      if (!ctx) return;
+      this.hideSelectionToolbar();
+      this.openShareModal({
+        bookId: ctx.bookId,
+        chapter: ctx.chapter,
+        verseStart: ctx.verseStart,
+        verseEnd: ctx.verseEnd,
+        versionCode: ctx.versionCode,
+        selectedText: ctx.selectedText,
+        fallbackText: ctx.selectedText
+      });
+    });
+
+    // Theo dõi bôi đen trên cả chuột (Desktop), cảm ứng (Mobile) và bàn phím
+    document.addEventListener('mouseup', (e) => {
+      if (e.target?.closest?.('#verse-selection-toolbar')) return;
+      this.scheduleSelectionCheck(30);
+    });
+    document.addEventListener('touchend', (e) => {
+      if (e.target?.closest?.('#verse-selection-toolbar')) return;
+      this.scheduleSelectionCheck(160);
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'Escape') {
+        this.hideSelectionToolbar();
+        return;
+      }
+      if (e.shiftKey || e.key.startsWith('Arrow')) {
+        this.scheduleSelectionCheck(60);
+      }
+    });
+    document.addEventListener('selectionchange', () => {
+      this.scheduleSelectionCheck(140);
+    });
+
+    // Ẩn thanh nổi khi cuộn trang hoặc nhấp ra ngoài
+    window.addEventListener('scroll', () => {
+      if (this.activeSelectionCtx) this.hideSelectionToolbar();
+    }, { passive: true });
+    document.addEventListener('mousedown', (e) => {
+      if (!e.target?.closest?.('#verse-selection-toolbar')) {
+        const sel = window.getSelection?.();
+        if (!sel || sel.isCollapsed) this.hideSelectionToolbar();
+      }
+    });
+  }
+
   /**
    * Mở hộp thoại chia sẻ cho bất kỳ câu / dải câu Kinh Thánh nào.
    */
@@ -240,10 +564,13 @@ class VerseShareEngine {
     verseStart = 1,
     verseEnd = null,
     versionCode = null,
+    selectedText = '',
     fallbackText = ''
   } = {}) {
     const modal = document.getElementById('verse-share-modal');
     if (!modal) return;
+
+    this.hideSelectionToolbar();
 
     const targetBook = String(bookId || state.currentBook || 'JHN').toUpperCase();
     const targetCh = Math.max(1, parseInt(chapter, 10) || state.currentChapter || 1);
@@ -264,7 +591,8 @@ class VerseShareEngine {
       maxVerse: Math.max(vEnd, 1),
       versionCode: targetVer,
       includeLink: true,
-      fallbackText: String(fallbackText || '').trim(),
+      customSelectedText: vEnd === vStart ? normalizeSelectedExcerpt(selectedText) : '',
+      fallbackText: String(fallbackText || selectedText || '').trim(),
       passage: null
     };
 
@@ -369,6 +697,7 @@ class VerseShareEngine {
       verseEnd: this.session.verseEnd,
       versionCode: this.session.versionCode,
       verses,
+      customSelectedText: this.session.customSelectedText,
       includeLink: this.session.includeLink
     });
   }
@@ -412,26 +741,25 @@ class VerseShareEngine {
     if (platform === 'native') {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         try {
+          // Truyền payload.text (đã gồm câu Kinh Thánh + link web ngay bên dưới) để mọi app (Zalo, Messenger, SMS...) đều hiển thị trọn vẹn cả câu và link
           await navigator.share({
             title: payload.title,
-            text: payload.quoteOnly,
-            url: payload.includeLink ? payload.url : undefined
+            text: payload.text
           });
           this.notify(`Đã chia sẻ ${payload.citation}!`, 'success');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          // Fallback to clipboard if native share fails
         }
       }
       const copied = await copyTextSafe(payload.text);
-      this.notify(copied ? `Đã sao chép ${payload.citation} để bạn dán chia sẻ!` : 'Không thể sao chép tự động.', copied ? 'success' : 'warning');
+      this.notify(copied ? `Đã sao chép ${payload.citation} kèm link để bạn dán chia sẻ!` : 'Không thể sao chép tự động.', copied ? 'success' : 'warning');
       return;
     }
 
     if (platform === 'copy_all') {
       const ok = await copyTextSafe(payload.text);
-      this.notify(ok ? `Đã sao chép ${payload.citation}${payload.includeLink ? ' kèm link' : ''}!` : 'Không thể truy cập bộ nhớ tạm.', ok ? 'success' : 'warning');
+      this.notify(ok ? `Đã sao chép ${payload.citation}${payload.includeLink ? ' kèm link web' : ''}!` : 'Không thể truy cập bộ nhớ tạm.', ok ? 'success' : 'warning');
       return;
     }
 
@@ -447,8 +775,8 @@ class VerseShareEngine {
       return;
     }
 
-    // Với Zalo, Messenger và Facebook: luôn tự động sao chép sẵn văn bản vào clipboard
-    // để người dùng có thể Dán (Ctrl+V / Giữ chọn Dán) tức thì vì các nền tảng này hạn chế nhận text từ URL.
+    // Với Zalo, Messenger và Facebook: luôn tự động sao chép sẵn văn bản + link web vào clipboard
+    // để người dùng dán (Ctrl+V / Giữ chọn Dán) là có ngay câu Kinh Thánh + link web bên dưới.
     if (platform === 'zalo' || platform === 'messenger' || platform === 'facebook') {
       await copyTextSafe(payload.text);
     }
@@ -464,13 +792,13 @@ class VerseShareEngine {
     }
 
     const hints = {
-      facebook: `Đã mở Facebook & chép sẵn ${payload.citation} (nếu cần, bấm Dán vào bài viết).`,
-      zalo: `Đã chép sẵn ${payload.citation} & mở Zalo — chỉ cần Dán vào khung chat để gửi!`,
-      messenger: `Đã chép sẵn ${payload.citation} & mở Messenger — chỉ cần Dán vào cuộc trò chuyện!`,
-      telegram: `Đang mở Telegram chia sẻ ${payload.citation}...`,
-      threads: `Đang mở Threads chia sẻ ${payload.citation}...`,
-      x: `Đang mở X (Twitter) chia sẻ ${payload.citation}...`,
-      whatsapp: `Đang mở WhatsApp chia sẻ ${payload.citation}...`
+      facebook: `Đã mở Facebook & chép sẵn ${payload.citation} kèm link web (bấm Dán vào bài viết nếu cần).`,
+      zalo: `Đã chép sẵn ${payload.citation} kèm link web & mở Zalo — chỉ cần Dán để gửi!`,
+      messenger: `Đã chép sẵn ${payload.citation} kèm link web & mở Messenger — chỉ cần Dán để gửi!`,
+      telegram: `Đang mở Telegram chia sẻ ${payload.citation} kèm link web...`,
+      threads: `Đang mở Threads chia sẻ ${payload.citation} kèm link web...`,
+      x: `Đang mở X (Twitter) chia sẻ ${payload.citation} kèm link web...`,
+      whatsapp: `Đang mở WhatsApp chia sẻ ${payload.citation} kèm link web...`
     };
     this.notify(hints[platform] || `Đang chia sẻ ${payload.citation}...`, 'success');
   }
@@ -490,10 +818,11 @@ class VerseShareEngine {
       btn.addEventListener('click', () => this.closeShareModal());
     });
 
-    // Nút giảm / tăng dải câu
+    // Nút giảm / tăng dải câu (khi đổi phạm vi sẽ chuyển sang toàn văn các câu trong phạm vi)
     document.getElementById('verse-share-range-dec')?.addEventListener('click', () => {
       if (this.session.verseEnd > this.session.verseStart) {
         this.session.verseEnd -= 1;
+        this.session.customSelectedText = '';
         this.renderPreview();
       }
     });
@@ -502,6 +831,7 @@ class VerseShareEngine {
       const maxAllowedEnd = Math.min(this.session.maxVerse, this.session.verseStart + MAX_SHARE_VERSE_SPAN - 1);
       if (this.session.verseEnd < maxAllowedEnd) {
         this.session.verseEnd += 1;
+        this.session.customSelectedText = '';
         this.renderPreview();
       }
     });
@@ -509,6 +839,7 @@ class VerseShareEngine {
     // Đổi bản dịch ngay trong hộp thoại chia sẻ
     document.getElementById('verse-share-version-select')?.addEventListener('change', async (e) => {
       this.session.versionCode = e.target.value || 'BTT';
+      this.session.customSelectedText = '';
       await this.loadSessionPassageAndRender();
     });
 

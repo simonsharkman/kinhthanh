@@ -217,12 +217,12 @@
   <link rel="preload" href="css/design-tokens.css?v=5.4.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" href="css/layout.css?v=5.4.1" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="css/components.css?v=5.4.2" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="css/components.css?v=5.4.3" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/design-tokens.css?v=5.4.0">
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
     <link rel="stylesheet" href="css/layout.css?v=5.4.1">
-    <link rel="stylesheet" href="css/components.css?v=5.4.2">
+    <link rel="stylesheet" href="css/components.css?v=5.4.3">
   </noscript>
 </head>
 <body>
@@ -2606,6 +2606,18 @@
     </div>
   </div>
 
+  <!-- Thanh Nổi Bôi Đen Câu Kinh Thánh (Floating Selection Copy & Share Toolbar) -->
+  <div id="verse-selection-toolbar" class="verse-selection-toolbar hidden" role="toolbar" aria-label="Chia sẻ hoặc sao chép đoạn Kinh Thánh vừa chọn">
+    <span id="vst-ref-label" class="vst-ref-label">Giăng 3:16</span>
+    <span class="vst-divider" aria-hidden="true"></span>
+    <button type="button" id="vst-share-btn" class="vst-btn vst-btn-share" title="Chia sẻ đoạn Kinh Thánh kèm link web">
+      <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+    </button>
+    <button type="button" id="vst-copy-btn" class="vst-btn vst-btn-copy" title="Sao chép đoạn Kinh Thánh kèm link web">
+      <i class="fa-regular fa-copy"></i> Copy
+    </button>
+  </div>
+
   <!-- Modal 10: Chia Sẻ Câu Kinh Thánh Đa Nền Tảng (Verse Share Studio - Lightweight Text + Deep Link) -->
   <div id="verse-share-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="verse-share-modal-title">
     <div class="modal-card verse-share-modal-card animate-scale-up">
@@ -2750,10 +2762,10 @@
       "./js/portal-data.js": "./js/portal-data.js?v=4.8.0",
       "./js/reftagger-engine.js": "./js/reftagger-engine.js?v=5.4.2",
       "./js/soulful-tts-engine.js": "./js/soulful-tts-engine.js?v=4.8.0",
-      "./js/verse-share.js": "./js/verse-share.js?v=5.4.2"
+      "./js/verse-share.js": "./js/verse-share.js?v=5.4.3"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.2"></script>
+  <script type="module" src="js/app.js?v=5.4.3"></script>
 </body>
 </html>

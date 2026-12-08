@@ -170,3 +170,60 @@ def test_verse_share_node_runtime_payload_and_urls():
     assert d_urls["x"].startswith("https://twitter.com/intent/tweet?text=")
     assert d_urls["whatsapp"].startswith("https://wa.me/?text=")
     assert d_urls["email"].startswith("mailto:?subject=")
+
+
+def test_text_selection_floating_toolbar_and_link_below_verse():
+    """Verify v5.4.3 floating selection Copy & Share toolbar, click guards, and web link directly below highlighted verse."""
+    html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+    assert 'id="verse-selection-toolbar"' in html
+    assert 'id="vst-share-btn"' in html
+    assert 'id="vst-copy-btn"' in html
+    assert 'id="vst-ref-label"' in html
+
+    comp_css = (ROOT_DIR / "css" / "components.css").read_text(encoding="utf-8")
+    assert ".verse-selection-toolbar" in comp_css
+    assert ".vst-btn-share" in comp_css
+    assert ".vst-btn-copy" in comp_css
+
+    app_js = (ROOT_DIR / "js" / "app.js").read_text(encoding="utf-8")
+    assert "window.getSelection" in app_js
+    assert "getPassageContext" in app_js
+
+    share_js = (ROOT_DIR / "js" / "verse-share.js").read_text(encoding="utf-8")
+    assert "bindSelectionToolbarEvents" in share_js
+    assert "extractSelectionContext" in share_js
+    assert "showSelectionToolbar" in share_js
+
+    # Node.js runtime verification for highlighted excerpt + link positioned directly below verse
+    node_script = """
+    import('./js/verse-share.js').then(mod => {
+      const highlighted = mod.formatSharePayload({
+        bookName: 'Giăng',
+        bookId: 'JHN',
+        chapter: 3,
+        verseStart: 16,
+        verseEnd: 16,
+        versionCode: 'BTT',
+        customSelectedText: '16   Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Ngài',
+        includeLink: true
+      });
+      console.log(JSON.stringify(highlighted));
+    }).catch(err => {
+      console.error(err);
+      process.exit(1);
+    });
+    """
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        cwd=str(ROOT_DIR),
+        capture_output=True,
+        text=True,
+        encoding="utf-8"
+    )
+    assert res.returncode == 0, f"Node runtime error: {res.stderr}"
+    h = json.loads(res.stdout.strip())
+    lines = h["text"].splitlines()
+    assert lines[0] == "“Vì Đức Chúa Trời yêu thương thế gian, đến nỗi đã ban Con một của Ngài”"
+    assert lines[1] == "— Giăng 3:16 (BTT)"
+    assert lines[2] == "https://kinhthanhlogos.vercel.app/#bible/JHN/3/16?v=BTT"
+

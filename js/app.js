@@ -85,7 +85,13 @@ class LogosApp {
     this.bindEvents();
     this.initMobileResponsiveUX();
     verseShareEngine.init({
-      onToast: (msg, type) => this.showToast(msg, type)
+      onToast: (msg, type) => this.showToast(msg, type),
+      getPassageContext: () => ({
+        bookId: this.currentPassageData?.book_id || state.currentBook,
+        chapter: this.currentPassageData?.chapter_num || state.currentChapter,
+        verseStart: state.currentVerse || 1,
+        versionCode: state.primaryVersion || 'BTT'
+      })
     });
 
     try {
@@ -722,6 +728,8 @@ class LogosApp {
     readerContainer.querySelectorAll('.verse-item').forEach(el => {
       el.addEventListener('click', (e) => {
         if (e.target.closest('.verse-share-inline-btn') || e.target.closest('.btn-admin-edit-verse')) return;
+        // Bảo vệ thao tác bôi đen chữ: không kích hoạt chọn câu/nhảy audio khi người dùng vừa kéo bôi đen văn bản
+        if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
         const verseNum = el.dataset.verse;
         state.selectVerse(verseNum, true);
 
@@ -747,6 +755,7 @@ class LogosApp {
     // Gắn sự kiện click cho thẻ đối chiếu trong chế độ đối chiếu trực tiếp
     readerContainer.querySelectorAll('.verse-compare-card').forEach(card => {
       card.addEventListener('click', (e) => {
+        if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
         if (!e.target.closest('.compare-quick-drawer-btn') && !e.target.closest('.compare-share-btn')) {
           const verseNum = card.dataset.verse;
           state.selectVerse(verseNum, true);
@@ -1003,6 +1012,7 @@ class LogosApp {
         // Gắn sự kiện mở cửa sổ đọc độc lập khi nhấp vào thẻ bản dịch hoặc nút mở
         drawerBody.querySelectorAll('.parallel-verse-card.clickable-popout-card').forEach(card => {
           card.addEventListener('click', () => {
+            if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
             const vId = card.dataset.version;
             this.openPopoutReader(currentBookId, currentChapterNum, vId, state.currentVerse);
           });
