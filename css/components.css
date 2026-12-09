@@ -6053,6 +6053,19 @@
   color: #fca5a5;
 }
 
+.portal-subnav-btn.nav-btn-library {
+  color: #fde68a;
+  text-decoration: none;
+  border-color: rgba(253, 230, 138, 0.28);
+  background: rgba(253, 230, 138, 0.08);
+}
+
+.portal-subnav-btn.nav-btn-library:hover {
+  color: #111827;
+  background: #f5d162;
+  border-color: #f5d162;
+}
+
 .portal-subnav-btn.nav-btn-donate:hover {
   color: #fff;
   background: rgba(239, 68, 68, 0.25);

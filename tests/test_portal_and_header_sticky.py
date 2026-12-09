@@ -158,7 +158,8 @@ def test_nav_tabs_moved_to_subnav_and_clean_header():
     # 3. Navigation links are located in site-subnav-bar
     subnav_start = html.find('id="site-subnav-bar"')
     assert subnav_start != -1
-    subnav_section = html[subnav_start:subnav_start + 1800]
+    subnav_end = html.find('</nav>', subnav_start)
+    subnav_section = html[subnav_start:subnav_end]
 
     assert 'data-view="portal"' in subnav_section
     assert 'data-view="bible"' in subnav_section
@@ -166,6 +167,7 @@ def test_nav_tabs_moved_to_subnav_and_clean_header():
     assert 'data-view="blog"' in subnav_section
     assert 'data-view="community"' in subnav_section
     assert 'data-view="media"' in subnav_section
+    assert 'https://thuviencodoclogos.vercel.app' in subnav_section
     assert 'data-view="donate"' in subnav_section
     assert 'id="site-subnav-search"' in subnav_section
 
