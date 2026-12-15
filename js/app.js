@@ -3025,7 +3025,7 @@ class LogosApp {
       this.switchPortalTab('reader');
       const portalReader = document.getElementById('portal-reader-chapter-container');
       if (portalReader && !portalReader.innerHTML.trim()) {
-        this.loadPassage(state.currentBook, state.currentChapter);
+        this.renderChapter(state.currentBook, state.currentChapter);
       }
     });
 
@@ -6473,11 +6473,11 @@ class LogosApp {
 
   renderPortalView() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    const portalReaderPane = document.getElementById('portal-tab-reader');
-    const isReaderTabVisible = portalReaderPane && !portalReaderPane.classList.contains('hidden') && portalReaderPane.classList.contains('active');
+    const portalReaderPane = document.getElementById('portal-tab-reader-panel');
+    const isReaderTabVisible = portalReaderPane && !portalReaderPane.classList.contains('hidden');
     const portalReader = document.getElementById('portal-reader-chapter-container');
     if (isReaderTabVisible && portalReader && (!portalReader.innerHTML.trim() || portalReader.innerHTML.includes('fa-spinner'))) {
-      this.loadPassage(state.currentBook, state.currentChapter);
+      this.renderChapter(state.currentBook, state.currentChapter);
     }
   }
 
@@ -8892,10 +8892,26 @@ class LogosApp {
     const searchInput = document.getElementById('omni-search-input');
     const searchDropdown = document.getElementById('search-dropdown');
     if (searchInput && searchDropdown) {
+      const escapeAttr = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
 
+      let isPointerDownInDropdown = false;
+      searchDropdown.addEventListener('pointerdown', () => {
+        isPointerDownInDropdown = true;
+      });
+      window.addEventListener('pointerup', () => {
+        setTimeout(() => { isPointerDownInDropdown = false; }, 0);
+      });
+      window.addEventListener('pointercancel', () => {
+        isPointerDownInDropdown = false;
+      });
 
       const renderDefaultSuggestions = () => {
-        let html = `
+        searchDropdown.dataset.directQuery = '';
+        const html = `
           <div style="padding: 0.85rem 1rem 0.65rem 1rem; border-bottom: 1px solid var(--border-subtle); background: rgba(212, 175, 55, 0.04);">
             <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--accent-gold); letter-spacing: 0.06em; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.35rem;">
               <i class="fa-solid fa-compass"></i> GỢI Ý ĐỊA CHỈ & PHÂN ĐOẠN PHỔ BIẾN
@@ -8915,33 +8931,191 @@ class LogosApp {
         `;
         searchDropdown.innerHTML = html;
         searchDropdown.classList.remove('hidden');
-
-        searchDropdown.querySelectorAll('.quick-suggest-chip').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            const b = btn.dataset.book;
-            const c = parseInt(btn.dataset.ch, 10);
-            const v = parseInt(btn.dataset.v, 10) || 1;
-            this.navigateToPassage(b, c, v);
-            searchDropdown.classList.add('hidden');
-            searchInput.value = '';
-          });
-        });
       };
 
-      searchInput.addEventListener('focus', () => {
-        bibleEngine.loadSearchData();
-        if (!searchInput.value.trim()) {
-          renderDefaultSuggestions();
-        }
-      });
+      let omniDirectSearchSeq = 0;
 
-      searchInput.addEventListener('click', () => {
-        bibleEngine.loadSearchData();
-        if (!searchInput.value.trim()) {
+      const renderSearchResults = (query) => {
+        if (!query || !query.trim()) {
           renderDefaultSuggestions();
+          return;
         }
-      });
+
+        // Nếu bộ chỉ mục toàn văn 31.102 câu chưa nạp xong, nạp ngay và tự động cập nhật lại danh sách kết quả
+        if (!bibleEngine.isSearchDataLoaded || !bibleEngine.searchIndex || bibleEngine.searchIndex.length === 0) {
+          const pendingQuery = query;
+          bibleEngine.loadSearchData().then(() => {
+            if (!isPointerDownInDropdown && searchInput.value === pendingQuery && !searchDropdown.classList.contains('hidden')) {
+              renderSearchResults(pendingQuery);
+            }
+          }).catch(() => {});
+        }
+
+        const results = bibleEngine.searchScripture(query, hermeneuticsEngine.metaphors, { limit: 15, maxResults: 18 });
+
+        if (results.length === 0) {
+          searchDropdown.dataset.directQuery = '';
+          searchDropdown.innerHTML = `
+            <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+              Không tìm thấy địa chỉ hoặc câu trực tiếp cho "<strong>${escapeAttr(query)}</strong>".<br>
+              <button type="button" class="btn-primary" style="margin-top: 0.65rem; padding: 0.35rem 0.75rem; font-size: 0.78rem;" id="btn-fallback-httlvn">
+                <i class="fa-solid fa-magnifying-glass"></i> Mở Tra Cứu Toàn Văn HTTLVN
+              </button>
+            </div>
+          `;
+          searchDropdown.classList.remove('hidden');
+          return;
+        }
+
+        const directCoordResult = results.find(r => r.type === 'coordinate' && r.hasExplicitVerse);
+        const activeVer = state.primaryVersion || 'BTT';
+        searchDropdown.dataset.directQuery = directCoordResult ? query.trim() : '';
+        let html = '';
+
+        // Ưu tiên số 1: Nếu người dùng tìm địa chỉ CÓ CẢ CÂU (vd: Giăng 3:16, Rô-ma 8:28, 1Co 13:4-7), hiển thị ĐÚNG CÂU ĐÓ ngay trên đầu!
+        if (directCoordResult) {
+          const vEnd = directCoordResult.verse_end || directCoordResult.verse;
+          html += `
+            <div class="search-item search-item-coord omni-direct-verse-card" data-type="coordinate" data-book="${escapeAttr(directCoordResult.book_id)}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+              <div class="search-item-header omni-direct-verse-header">
+                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 700;">${directCoordResult.badge}</span>
+                <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.96rem;">${directCoordResult.title}</strong>
+                <span class="omni-direct-ver-pill">${activeVer}</span>
+              </div>
+              <div id="omni-direct-verse-body" class="omni-direct-verse-body${bibleEngine.isEthnicVersion(activeVer) ? ' ethnic-script-text' : ''}">
+                ${directCoordResult.hasCachedVerseText && activeVer === 'BTT'
+                  ? `“${directCoordResult.subtitle}”`
+                  : `<span class="omni-direct-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang hiển thị ${directCoordResult.title} (${activeVer})...</span>`}
+              </div>
+              <div class="omni-direct-verse-actions">
+                <button type="button" class="omni-dv-btn omni-dv-open-btn" data-book="${escapeAttr(directCoordResult.book_id)}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}">
+                  <i class="fa-solid fa-book-open"></i> Đọc cả đoạn
+                </button>
+                <button type="button" class="omni-dv-btn omni-dv-copy-btn" data-book="${escapeAttr(directCoordResult.book_id)}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+                <button type="button" class="omni-dv-btn omni-dv-share-btn" data-book="${escapeAttr(directCoordResult.book_id)}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
+                  <i class="fa-solid fa-share-nodes"></i> Chia sẻ
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="search-item search-item-httlvn-action" data-type="open_httlvn_search" data-query="${escapeAttr(encodeURIComponent(query))}" style="background: rgba(212, 175, 55, 0.08); border-bottom: 1px dashed var(--accent-gold-border);">
+            <div class="search-item-header">
+              <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;"><i class="fa-solid fa-magnifying-glass-location"></i> HTTLVN</span>
+              <strong style="color: var(--accent-gold-light);">Tra cứu toàn văn chuẩn HTTLVN cho "${escapeAttr(query)}"</strong>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Nhấn <span style="background: rgba(0,0,0,0.4); padding: 1px 4px; border-radius: 3px; color: var(--accent-gold);">Enter</span> để ${directCoordResult ? 'nhảy thẳng tới câu này' : 'tìm trên các bản dịch & tiếng sắc tộc'}.
+            </div>
+          </div>
+        `;
+        results.forEach(r => {
+          if (r === directCoordResult) return;
+          if (r.type === 'coordinate') {
+            html += `
+              <div class="search-item search-item-coord" data-type="coordinate" data-book="${escapeAttr(r.book_id)}" data-ch="${r.chapter}" data-v="${r.verse}" style="background: rgba(212, 175, 55, 0.12); border-left: 3px solid var(--accent-gold);">
+                <div class="search-item-header">
+                  <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;">${r.badge}</span>
+                  <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.95rem;">${r.title}</strong>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">${r.subtitle}</div>
+              </div>
+            `;
+          } else if (r.type === 'ai_topic') {
+            html += `
+              <div class="search-item search-item-ai" data-type="ai_topic" data-topic-id="${escapeAttr(r.id)}">
+                <div class="search-item-header">
+                  <span class="search-item-badge ai-badge">${r.badge}</span>
+                  <strong class="ai-topic-title">${r.title}</strong>
+                  <span class="ai-topic-category">${r.category}</span>
+                </div>
+                <div class="ai-topic-insight">
+                  <span class="ai-sparkle">💡 Gợi ý AI:</span> ${r.ai_insight}
+                </div>
+                <div class="ai-topic-passages">
+                  <div class="ai-topic-passages-head">
+                    <span class="ai-passages-label">Địa chỉ Kinh Thánh liên quan (nhấp để đọc ngay):</span>
+                    <span class="ai-topic-open-hint"><i class="fa-solid fa-book-open-reader"></i> Xem toàn bộ chủ đề</span>
+                  </div>
+                  <div class="ai-passage-chips">
+                    ${r.passages.map(p => `
+                      <button type="button" class="ai-passage-chip" data-book="${escapeAttr(p.book_id)}" data-ch="${p.chapter}" data-v="${p.verse}" data-ref="${escapeAttr(p.ref)}" title="${escapeAttr(p.snippet)}">
+                        📍 ${p.ref}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          } else if (r.type === 'verse') {
+            html += `
+              <div class="search-item search-item-verse" data-type="verse" data-book="${escapeAttr(r.book_id)}" data-ch="${r.chapter}" data-v="${r.verse}">
+                <div class="search-item-header">
+                  <span class="search-item-badge verse-badge">${r.badge}</span>
+                  <strong class="verse-ref">${r.title}</strong>
+                </div>
+                <div class="verse-snippet">${r.subtitle}</div>
+              </div>
+            `;
+          } else if (r.type === 'ask_ai') {
+            html += `
+              <div class="search-item search-item-copilot" data-type="ask_ai" data-query="${escapeAttr(encodeURIComponent(r.query))}">
+                <div class="search-item-header">
+                  <span class="search-item-badge ai-badge">${r.badge}</span>
+                  <strong class="copilot-title">${r.title}</strong>
+                </div>
+                <div class="copilot-subtitle">${r.subtitle}</div>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="search-item" data-type="${escapeAttr(r.type)}" data-book="${escapeAttr(r.book_id || '')}" data-ch="${r.chapter || ''}" data-v="${r.verse || ''}" data-metaphor="${escapeAttr(r.metaphor_id || '')}">
+                <div class="search-item-header">
+                  <span class="search-item-badge">${r.badge}</span>
+                  <strong>${r.title}</strong>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${r.subtitle}</div>
+              </div>
+            `;
+          }
+        });
+        searchDropdown.innerHTML = html;
+        searchDropdown.classList.remove('hidden');
+
+        // Nếu có địa chỉ cụ thể kèm số câu, tự động nạp nội dung câu Kinh Thánh thật vào thẻ đầu tiên
+        if (directCoordResult) {
+          const seq = ++omniDirectSearchSeq;
+          const bodyEl = searchDropdown.querySelector('#omni-direct-verse-body');
+
+          bibleEngine.getVersesByRef(query.trim(), activeVer).then(vData => {
+            if (seq !== omniDirectSearchSeq || !bodyEl || !document.body.contains(bodyEl)) return;
+            if (vData && Array.isArray(vData.verses) && vData.verses.length > 0) {
+              const formatted = vData.verses.length === 1
+                ? `“${vData.verses[0].text}”`
+                : vData.verses.map(v => `<span class="omni-dv-num">${v.verse_num}</span> ${v.text}`).join('<br>');
+              bodyEl.innerHTML = formatted;
+              bodyEl.dataset.loadedText = vData.verses.map(v => v.text).join(' ');
+            }
+          }).catch(() => {});
+        }
+      };
+
+      const openOrRestoreDropdown = () => {
+        bibleEngine.loadSearchData();
+        const q = searchInput.value.trim();
+        if (!q) {
+          renderDefaultSuggestions();
+        } else if (searchDropdown.classList.contains('hidden')) {
+          renderSearchResults(searchInput.value);
+        }
+      };
+
+      searchInput.addEventListener('focus', openOrRestoreDropdown);
+      searchInput.addEventListener('click', openOrRestoreDropdown);
 
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -8978,266 +9152,137 @@ class LogosApp {
         }
       });
 
-      let omniDirectSearchSeq = 0;
-
       searchInput.addEventListener('input', (e) => {
-        const query = e.target.value;
-        if (!query.trim()) {
-          renderDefaultSuggestions();
+        renderSearchResults(e.target.value);
+      });
+
+      // Single persistent delegated click handler on #search-dropdown
+      searchDropdown.addEventListener('click', async (e) => {
+        const quickChip = e.target.closest('.quick-suggest-chip');
+        if (quickChip) {
+          e.stopPropagation();
+          const b = quickChip.dataset.book;
+          const c = parseInt(quickChip.dataset.ch, 10) || 1;
+          const v = parseInt(quickChip.dataset.v, 10) || 1;
+          searchDropdown.classList.add('hidden');
+          searchInput.value = '';
+          this.navigateToPassage(b, c, v);
           return;
         }
 
-        // Nếu bộ chỉ mục toàn văn 31.102 câu chưa nạp xong, nạp ngay và tự động cập nhật lại danh sách kết quả
-        if (!bibleEngine.isSearchDataLoaded || !bibleEngine.searchIndex || bibleEngine.searchIndex.length === 0) {
-          const pendingQuery = query;
-          bibleEngine.loadSearchData().then(() => {
-            if (searchInput.value === pendingQuery && !searchDropdown.classList.contains('hidden')) {
-              searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-          }).catch(() => {});
+        const fallbackBtn = e.target.closest('#btn-fallback-httlvn');
+        if (fallbackBtn) {
+          e.stopPropagation();
+          const q = searchInput.value.trim();
+          searchDropdown.classList.add('hidden');
+          this.openHTTLVNSearchModal(q);
+          return;
         }
 
-        const results = bibleEngine.searchScripture(query, hermeneuticsEngine.metaphors, { limit: 15, maxResults: 18 });
+        const dvOpenBtn = e.target.closest('.omni-dv-open-btn');
+        if (dvOpenBtn) {
+          e.stopPropagation();
+          const b = dvOpenBtn.dataset.book;
+          const c = parseInt(dvOpenBtn.dataset.ch, 10) || 1;
+          const v = parseInt(dvOpenBtn.dataset.v, 10) || 1;
+          searchDropdown.classList.add('hidden');
+          searchInput.value = '';
+          this.navigateToPassage(b, c, v);
+          return;
+        }
 
-        if (results.length === 0) {
-          searchDropdown.innerHTML = `
-            <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
-              Không tìm thấy địa chỉ hoặc câu trực tiếp cho "<strong>${query}</strong>".<br>
-              <button type="button" class="btn-primary" style="margin-top: 0.65rem; padding: 0.35rem 0.75rem; font-size: 0.78rem;" id="btn-fallback-httlvn">
-                <i class="fa-solid fa-magnifying-glass"></i> Mở Tra Cứu Toàn Văn HTTLVN
-              </button>
-            </div>
-          `;
-          searchDropdown.classList.remove('hidden');
-          searchDropdown.querySelector('#btn-fallback-httlvn')?.addEventListener('click', () => {
-            searchDropdown.classList.add('hidden');
-            this.openHTTLVNSearchModal(query.trim());
+        const dvCopyBtn = e.target.closest('.omni-dv-copy-btn');
+        if (dvCopyBtn) {
+          e.stopPropagation();
+          const b = dvCopyBtn.dataset.book;
+          const c = parseInt(dvCopyBtn.dataset.ch, 10) || 1;
+          const vStart = parseInt(dvCopyBtn.dataset.v, 10) || 1;
+          const vEnd = parseInt(dvCopyBtn.dataset.vend, 10) || vStart;
+          const activeVer = state.primaryVersion || 'BTT';
+          const qRef = searchDropdown.dataset.directQuery || `${b} ${c}:${vStart}`;
+          const vData = await bibleEngine.getVersesByRef(qRef, activeVer);
+          const versesArr = (vData && vData.verses) ? vData.verses : [];
+          const { formatSharePayload, copyTextSafe } = await import('./verse-share.js');
+          const payload = formatSharePayload({
+            bookName: vData?.book?.name_vi || b,
+            bookId: b,
+            chapter: c,
+            verseStart: vStart,
+            verseEnd: vEnd,
+            versionCode: activeVer,
+            verses: versesArr,
+            includeLink: true
+          });
+          const ok = await copyTextSafe(payload.text);
+          this.showToast(ok ? `Đã sao chép ${payload.citation} kèm link web!` : 'Không thể sao chép.', ok ? 'success' : 'warning');
+          return;
+        }
+
+        const dvShareBtn = e.target.closest('.omni-dv-share-btn');
+        if (dvShareBtn) {
+          e.stopPropagation();
+          const b = dvShareBtn.dataset.book;
+          const c = parseInt(dvShareBtn.dataset.ch, 10) || 1;
+          const vStart = parseInt(dvShareBtn.dataset.v, 10) || 1;
+          const vEnd = parseInt(dvShareBtn.dataset.vend, 10) || vStart;
+          const activeVer = state.primaryVersion || 'BTT';
+          searchDropdown.classList.add('hidden');
+          verseShareEngine.openShareModal({
+            bookId: b,
+            chapter: c,
+            verseStart: vStart,
+            verseEnd: vEnd,
+            versionCode: activeVer
           });
           return;
         }
 
-        const directCoordResult = results.find(r => r.type === 'coordinate' && r.hasExplicitVerse);
-        const activeVer = state.primaryVersion || 'BTT';
-        let html = '';
-
-        // Ưu tiên số 1: Nếu người dùng tìm địa chỉ CÓ CẢ CÂU (vd: Giăng 3:16, Rô-ma 8:28, 1Co 13:4-7), hiển thị ĐÚNG CÂU ĐÓ ngay trên đầu!
-        if (directCoordResult) {
-          const vEnd = directCoordResult.verse_end || directCoordResult.verse;
-          html += `
-            <div class="search-item search-item-coord omni-direct-verse-card" data-type="coordinate" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
-              <div class="search-item-header omni-direct-verse-header">
-                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 700;">${directCoordResult.badge}</span>
-                <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.96rem;">${directCoordResult.title}</strong>
-                <span class="omni-direct-ver-pill">${activeVer}</span>
-              </div>
-              <div id="omni-direct-verse-body" class="omni-direct-verse-body${bibleEngine.isEthnicVersion(activeVer) ? ' ethnic-script-text' : ''}">
-                ${directCoordResult.hasCachedVerseText && activeVer === 'BTT'
-                  ? `“${directCoordResult.subtitle}”`
-                  : `<span class="omni-direct-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang hiển thị ${directCoordResult.title} (${activeVer})...</span>`}
-              </div>
-              <div class="omni-direct-verse-actions">
-                <button type="button" class="omni-dv-btn omni-dv-open-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}">
-                  <i class="fa-solid fa-book-open"></i> Đọc cả đoạn
-                </button>
-                <button type="button" class="omni-dv-btn omni-dv-copy-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
-                  <i class="fa-regular fa-copy"></i> Copy
-                </button>
-                <button type="button" class="omni-dv-btn omni-dv-share-btn" data-book="${directCoordResult.book_id}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
-                  <i class="fa-solid fa-share-nodes"></i> Chia sẻ
-                </button>
-              </div>
-            </div>
-          `;
+        const aiChip = e.target.closest('.ai-passage-chip');
+        if (aiChip) {
+          e.stopPropagation();
+          const b = aiChip.dataset.book;
+          const c = parseInt(aiChip.dataset.ch, 10) || 1;
+          const v = parseInt(aiChip.dataset.v, 10) || 1;
+          searchDropdown.classList.add('hidden');
+          searchInput.value = '';
+          this.navigateToPassage(b, c, v);
+          return;
         }
 
-        html += `
-          <div class="search-item search-item-httlvn-action" data-type="open_httlvn_search" data-query="${encodeURIComponent(query)}" style="background: rgba(212, 175, 55, 0.08); border-bottom: 1px dashed var(--accent-gold-border);">
-            <div class="search-item-header">
-              <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;"><i class="fa-solid fa-magnifying-glass-location"></i> HTTLVN</span>
-              <strong style="color: var(--accent-gold-light);">Tra cứu toàn văn chuẩn HTTLVN cho "${query}"</strong>
-            </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
-              Nhấn <span style="background: rgba(0,0,0,0.4); padding: 1px 4px; border-radius: 3px; color: var(--accent-gold);">Enter</span> để ${directCoordResult ? 'nhảy thẳng tới câu này' : 'tìm trên các bản dịch & tiếng sắc tộc'}.
-            </div>
-          </div>
-        `;
-        results.forEach(r => {
-          if (r === directCoordResult) return;
-          if (r.type === 'coordinate') {
-            html += `
-              <div class="search-item search-item-coord" data-type="coordinate" data-book="${r.book_id}" data-ch="${r.chapter}" data-v="${r.verse}" style="background: rgba(212, 175, 55, 0.12); border-left: 3px solid var(--accent-gold);">
-                <div class="search-item-header">
-                  <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;">${r.badge}</span>
-                  <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.95rem;">${r.title}</strong>
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">${r.subtitle}</div>
-              </div>
-            `;
-          } else if (r.type === 'ai_topic') {
-            html += `
-              <div class="search-item search-item-ai" data-type="ai_topic" data-topic-id="${r.id}">
-                <div class="search-item-header">
-                  <span class="search-item-badge ai-badge">${r.badge}</span>
-                  <strong class="ai-topic-title">${r.title}</strong>
-                  <span class="ai-topic-category">${r.category}</span>
-                </div>
-                <div class="ai-topic-insight">
-                  <span class="ai-sparkle">💡 Gợi ý AI:</span> ${r.ai_insight}
-                </div>
-                <div class="ai-topic-passages">
-                  <span class="ai-passages-label">Địa chỉ Kinh Thánh liên quan (nhấp để đọc ngay):</span>
-                  <div class="ai-passage-chips">
-                    ${r.passages.map(p => `
-                      <button type="button" class="ai-passage-chip" data-book="${p.book_id}" data-ch="${p.chapter}" data-v="${p.verse}" title="${p.snippet}">
-                        📍 ${p.ref}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-            `;
-          } else if (r.type === 'verse') {
-            html += `
-              <div class="search-item search-item-verse" data-type="verse" data-book="${r.book_id}" data-ch="${r.chapter}" data-v="${r.verse}">
-                <div class="search-item-header">
-                  <span class="search-item-badge verse-badge">${r.badge}</span>
-                  <strong class="verse-ref">${r.title}</strong>
-                </div>
-                <div class="verse-snippet">${r.subtitle}</div>
-              </div>
-            `;
-          } else if (r.type === 'ask_ai') {
-            html += `
-              <div class="search-item search-item-copilot" data-type="ask_ai" data-query="${encodeURIComponent(r.query)}">
-                <div class="search-item-header">
-                  <span class="search-item-badge ai-badge">${r.badge}</span>
-                  <strong class="copilot-title">${r.title}</strong>
-                </div>
-                <div class="copilot-subtitle">${r.subtitle}</div>
-              </div>
-            `;
-          } else {
-            html += `
-              <div class="search-item" data-type="${r.type}" data-book="${r.book_id || ''}" data-ch="${r.chapter || ''}" data-v="${r.verse || ''}" data-metaphor="${r.metaphor_id || ''}">
-                <div class="search-item-header">
-                  <span class="search-item-badge">${r.badge}</span>
-                  <strong>${r.title}</strong>
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${r.subtitle}</div>
-              </div>
-            `;
+        const item = e.target.closest('.search-item');
+        if (!item) return;
+
+        const type = item.dataset.type;
+        if (type === 'open_httlvn_search') {
+          const q = decodeURIComponent(item.dataset.query || '');
+          searchDropdown.classList.add('hidden');
+          this.openHTTLVNSearchModal(q);
+          return;
+        }
+
+        searchDropdown.classList.add('hidden');
+        searchInput.value = '';
+
+        if (type === 'coordinate' || type === 'book' || type === 'verse') {
+          const b = item.dataset.book;
+          const c = parseInt(item.dataset.ch, 10) || 1;
+          const v = parseInt(item.dataset.v, 10) || 1;
+          this.navigateToPassage(b, c, v);
+        } else if (type === 'ai_topic') {
+          this.openAITopicModal(item.dataset.topicId);
+        } else if (type === 'metaphor') {
+          await hermeneuticsEngine.init();
+          state.setDrawerTab('metaphors');
+          state.setDrawerOpen(true);
+          const m = hermeneuticsEngine.getMetaphorById(item.dataset.metaphor);
+          if (m) {
+            const drawerBody = document.getElementById('drawer-body');
+            if (drawerBody) drawerBody.innerHTML = hermeneuticsEngine.renderMetaphorCard(m);
           }
-        });
-        searchDropdown.innerHTML = html;
-        searchDropdown.classList.remove('hidden');
-
-        // Nếu có địa chỉ cụ thể kèm số câu, tự động nạp nội dung câu Kinh Thánh thật và gắn nút Copy/Chia sẻ tức thì
-        if (directCoordResult) {
-          const seq = ++omniDirectSearchSeq;
-          const vStart = directCoordResult.verse;
-          const vEnd = directCoordResult.verse_end || vStart;
-          const bodyEl = searchDropdown.querySelector('#omni-direct-verse-body');
-
-          bibleEngine.getVersesByRef(query.trim(), activeVer).then(vData => {
-            if (seq !== omniDirectSearchSeq || !bodyEl || !document.body.contains(bodyEl)) return;
-            if (vData && Array.isArray(vData.verses) && vData.verses.length > 0) {
-              const formatted = vData.verses.length === 1
-                ? `“${vData.verses[0].text}”`
-                : vData.verses.map(v => `<span class="omni-dv-num">${v.verse_num}</span> ${v.text}`).join('<br>');
-              bodyEl.innerHTML = formatted;
-              bodyEl.dataset.loadedText = vData.verses.map(v => v.text).join(' ');
-            }
-          }).catch(() => {});
-
-          searchDropdown.querySelector('.omni-dv-open-btn')?.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            this.navigateToPassage(directCoordResult.book_id, directCoordResult.chapter, vStart);
-            searchDropdown.classList.add('hidden');
-            searchInput.value = '';
-          });
-
-          searchDropdown.querySelector('.omni-dv-copy-btn')?.addEventListener('click', async (ev) => {
-            ev.stopPropagation();
-            const vData = await bibleEngine.getVersesByRef(query.trim(), activeVer);
-            const versesArr = (vData && vData.verses) ? vData.verses : [];
-            const { formatSharePayload, copyTextSafe } = await import('./verse-share.js');
-            const payload = formatSharePayload({
-              bookName: vData?.book?.name_vi || directCoordResult.book_id,
-              bookId: directCoordResult.book_id,
-              chapter: directCoordResult.chapter,
-              verseStart: vStart,
-              verseEnd: vEnd,
-              versionCode: activeVer,
-              verses: versesArr,
-              includeLink: true
-            });
-            const ok = await copyTextSafe(payload.text);
-            this.showToast(ok ? `Đã sao chép ${payload.citation} kèm link web!` : 'Không thể sao chép.', ok ? 'success' : 'warning');
-          });
-
-          searchDropdown.querySelector('.omni-dv-share-btn')?.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            searchDropdown.classList.add('hidden');
-            verseShareEngine.openShareModal({
-              bookId: directCoordResult.book_id,
-              chapter: directCoordResult.chapter,
-              verseStart: vStart,
-              verseEnd: vEnd,
-              versionCode: activeVer
-            });
-          });
+        } else if (type === 'ask_ai') {
+          const rawQuery = decodeURIComponent(item.dataset.query || '');
+          this.askAIAboutTopic(rawQuery);
         }
-
-        // Gắn sự kiện click cho các chip câu Kinh Thánh trong thẻ AI
-        searchDropdown.querySelectorAll('.ai-passage-chip').forEach(chip => {
-          chip.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            const b = chip.dataset.book;
-            const c = parseInt(chip.dataset.ch, 10);
-            const v = parseInt(chip.dataset.v, 10) || 1;
-            this.navigateToPassage(b, c, v);
-            searchDropdown.classList.add('hidden');
-            searchInput.value = '';
-          });
-        });
-
-        // Gắn sự kiện click cho từng mục trong search-item
-        searchDropdown.querySelectorAll('.search-item').forEach(item => {
-          item.addEventListener('click', () => {
-            const type = item.dataset.type;
-            if (type === 'open_httlvn_search') {
-              const q = decodeURIComponent(item.dataset.query || '');
-              searchDropdown.classList.add('hidden');
-              this.openHTTLVNSearchModal(q);
-            } else if (type === 'coordinate' || type === 'book' || type === 'verse') {
-              const b = item.dataset.book;
-              const c = parseInt(item.dataset.ch, 10) || 1;
-              const v = parseInt(item.dataset.v, 10) || 1;
-              this.navigateToPassage(b, c, v);
-            } else if (type === 'ai_topic') {
-              const firstChip = item.querySelector('.ai-passage-chip');
-              if (firstChip) {
-                const b = firstChip.dataset.book;
-                const c = parseInt(firstChip.dataset.ch, 10);
-                const v = parseInt(firstChip.dataset.v, 10) || 1;
-                this.navigateToPassage(b, c, v);
-              }
-            } else if (type === 'metaphor') {
-              state.setDrawerTab('metaphors');
-              state.setDrawerOpen(true);
-              const m = hermeneuticsEngine.getMetaphorById(item.dataset.metaphor);
-              if (m) {
-                const drawerBody = document.getElementById('drawer-body');
-                if (drawerBody) drawerBody.innerHTML = hermeneuticsEngine.renderMetaphorCard(m);
-              }
-            } else if (type === 'ask_ai') {
-              const rawQuery = decodeURIComponent(item.dataset.query || '');
-              this.askAIAboutTopic(rawQuery);
-            }
-            searchDropdown.classList.add('hidden');
-            searchInput.value = '';
-          });
-        });
       });
 
       document.addEventListener('click', (e) => {
@@ -9251,6 +9296,8 @@ class LogosApp {
   // Navigate directly to passage and reliably scroll/highlight the exact requested verse
   async navigateToPassage(bookId, chapterNum, verseNum = 1, options = {}) {
     document.getElementById('search-dropdown')?.classList.add('hidden');
+    document.getElementById('portal-utility-modal')?.classList.add('hidden');
+    document.getElementById('httlvn-search-modal')?.classList.add('hidden');
     const targetVerse = Math.max(1, parseInt(verseNum, 10) || 1);
     const prevRender = this._latestRenderPromise;
     state.setPassage(bookId, chapterNum, targetVerse);
@@ -9303,12 +9350,286 @@ class LogosApp {
     });
   }
 
+  // Open AI Topic Study Modal inside #portal-utility-modal
+  async openAITopicModal(topicId) {
+    const modal = document.getElementById('portal-utility-modal');
+    const titleEl = document.getElementById('portal-utility-title');
+    const subEl = document.getElementById('portal-utility-subtitle');
+    const tabsContainer = document.getElementById('portal-utility-tabs');
+    const bodyContainer = document.getElementById('portal-utility-body');
+    if (!modal || !titleEl || !bodyContainer) return;
+
+    if (!bibleEngine.aiTopics || bibleEngine.aiTopics.length === 0) {
+      await bibleEngine.loadSearchData();
+    }
+
+    const topic = (bibleEngine.aiTopics || []).find(t => t.id === topicId);
+    if (!topic) {
+      this.showToast('Không tìm thấy chủ đề Thánh Kinh này.', 'warning');
+      return;
+    }
+
+    this.currentUtilityCategory = 'ai_topic';
+    const seq = (this._aiTopicModalSeq = (this._aiTopicModalSeq || 0) + 1);
+    document.getElementById('portal-utility-admin-actions')?.classList.add('hidden');
+    if (tabsContainer) tabsContainer.innerHTML = '';
+
+    const activeVer = state.primaryVersion || 'BTT';
+    const passages = Array.isArray(topic.passages) ? topic.passages : [];
+    const primaryPassage = passages[0] || null;
+    const esc = (s) => String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    titleEl.innerHTML = `<i class="fa-solid fa-sparkles" style="color: var(--accent-gold);"></i> ${esc(topic.title)}`;
+    if (subEl) {
+      subEl.textContent = `${topic.category || 'Chủ đề Thánh Kinh'} • Giải nghĩa & Các phân đoạn Kinh Thánh đối chiếu (${activeVer})`;
+    }
+
+    bodyContainer.innerHTML = `
+      <div class="ai-study-insight-box">
+        <span class="ai-sparkle">💡 Gợi ý AI:</span> ${esc(topic.ai_insight)}
+      </div>
+      <div class="ai-study-actions">
+        ${primaryPassage ? `
+          <button type="button" class="btn-primary" id="ai-topic-primary-read-btn" data-book="${esc(primaryPassage.book_id)}" data-ch="${primaryPassage.chapter}" data-v="${primaryPassage.verse}">
+            <i class="fa-solid fa-book-open"></i> Đọc &amp; Đối Chiếu phân đoạn chính (${esc(primaryPassage.ref)})
+          </button>
+        ` : ''}
+        <button type="button" class="btn-secondary" id="ai-topic-httlvn-search-btn">
+          <i class="fa-solid fa-magnifying-glass"></i> Tra cứu toàn văn HTTLVN
+        </button>
+      </div>
+      <div class="ai-study-passages-list">
+        ${passages.map((p, idx) => `
+          <div class="ai-study-passage-card" data-passage-idx="${idx}" data-ref="${esc(p.ref)}" data-book="${esc(p.book_id)}" data-ch="${p.chapter}" data-v="${p.verse}">
+            <div class="ai-study-passage-head">
+              <span class="ai-study-passage-ref">📍 ${esc(p.ref)}</span>
+              <div class="ai-study-passage-btns">
+                <button type="button" class="omni-dv-btn omni-dv-open-btn ai-study-open-btn" data-book="${esc(p.book_id)}" data-ch="${p.chapter}" data-v="${p.verse}">
+                  <i class="fa-solid fa-book-open"></i> Đọc &amp; Đối Chiếu
+                </button>
+                <button type="button" class="omni-dv-btn ai-study-copy-btn" data-idx="${idx}">
+                  <i class="fa-regular fa-copy"></i> Sao chép
+                </button>
+              </div>
+            </div>
+            <div class="ai-study-passage-body" id="ai-study-passage-body-${idx}">
+              <span class="omni-direct-loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải nguyên văn ${esc(p.ref)} (${esc(activeVer)})...</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    modal.classList.remove('hidden');
+
+    bodyContainer.querySelector('#ai-topic-primary-read-btn')?.addEventListener('click', (ev) => {
+      const btn = ev.currentTarget;
+      modal.classList.add('hidden');
+      this.navigateToPassage(btn.dataset.book, parseInt(btn.dataset.ch, 10) || 1, parseInt(btn.dataset.v, 10) || 1);
+    });
+
+    bodyContainer.querySelector('#ai-topic-httlvn-search-btn')?.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      this.openHTTLVNSearchModal((topic.keywords && topic.keywords[0]) || topic.title);
+    });
+
+    bodyContainer.querySelectorAll('.ai-study-open-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        this.navigateToPassage(btn.dataset.book, parseInt(btn.dataset.ch, 10) || 1, parseInt(btn.dataset.v, 10) || 1);
+      });
+    });
+
+    bodyContainer.querySelectorAll('.ai-study-copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        const card = bodyContainer.querySelector(`.ai-study-passage-card[data-passage-idx="${idx}"]`);
+        const p = passages[idx];
+        if (!p) return;
+        const plain = card?.dataset?.plainText || p.snippet || '';
+        const textToCopy = `${p.ref} (${activeVer}): “${plain}”`;
+        try {
+          const { copyTextSafe } = await import('./verse-share.js');
+          const ok = await copyTextSafe(textToCopy);
+          this.showToast(ok ? `Đã sao chép ${p.ref}!` : 'Không thể sao chép.', ok ? 'success' : 'warning');
+        } catch (err) {
+          this.showToast('Không thể sao chép.', 'warning');
+        }
+      });
+    });
+
+    await Promise.all(passages.map(async (p, idx) => {
+      const targetEl = bodyContainer.querySelector(`#ai-study-passage-body-${idx}`);
+      const cardEl = bodyContainer.querySelector(`.ai-study-passage-card[data-passage-idx="${idx}"]`);
+      if (!targetEl) return;
+      try {
+        const vData = await bibleEngine.getVersesByRef(p.ref, activeVer);
+        if (seq !== this._aiTopicModalSeq || !document.body.contains(targetEl)) return;
+
+        let verses = (vData && Array.isArray(vData.verses)) ? vData.verses : [];
+        const parsed = bibleEngine.parseReference(p.ref);
+        if (parsed && parsed.hasExplicitVerse && parsed.verseEnd > parsed.verseStart + 9 && parsed.verseEnd - parsed.verseStart <= 25) {
+          const passage = await bibleEngine.loadPassage(parsed.book.id, parsed.chapter);
+          if (seq !== this._aiTopicModalSeq || !document.body.contains(targetEl)) return;
+          if (passage && Array.isArray(passage.verses)) {
+            const verId = bibleEngine.resolveTranslationId(activeVer);
+            const fullSlice = passage.verses.filter(v => v.verse_num >= parsed.verseStart && v.verse_num <= parsed.verseEnd);
+            if (fullSlice.length > verses.length) {
+              verses = fullSlice.map(v => {
+                let raw = '';
+                if (verId !== 'BTT' && v.translations && v.translations[verId]) {
+                  raw = v.translations[verId];
+                } else if (verId === 'BTT') {
+                  raw = (v.translations && (v.translations.BTT || v.translations.VI1934)) || v.text_primary || '';
+                } else {
+                  raw = bibleEngine.generateVerseTranslation(v, verId, parsed.book, parsed.chapter) || v.text_primary || '';
+                }
+                return {
+                  verse_num: v.verse_num,
+                  text: bibleEngine.cleanScriptureText(String(raw || '').replace(/^\[.*?\]\s*/, ''), verId)
+                };
+              });
+            }
+          }
+        }
+
+        if (verses.length > 0) {
+          targetEl.innerHTML = verses.map(v =>
+            `<p class="ai-study-verse-line"><sup class="ai-study-vnum">${v.verse_num}</sup> ${esc(v.text)}</p>`
+          ).join('');
+          if (cardEl) cardEl.dataset.plainText = verses.map(v => `${v.verse_num} ${v.text}`).join(' ');
+        } else {
+          targetEl.innerHTML = `<p class="ai-study-verse-line">${esc(p.snippet || p.ref)}</p>`;
+          if (cardEl) cardEl.dataset.plainText = p.snippet || p.ref;
+        }
+      } catch (err) {
+        if (seq !== this._aiTopicModalSeq || !document.body.contains(targetEl)) return;
+        targetEl.innerHTML = `<p class="ai-study-verse-line">${esc(p.snippet || p.ref)}</p>`;
+        if (cardEl) cardEl.dataset.plainText = p.snippet || p.ref;
+      }
+    }));
+  }
+
+  // Open AI Copilot Modal inside #portal-utility-modal (used when floating widget is absent)
+  async openAICopilotModal(initialQuery = null) {
+    const modal = document.getElementById('portal-utility-modal');
+    const titleEl = document.getElementById('portal-utility-title');
+    const subEl = document.getElementById('portal-utility-subtitle');
+    const tabsContainer = document.getElementById('portal-utility-tabs');
+    const bodyContainer = document.getElementById('portal-utility-body');
+    if (!modal || !titleEl || !bodyContainer) return;
+
+    this.currentUtilityCategory = 'ai_copilot';
+    document.getElementById('portal-utility-admin-actions')?.classList.add('hidden');
+    if (tabsContainer) tabsContainer.innerHTML = '';
+
+    titleEl.innerHTML = `<i class="fa-solid fa-robot" style="color: var(--accent-gold);"></i> Trợ Lý Thánh Kinh AI`;
+    if (subEl) {
+      subEl.textContent = 'Giải nghĩa thần học, tra cứu nhân vật & đối chiếu Kinh Thánh (Logos Autonomous Core)';
+    }
+
+    bodyContainer.innerHTML = `
+      <div class="ai-copilot-modal-wrap">
+        <div id="ai-modal-output"></div>
+        <div class="ai-copilot-followup-bar">
+          <input type="text" id="ai-modal-input" class="ai-copilot-modal-input" placeholder="Nhập câu hỏi thần học hoặc tên sách, đoạn Kinh Thánh...">
+          <button type="button" id="ai-modal-send-btn" class="btn-primary">
+            <i class="fa-solid fa-paper-plane"></i> Gửi
+          </button>
+        </div>
+      </div>
+    `;
+
+    modal.classList.remove('hidden');
+
+    const outputEl = bodyContainer.querySelector('#ai-modal-output');
+    const inputEl = bodyContainer.querySelector('#ai-modal-input');
+    const sendBtn = bodyContainer.querySelector('#ai-modal-send-btn');
+
+    const runCopilotQuery = async (qText) => {
+      const cleanQ = (qText || '').trim();
+      if (!cleanQ || !outputEl) return;
+
+      outputEl.innerHTML = `
+        <div class="ai-study-insight-box">
+          <i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-gold);"></i>
+          Đang phân tích thần học &amp; nguyên văn Kinh Thánh cho "${cleanQ.replace(/</g, '&lt;')}"...
+        </div>
+      `;
+
+      const currentBookObj = bibleEngine.getBookById(state.currentBook);
+      const bookNameVi = currentBookObj ? currentBookObj.name_vi : state.currentBook;
+      const refStr = `${bookNameVi} ${state.currentChapter}:${state.currentVerse || 1}`;
+      const verseKey = `${state.currentBook}.${state.currentChapter}.${state.currentVerse || 1}`;
+      const crossRefs = crossRefEngine.getCrossReferences(verseKey);
+      const genreKey = currentBookObj?.genre || 'gospel';
+      const genreGuide = hermeneuticsEngine?.getGenreGuide
+        ? hermeneuticsEngine.getGenreGuide(genreKey)
+        : (hermeneuticsEngine?.genreGuides?.[genreKey] || null);
+
+      try {
+        const responseHTML = await aiAssistant.ask(cleanQ, {
+          ref: refStr,
+          book: bookNameVi,
+          bookId: state.currentBook,
+          chapter: state.currentChapter,
+          verse: state.currentVerse || 1,
+          passageData: this.currentPassageData,
+          activeVersions: state.activeVersions,
+          crossReferences: crossRefs,
+          genreGuide: genreGuide
+        });
+        outputEl.innerHTML = responseHTML;
+        this.bindCopilotActionButtons(outputEl);
+      } catch (err) {
+        outputEl.innerHTML = `<div class="ai-study-insight-box" style="color: var(--status-danger);">Lỗi: ${err.message}</div>`;
+      }
+    };
+
+    sendBtn?.addEventListener('click', () => {
+      const val = inputEl?.value || '';
+      if (val.trim()) {
+        if (inputEl) inputEl.value = '';
+        runCopilotQuery(val);
+      }
+    });
+
+    inputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendBtn?.click();
+      }
+    });
+
+    if (initialQuery && initialQuery.trim()) {
+      await runCopilotQuery(initialQuery);
+    } else {
+      const currentBookObj = bibleEngine.getBookById(state.currentBook);
+      const bookNameVi = currentBookObj ? currentBookObj.name_vi : state.currentBook;
+      if (outputEl) {
+        outputEl.innerHTML = `
+          <div class="ai-study-insight-box">
+            Chào bạn! Tôi sẵn sàng phân tích bối cảnh, trước giả, từ gốc Hy Lạp/Hê-bơ-rơ và đối chiếu cho phân đoạn <strong>${bookNameVi} ${state.currentChapter}</strong> hoặc bất kỳ chủ đề nào bạn nhập bên dưới.
+          </div>
+        `;
+      }
+      inputEl?.focus();
+    }
+  }
+
   // Open Floating AI Copilot Widget (Kimchi-Grade)
   openFloatingAI(query = null) {
     const widget = document.getElementById('floating-ai-widget');
     const input = document.getElementById('floating-ai-input');
     const messagesContainer = document.getElementById('floating-ai-messages');
-    if (!widget) return;
+    if (!widget) {
+      this.openAICopilotModal(query);
+      return;
+    }
 
     widget.classList.remove('hidden');
     this.updateFloatingAIChips();
@@ -9742,14 +10063,18 @@ class LogosApp {
         const chapter = parseInt(btn.dataset.chapter, 10);
         const query = btn.dataset.query;
 
+        document.getElementById('portal-utility-modal')?.classList.add('hidden');
+
         if (action === 'navigate' && book) {
-          state.setPassage(book, chapter || 1);
+          this.navigateToPassage(book, chapter || 1, 1);
         } else if (action === 'compare') {
-          if (book) {
-            state.setPassage(book, chapter || 1);
-          }
           state.setDrawerTab('parallel');
-          state.setDrawerOpen(true);
+          if (book) {
+            this.navigateToPassage(book, chapter || 1, 1);
+          } else {
+            state.setDrawerOpen(true);
+            this.renderDrawerContent();
+          }
         } else if (action === 'search' && query) {
           const searchInput = document.getElementById('omni-search-input');
           if (searchInput) {
