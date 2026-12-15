@@ -87,3 +87,23 @@ def test_design_tokens_and_light_contrast_rules():
 
     assert len(re.findall(r"font-weight:\s*(?:800|900)\b", layout_css)) == 0
     assert len(re.findall(r"font-weight:\s*(?:800|900)\b", comp_css)) == 0
+
+
+def test_portal_sidebar_sticky_on_desktop():
+    comp_css = (ROOT_DIR / "css" / "components.css").read_text(encoding="utf-8")
+    html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+
+    match = re.search(
+        r"@media\s*\(min-width:\s*992px\)\s*\{[^}]*\.portal-sidebar\s*\{([^}]*)\}",
+        comp_css,
+        re.DOTALL,
+    )
+    assert match, "Desktop @media (min-width: 992px) .portal-sidebar rule must exist"
+    sidebar_rule = match.group(1)
+    assert "position: sticky;" in sidebar_rule
+    assert "top: 72px;" in sidebar_rule
+    assert "max-height: calc(100vh - 84px);" in sidebar_rule
+    assert "overflow-y: auto;" in sidebar_rule
+
+    assert '[data-theme="light"] #portal-reader-chapter-container' in comp_css
+    assert "css/components.css?v=5.4.12" in html
