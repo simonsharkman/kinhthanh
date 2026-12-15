@@ -11611,3 +11611,396 @@
   border-color: var(--accent-gold);
   box-shadow: 0 0 0 2px var(--accent-gold-glow);
 }
+
+/* ==========================================================================
+   LIGHT-FIRST & PARCHMENT COMPONENT CONTRAST POLISH (v5.4.11)
+   ========================================================================== */
+.portal-subnav-bar {
+  color: #e6eed6;
+}
+
+.drawer-action-btn.parallel-add-versions-btn {
+  background: var(--accent-gold);
+  color: #0a0d14;
+  border: none;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+[data-theme="light"] #omni-search-input,
+[data-theme="parchment"] #omni-search-input,
+[data-theme="sepia"] #omni-search-input,
+[data-theme="classic-httlvn"] #omni-search-input {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #111111;
+}
+
+[data-theme="light"] #omni-search-input::placeholder,
+[data-theme="parchment"] #omni-search-input::placeholder,
+[data-theme="sepia"] #omni-search-input::placeholder,
+[data-theme="classic-httlvn"] #omni-search-input::placeholder {
+  color: #525c6b;
+}
+
+[data-theme="light"] #omni-search-input:focus,
+[data-theme="parchment"] #omni-search-input:focus,
+[data-theme="sepia"] #omni-search-input:focus,
+[data-theme="classic-httlvn"] #omni-search-input:focus {
+  background: #ffffff;
+  border-color: #f7e07b;
+}
+
+[data-theme="light"] .search-dropdown,
+[data-theme="parchment"] .search-dropdown,
+[data-theme="sepia"] .search-dropdown,
+[data-theme="classic-httlvn"] .search-dropdown {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .search-item-badge,
+[data-theme="parchment"] .search-item-badge,
+[data-theme="sepia"] .search-item-badge,
+[data-theme="classic-httlvn"] .search-item-badge {
+  color: #ffffff;
+}
+
+[data-theme="light"] .parallel-verse-card {
+  background: #ffffff;
+  border-color: rgba(17, 24, 39, 0.11);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="light"] .parallel-verse-card:hover {
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+}
+
+[data-theme="light"] .parallel-verse-card[data-version="KTHD"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="KTHD"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="KTHD"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="KTHD"] .version-code-badge {
+  color: #047857;
+}
+
+[data-theme="light"] .parallel-verse-card[data-version="BDM"] .version-code-badge,
+[data-theme="light"] .parallel-verse-card[data-version="RVV11"] .version-code-badge,
+[data-theme="light"] .parallel-verse-card[data-version="BTHD"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="BDM"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="RVV11"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="BTHD"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="BDM"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="RVV11"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="BTHD"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="BDM"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="RVV11"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="BTHD"] .version-code-badge {
+  color: #0369a1;
+}
+
+[data-theme="light"] .parallel-verse-card[data-version="CGKPV"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="CGKPV"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="CGKPV"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="CGKPV"] .version-code-badge {
+  color: #be123c;
+}
+
+[data-theme="light"] .parallel-verse-card[data-version="CSB"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="CSB"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="CSB"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="CSB"] .version-code-badge {
+  color: #0369a1;
+}
+
+[data-theme="light"] .parallel-verse-card[data-version="KJV"] .version-code-badge,
+[data-theme="light"] .parallel-verse-card[data-version="NKJV"] .version-code-badge,
+[data-theme="light"] .parallel-verse-card[data-version="ESV"] .version-code-badge,
+[data-theme="light"] .parallel-verse-card[data-version="NIV"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="KJV"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="NKJV"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="ESV"] .version-code-badge,
+[data-theme="parchment"] .parallel-verse-card[data-version="NIV"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="KJV"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="NKJV"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="ESV"] .version-code-badge,
+[data-theme="sepia"] .parallel-verse-card[data-version="NIV"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="KJV"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="NKJV"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="ESV"] .version-code-badge,
+[data-theme="classic-httlvn"] .parallel-verse-card[data-version="NIV"] .version-code-badge {
+  color: #6d28d9;
+}
+
+[data-theme="light"] .version-code-badge .badge-vcode,
+[data-theme="parchment"] .version-code-badge .badge-vcode,
+[data-theme="sepia"] .version-code-badge .badge-vcode,
+[data-theme="classic-httlvn"] .version-code-badge .badge-vcode {
+  background: rgba(138, 83, 0, 0.10);
+  color: #784500;
+}
+
+[data-theme="light"] .card-popout-btn,
+[data-theme="parchment"] .card-popout-btn,
+[data-theme="sepia"] .card-popout-btn,
+[data-theme="classic-httlvn"] .card-popout-btn {
+  color: var(--accent-gold);
+  background: rgba(138, 83, 0, 0.08);
+}
+
+[data-theme="light"] .card-popout-btn:hover,
+[data-theme="parchment"] .card-popout-btn:hover,
+[data-theme="sepia"] .card-popout-btn:hover,
+[data-theme="classic-httlvn"] .card-popout-btn:hover {
+  color: #ffffff;
+}
+
+[data-theme="light"] .drawer-action-btn,
+[data-theme="parchment"] .drawer-action-btn,
+[data-theme="sepia"] .drawer-action-btn,
+[data-theme="classic-httlvn"] .drawer-action-btn {
+  background: rgba(138, 83, 0, 0.09);
+  color: #784500;
+  border-color: rgba(138, 83, 0, 0.30);
+}
+
+[data-theme="light"] .drawer-action-btn.parallel-add-versions-btn,
+[data-theme="parchment"] .drawer-action-btn.parallel-add-versions-btn,
+[data-theme="sepia"] .drawer-action-btn.parallel-add-versions-btn,
+[data-theme="classic-httlvn"] .drawer-action-btn.parallel-add-versions-btn {
+  background: var(--accent-gold);
+  color: #ffffff;
+  border: none;
+}
+
+[data-theme="light"] .portal-audio-player-bar,
+[data-theme="parchment"] .portal-audio-player-bar,
+[data-theme="sepia"] .portal-audio-player-bar,
+[data-theme="classic-httlvn"] .portal-audio-player-bar {
+  background: var(--bg-surface) !important;
+  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .audio-speed-select,
+[data-theme="parchment"] .audio-speed-select,
+[data-theme="sepia"] .audio-speed-select,
+[data-theme="classic-httlvn"] .audio-speed-select {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border-medium);
+}
+
+[data-theme="light"] .audio-seek-slider,
+[data-theme="parchment"] .audio-seek-slider,
+[data-theme="sepia"] .audio-seek-slider,
+[data-theme="classic-httlvn"] .audio-seek-slider {
+  background: rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="light"] .audio-ctrl-btn,
+[data-theme="parchment"] .audio-ctrl-btn,
+[data-theme="sepia"] .audio-ctrl-btn,
+[data-theme="classic-httlvn"] .audio-ctrl-btn {
+  background: var(--bg-card);
+}
+
+[data-theme="light"] .audio-btn-play,
+[data-theme="parchment"] .audio-btn-play,
+[data-theme="sepia"] .audio-btn-play,
+[data-theme="classic-httlvn"] .audio-btn-play {
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  [data-theme="light"] .portal-audio-player-bar,
+  [data-theme="parchment"] .portal-audio-player-bar,
+  [data-theme="sepia"] .portal-audio-player-bar,
+  [data-theme="classic-httlvn"] .portal-audio-player-bar {
+    background: var(--bg-surface) !important;
+  }
+
+  [data-theme="light"] .audio-seek-slider,
+  [data-theme="parchment"] .audio-seek-slider,
+  [data-theme="sepia"] .audio-seek-slider,
+  [data-theme="classic-httlvn"] .audio-seek-slider {
+    background: rgba(15, 23, 42, 0.16) !important;
+  }
+}
+
+[data-theme="light"] .app-toast,
+[data-theme="parchment"] .app-toast,
+[data-theme="sepia"] .app-toast,
+[data-theme="classic-httlvn"] .app-toast {
+  background: #111827;
+  color: #f9fafb;
+  border-color: #374151;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="light"] .mobile-dash-card,
+[data-theme="parchment"] .mobile-dash-card,
+[data-theme="sepia"] .mobile-dash-card,
+[data-theme="classic-httlvn"] .mobile-dash-card {
+  background: var(--bg-primary);
+  border-color: var(--border-subtle);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .mobile-dash-card.card-green .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-green .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-green .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-green .dash-icon-box {
+  color: #047857;
+}
+
+[data-theme="light"] .mobile-dash-card.card-blue .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-blue .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-blue .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-blue .dash-icon-box {
+  color: #0369a1;
+}
+
+[data-theme="light"] .mobile-dash-card.card-purple .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-purple .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-purple .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-purple .dash-icon-box {
+  color: #7e22ce;
+}
+
+[data-theme="light"] .mobile-dash-card.card-teal .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-teal .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-teal .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-teal .dash-icon-box {
+  color: #0f766e;
+}
+
+[data-theme="light"] .mobile-dash-card.card-indigo .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-indigo .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-indigo .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-indigo .dash-icon-box {
+  color: #4338ca;
+}
+
+[data-theme="light"] .mobile-dash-card.card-rose .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-rose .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-rose .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-rose .dash-icon-box {
+  color: #be123c;
+}
+
+[data-theme="light"] .mobile-dash-card.card-cyan .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-cyan .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-cyan .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-cyan .dash-icon-box {
+  color: #0e7490;
+}
+
+[data-theme="light"] .mobile-drawer-sheet,
+[data-theme="parchment"] .mobile-drawer-sheet,
+[data-theme="sepia"] .mobile-drawer-sheet,
+[data-theme="classic-httlvn"] .mobile-drawer-sheet {
+  background: var(--bg-primary) !important;
+  box-shadow: 8px 0 28px rgba(15, 23, 42, 0.18) !important;
+}
+
+[data-theme="light"] .mobile-drawer-header,
+[data-theme="parchment"] .mobile-drawer-header,
+[data-theme="sepia"] .mobile-drawer-header,
+[data-theme="classic-httlvn"] .mobile-drawer-header {
+  background: var(--bg-surface);
+}
+
+[data-theme="light"] .mobile-drawer-close:hover,
+[data-theme="parchment"] .mobile-drawer-close:hover,
+[data-theme="sepia"] .mobile-drawer-close:hover,
+[data-theme="classic-httlvn"] .mobile-drawer-close:hover {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .drawer-user-card,
+[data-theme="parchment"] .drawer-user-card,
+[data-theme="sepia"] .drawer-user-card,
+[data-theme="classic-httlvn"] .drawer-user-card {
+  background: var(--bg-surface);
+}
+
+[data-theme="light"] .theological-masterclass-card,
+[data-theme="parchment"] .theological-masterclass-card,
+[data-theme="sepia"] .theological-masterclass-card,
+[data-theme="classic-httlvn"] .theological-masterclass-card {
+  background: var(--bg-surface);
+}
+
+[data-theme="light"] .strongs-badge,
+[data-theme="parchment"] .strongs-badge,
+[data-theme="sepia"] .strongs-badge,
+[data-theme="classic-httlvn"] .strongs-badge {
+  background: rgba(3, 105, 161, 0.12);
+  color: #0369a1;
+}
+
+[data-theme="light"] .interlinear-text,
+[data-theme="parchment"] .interlinear-text,
+[data-theme="sepia"] .interlinear-text,
+[data-theme="classic-httlvn"] .interlinear-text {
+  color: #0369a1;
+}
+
+[data-theme="light"] .imagery-era-column.era-ot .imagery-era-col-header,
+[data-theme="light"] .imagery-era-mini-tag.era-ot,
+[data-theme="parchment"] .imagery-era-column.era-ot .imagery-era-col-header,
+[data-theme="parchment"] .imagery-era-mini-tag.era-ot,
+[data-theme="sepia"] .imagery-era-column.era-ot .imagery-era-col-header,
+[data-theme="sepia"] .imagery-era-mini-tag.era-ot,
+[data-theme="classic-httlvn"] .imagery-era-column.era-ot .imagery-era-col-header,
+[data-theme="classic-httlvn"] .imagery-era-mini-tag.era-ot {
+  color: #92400e;
+}
+
+[data-theme="light"] .imagery-era-column.era-incarnation .imagery-era-col-header,
+[data-theme="light"] .imagery-era-mini-tag.era-incarnation,
+[data-theme="parchment"] .imagery-era-column.era-incarnation .imagery-era-col-header,
+[data-theme="parchment"] .imagery-era-mini-tag.era-incarnation,
+[data-theme="sepia"] .imagery-era-column.era-incarnation .imagery-era-col-header,
+[data-theme="sepia"] .imagery-era-mini-tag.era-incarnation,
+[data-theme="classic-httlvn"] .imagery-era-column.era-incarnation .imagery-era-col-header,
+[data-theme="classic-httlvn"] .imagery-era-mini-tag.era-incarnation {
+  color: #047857;
+}
+
+[data-theme="light"] .imagery-era-column.era-parousia .imagery-era-col-header,
+[data-theme="light"] .imagery-era-mini-tag.era-parousia,
+[data-theme="parchment"] .imagery-era-column.era-parousia .imagery-era-col-header,
+[data-theme="parchment"] .imagery-era-mini-tag.era-parousia,
+[data-theme="sepia"] .imagery-era-column.era-parousia .imagery-era-col-header,
+[data-theme="sepia"] .imagery-era-mini-tag.era-parousia,
+[data-theme="classic-httlvn"] .imagery-era-column.era-parousia .imagery-era-col-header,
+[data-theme="classic-httlvn"] .imagery-era-mini-tag.era-parousia {
+  color: #6d28d9;
+}
+
+[data-theme="light"] .seo-brand-badge,
+[data-theme="parchment"] .seo-brand-badge,
+[data-theme="sepia"] .seo-brand-badge,
+[data-theme="classic-httlvn"] .seo-brand-badge {
+  color: #ffffff;
+}
+
+[data-theme="light"] .devotion-ref-tag,
+[data-theme="parchment"] .devotion-ref-tag,
+[data-theme="sepia"] .devotion-ref-tag,
+[data-theme="classic-httlvn"] .devotion-ref-tag {
+  color: #9a3412;
+}
+
+[data-theme="light"] .devotion-audio-chip,
+[data-theme="parchment"] .devotion-audio-chip,
+[data-theme="sepia"] .devotion-audio-chip,
+[data-theme="classic-httlvn"] .devotion-audio-chip {
+  background: #3f6b21;
+  color: #ffffff;
+}

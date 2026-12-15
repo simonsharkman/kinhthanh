@@ -4,7 +4,77 @@
    ========================================================================== */
 
 :root {
-  /* Royal Sanctuary Dark Theme (Default - Warm, Eye-Friendly & High Contrast) */
+  /* Pure Light Theme (Default - Crisp White Book Page & Ink Black Text) */
+  --bg-primary: #ffffff;
+  --bg-surface: #f7f8fa;
+  --bg-card: #f2f4f7;
+  --bg-card-hover: #e8ecf1;
+  --bg-overlay: rgba(255, 255, 255, 0.94);
+
+  --text-primary: #111111;
+  --text-secondary: #374151;
+  --text-muted: #525c6b;
+  --text-verse-num: #8a5300;
+  --highlight-verse-text: #7c2d12;
+
+  /* Printed-Bible Antique Bronze Accent (WCAG AA >= 6.1:1 on White) */
+  --accent-gold: #8a5300;
+  --accent-gold-light: #a16207;
+  --accent-gold-dark: #6b3f00;
+  --accent-gold-glow: rgba(138, 83, 0, 0.14);
+  --accent-gold-border: rgba(138, 83, 0, 0.30);
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(17, 24, 39, 0.10);
+  --border-medium: rgba(17, 24, 39, 0.20);
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(138, 83, 0, 0.24);
+
+  /* 8 Biblical Genres */
+  --genre-torah: #d97706;        /* Luật pháp - Hổ phách */
+  --genre-history: #b45309;      /* Lịch sử - Đỏ đồng */
+  --genre-poetry: #0891b2;       /* Thơ ca & Khôn ngoan - Ngọc lam */
+  --genre-prophecy: #7c3aed;     /* Tiên tri - Tím hoàng gia */
+  --genre-gospels: #be123c;      /* Tin Lành / Phúc âm - Hồng ngọc sâu (WCAG AA) */
+  --genre-acts: #059669;         /* Công vụ / Lịch sử HT - Lục bảo */
+  --genre-epistles: #2563eb;     /* Thư tín - Lam Cobalt */
+  --genre-apocalyptic: #d97706;  /* Khải huyền - Hổ phách hoàng gia */
+
+  /* UI Feedback */
+  --status-success: #047857;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+  --status-info: #2563eb;
+
+  /* Typography & HTTLVN Authentic Scripture Fonts (Arial System + Vietnamese-Complete Sans Fallbacks, Zero Arial-Black/Playfair Mismatch) */
+  --font-brand: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-heading: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-bible: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-scripture: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-reader: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-ui: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
+  --font-hebrew-greek: 'SBL BibLit', 'Cardo', 'Times New Roman', serif;
+  --font-ethnic: 'Noto Sans', 'Charis SIL', 'Gentium Plus', 'Noto Serif', 'Segoe UI', sans-serif;
+
+  /* Font Scaling & Line Heights (Gọn gàng, sắc nét chuẩn sách in trên nền trắng) */
+  --bible-font-size: 1.15rem;
+  --bible-line-height: 1.68;
+  --bible-letter-spacing: 0.005em;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.13);
+  --shadow-gold: 0 0 18px rgba(138, 83, 0, 0.14);
+
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Royal Sanctuary Dark Theme (Night Reading) */
+[data-theme="dark"] {
   --bg-primary: #0c1018;
   --bg-surface: #131a27;
   --bg-card: #192335;
@@ -17,60 +87,29 @@
   --text-verse-num: #e5c158;
   --highlight-verse-text: #f7d56b;
 
-  /* Royal Antique Gold Accent */
   --accent-gold: #e5c158;
   --accent-gold-light: #fae49c;
   --accent-gold-dark: #b88c1b;
   --accent-gold-glow: rgba(229, 193, 88, 0.25);
   --accent-gold-border: rgba(229, 193, 88, 0.42);
 
-  /* Borders & Dividers */
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-medium: rgba(255, 255, 255, 0.18);
   --glass-bg: rgba(19, 26, 39, 0.82);
   --glass-border: rgba(229, 193, 88, 0.25);
 
-  /* 8 Biblical Genres */
-  --genre-torah: #d97706;        /* Luật pháp - Hổ phách */
-  --genre-history: #b45309;      /* Lịch sử - Đỏ đồng */
-  --genre-poetry: #0891b2;       /* Thơ ca & Khôn ngoan - Ngọc lam */
-  --genre-prophecy: #7c3aed;     /* Tiên tri - Tím hoàng gia */
-  --genre-gospels: #ea7a8f;      /* Tin Lành / Phúc âm - Hồng Thạch Anh dịu mắt (Rose Gold) */
-  --genre-acts: #059669;         /* Công vụ / Lịch sử HT - Lục bảo */
-  --genre-epistles: #2563eb;     /* Thư tín - Lam Cobalt */
-  --genre-apocalyptic: #f59e0b;  /* Khải huyền - Vàng kim rực rỡ */
+  --genre-gospels: #ea7a8f;
+  --genre-apocalyptic: #f59e0b;
 
-  /* UI Feedback */
   --status-success: #10b981;
   --status-warning: #f59e0b;
   --status-danger: #ef4444;
   --status-info: #3b82f6;
 
-  /* Typography & HTTLVN Authentic Scripture Fonts (Arial System + Vietnamese-Complete Sans Fallbacks, Zero Arial-Black/Playfair Mismatch) */
-  --font-brand: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-heading: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-bible: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-scripture: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-reader: Arial, 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-ui: Arial, 'Be Vietnam Pro', 'Noto Sans', 'Segoe UI', Helvetica, sans-serif;
-  --font-hebrew-greek: 'SBL BibLit', 'Cardo', 'Times New Roman', serif;
-  --font-ethnic: 'Noto Sans', 'Charis SIL', 'Gentium Plus', 'Noto Serif', 'Segoe UI', sans-serif;
-
-  /* Font Scaling & Line Heights (Gọn gàng, ưu tiên tối đa nội dung đọc Kinh Thánh) */
-  --bible-font-size: 1.15rem;
-  --bible-line-height: 1.62;
-  --bible-letter-spacing: 0.008em;
-
-  /* Shadows */
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.6);
   --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.25);
-
-  /* Transitions */
-  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Parchment Ivory Theme (Day / Classical Study) */
@@ -105,35 +144,38 @@
   --shadow-gold: 0 0 20px rgba(150, 103, 8, 0.18);
 }
 
-/* 3. Pure Light Theme (Minimalist White Page) */
+/* 3. Pure Light Theme (Minimalist White Page & Deep Ink Black Text) */
 [data-theme="light"] {
   --bg-primary: #ffffff;
-  --bg-surface: #f8fafc;
-  --bg-card: #f1f5f9;
-  --bg-card-hover: #e2e8f0;
-  --bg-overlay: rgba(255, 255, 255, 0.92);
+  --bg-surface: #f7f8fa;
+  --bg-card: #f2f4f7;
+  --bg-card-hover: #e8ecf1;
+  --bg-overlay: rgba(255, 255, 255, 0.94);
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-verse-num: #b45309;
-  --highlight-verse-text: #b45309;
+  --text-primary: #111111;
+  --text-secondary: #374151;
+  --text-muted: #525c6b;
+  --text-verse-num: #8a5300;
+  --highlight-verse-text: #7c2d12;
 
-  --accent-gold: #b45309;
-  --accent-gold-light: #d97706;
-  --accent-gold-dark: #78350f;
-  --accent-gold-glow: rgba(180, 83, 9, 0.18);
-  --accent-gold-border: rgba(180, 83, 9, 0.32);
+  --accent-gold: #8a5300;
+  --accent-gold-light: #a16207;
+  --accent-gold-dark: #6b3f00;
+  --accent-gold-glow: rgba(138, 83, 0, 0.14);
+  --accent-gold-border: rgba(138, 83, 0, 0.30);
 
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-medium: rgba(15, 23, 42, 0.16);
-  --glass-bg: rgba(248, 250, 252, 0.9);
-  --glass-border: rgba(180, 83, 9, 0.22);
+  --border-subtle: rgba(17, 24, 39, 0.10);
+  --border-medium: rgba(17, 24, 39, 0.20);
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(138, 83, 0, 0.24);
 
-  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+  --genre-gospels: #be123c;
+  --status-success: #047857;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09);
-  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
-  --shadow-gold: 0 0 20px rgba(180, 83, 9, 0.15);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.13);
+  --shadow-gold: 0 0 18px rgba(138, 83, 0, 0.14);
 }
 
 /* 4. Sepia Warm Twilight Theme (Eye Care / Sunset Reading) */
@@ -264,23 +306,23 @@
    DYNAMIC TYPOGRAPHY & FONT SIZE SCALING
    ========================================================================== */
 [data-font-size="small"] {
-  --bible-font-size: 1.02rem;
-  --bible-line-height: 1.55;
+  --bible-font-size: 1.03rem;
+  --bible-line-height: 1.58;
 }
 
 [data-font-size="medium"] {
   --bible-font-size: 1.15rem;
-  --bible-line-height: 1.62;
+  --bible-line-height: 1.68;
 }
 
 [data-font-size="large"] {
-  --bible-font-size: 1.32rem;
-  --bible-line-height: 1.7;
+  --bible-font-size: 1.3rem;
+  --bible-line-height: 1.74;
 }
 
 [data-font-size="xlarge"] {
-  --bible-font-size: 1.5rem;
-  --bible-line-height: 1.78;
+  --bible-font-size: 1.48rem;
+  --bible-line-height: 1.8;
 }
 
 /* ==========================================================================

@@ -38,15 +38,15 @@ export const ALL_TRANSLATIONS = [
 
 export const THEMES_LIST = [
   {
-    id: 'dark',
-    name: 'Dạ Kim Hoàng Gia',
-    subtitle: 'Nền tối trầm mặc • Vàng kim quý phái (Chống mỏi mắt ban đêm)',
-    icon: 'fa-moon',
-    palette: ['#0a0d14', '#121824', '#f1f5f9', '#d4af37'],
-    previewBg: '#0a0d14',
-    previewCard: '#121824',
-    previewText: '#f1f5f9',
-    previewAccent: '#d4af37'
+    id: 'light',
+    name: 'Trắng Sách In',
+    subtitle: 'Nền trắng tinh khôi • Chữ đen mực sắc nét chuẩn sách in (Mặc định)',
+    icon: 'fa-sun',
+    palette: ['#ffffff', '#f7f8fa', '#111111', '#8a5300'],
+    previewBg: '#ffffff',
+    previewCard: '#f7f8fa',
+    previewText: '#111111',
+    previewAccent: '#8a5300'
   },
   {
     id: 'parchment',
@@ -60,15 +60,15 @@ export const THEMES_LIST = [
     previewAccent: '#966708'
   },
   {
-    id: 'light',
-    name: 'Trang Sách Trắng Tinh',
-    subtitle: 'Nền trắng tinh khôi • Chữ đen mực sắc nét như trang sách in',
-    icon: 'fa-sun',
-    palette: ['#ffffff', '#f8fafc', '#0f172a', '#b45309'],
-    previewBg: '#ffffff',
-    previewCard: '#f8fafc',
-    previewText: '#0f172a',
-    previewAccent: '#b45309'
+    id: 'dark',
+    name: 'Dạ Kim Hoàng Gia',
+    subtitle: 'Nền tối trầm mặc • Vàng kim quý phái (Chống mỏi mắt ban đêm)',
+    icon: 'fa-moon',
+    palette: ['#0a0d14', '#121824', '#f1f5f9', '#d4af37'],
+    previewBg: '#0a0d14',
+    previewCard: '#121824',
+    previewText: '#f1f5f9',
+    previewAccent: '#d4af37'
   },
   {
     id: 'sepia',
@@ -160,8 +160,8 @@ export class AppState {
     // Ngôn ngữ hiển thị cho Tab riêng biệt "KT Đối Chiếu" (BibleHub TSK): 'vi' (Vietnamese - BTT 1925) hoặc 'en' (English - BibleHub TSK)
     this.tskLanguage = storage.getPreference('tsk_language', 'vi');
 
-    // Visual Theme (dark, parchment, light, sepia, midnight, sage)
-    this.currentTheme = storage.getPreference('theme', 'dark');
+    // Visual Theme (light, parchment, dark, sepia, midnight, sage)
+    this.currentTheme = storage.getPreference('theme', 'light');
 
     // Font Size Preference (small, medium, large, xlarge)
     this.currentFontSize = storage.getPreference('font_size', 'medium');
@@ -269,6 +269,29 @@ export class AppState {
     storage.savePreference('theme', themeName);
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', themeName);
+      const lightPalette = {
+        'light': '#ffffff',
+        'parchment': '#fcf8ee',
+        'sepia': '#f5ebd7',
+        'classic-httlvn': '#fdfbf7'
+      };
+      const darkPalette = {
+        'dark': '#0c1018',
+        'midnight': '#080e1a',
+        'sage': '#0a1410'
+      };
+      const isLight = Object.prototype.hasOwnProperty.call(lightPalette, themeName);
+      const bgHex = lightPalette[themeName] || darkPalette[themeName] || '#ffffff';
+      if (document.documentElement.style) {
+        document.documentElement.style.backgroundColor = bgHex;
+        document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+      }
+      const metaThemeColor = typeof document.querySelector === 'function'
+        ? document.querySelector('meta[name="theme-color"]')
+        : null;
+      if (metaThemeColor) {
+        metaThemeColor.setAttribute('content', bgHex);
+      }
     }
     this.notify('THEME_CHANGED', { theme: themeName });
   }

@@ -948,7 +948,7 @@ class LogosApp {
                   So sánh từ ngữ và nguyên ngữ gốc để nắm bắt sâu sắc từng câu Kinh Thánh.
                 </p>
               </div>
-              <button id="parallel-add-versions-btn" class="drawer-action-btn" style="background: var(--accent-gold); color: #000; border: none; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem;">
+              <button id="parallel-add-versions-btn" class="drawer-action-btn parallel-add-versions-btn">
                 <i class="fa-solid fa-layer-group"></i> Chọn Bản Dịch
               </button>
             </div>
@@ -2682,8 +2682,8 @@ class LogosApp {
             Nhằm giữ trọn <strong>sự tôn nghiêm của Kinh Thánh</strong>, Website tuyệt đối <strong>không sử dụng quảng cáo bật lên (popup/vignette), không chặn cú nhấp chuột và không đẩy thông báo nổi</strong>. Bên cạnh sự dâng hiến tự nguyện, Website chỉ dành duy nhất một khung quảng cáo tĩnh gọn gàng ở cuối trang (<strong>Google AdSense</strong>) để duy trì máy chủ miễn phí cho cộng đồng.
           </p>
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0.85rem; margin-bottom: 0.75rem; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.82rem;">
-            <span><i class="fa-solid fa-shield-heart" style="color: #34d399; margin-right: 0.35rem;"></i> <strong>Chế độ Tôn Nghiêm Đang Bật:</strong> 0 Popup &bull; 0 Quảng cáo che Kinh Thánh &bull; Chỉ khung tĩnh cuối trang</span>
-            <span style="color: #34d399; font-weight: 700;">Sạch &amp; Văn Minh</span>
+            <span><i class="fa-solid fa-shield-heart" style="color: var(--status-success); margin-right: 0.35rem;"></i> <strong>Chế độ Tôn Nghiêm Đang Bật:</strong> 0 Popup &bull; 0 Quảng cáo che Kinh Thánh &bull; Chỉ khung tĩnh cuối trang</span>
+            <span style="color: var(--status-success); font-weight: 700;">Sạch &amp; Văn Minh</span>
           </div>
 
           <!-- Khung hiển thị Google AdSense trực tiếp -->
@@ -8860,10 +8860,10 @@ class LogosApp {
             <link rel="stylesheet" href="css/components.css">
             <link rel="stylesheet" href="css/layout.css">
             <style>
-              body { padding: 2.5rem 3rem; max-width: 860px; margin: 0 auto; background: var(--bg-deep, #0a0d14); color: var(--text-primary, #e6edf3); font-family: var(--font-body, system-ui); }
-              .header { border-bottom: 2px solid var(--accent-gold, #d4af37); padding-bottom: 1.25rem; margin-bottom: 2rem; }
-              .header h1 { font-family: var(--font-brand, Georgia); color: var(--accent-gold, #d4af37); margin: 0; font-size: 1.8rem; }
-              .header p { color: var(--text-muted, #8b949e); margin-top: 0.5rem; font-size: 0.95rem; }
+              body { padding: 2.5rem 3rem; max-width: 860px; margin: 0 auto; background: var(--bg-primary, #ffffff); color: var(--text-primary, #111111); font-family: var(--font-bible, Arial, sans-serif); }
+              .header { border-bottom: 2px solid var(--accent-gold, #8a5300); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+              .header h1 { font-family: var(--font-brand, Arial, sans-serif); color: var(--accent-gold, #8a5300); margin: 0; font-size: 1.8rem; }
+              .header p { color: var(--text-muted, #525c6b); margin-top: 0.5rem; font-size: 0.95rem; }
             </style>
           </head>
           <body>

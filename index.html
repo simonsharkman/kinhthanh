@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark" style="background-color:#0c1018;color-scheme:dark;">
+<html lang="vi" data-theme="light" style="background-color:#ffffff;color-scheme:light;">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -9,7 +9,7 @@
     (function () {
       try {
         var raw = localStorage.getItem('logos_pref_theme');
-        var theme = raw ? JSON.parse(raw) : 'dark';
+        var theme = raw ? JSON.parse(raw) : 'light';
         var palette = {
           'dark':           { bg: '#0c1018', scheme: 'dark' },
           'midnight':       { bg: '#080e1a', scheme: 'dark' },
@@ -19,9 +19,9 @@
           'light':          { bg: '#ffffff', scheme: 'light' },
           'classic-httlvn': { bg: '#fdfbf7', scheme: 'light' }
         };
-        var cfg = palette[theme] || palette['dark'];
+        var cfg = palette[theme] || palette['light'];
         var root = document.documentElement;
-        root.setAttribute('data-theme', palette[theme] ? theme : 'dark');
+        root.setAttribute('data-theme', palette[theme] ? theme : 'light');
         root.style.backgroundColor = cfg.bg;
         root.style.colorScheme = cfg.scheme;
       } catch (e) {}
@@ -39,7 +39,7 @@
   <link rel="alternate icon" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#0c1018">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kinh Thánh Logos">
@@ -172,19 +172,19 @@
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
-  <!-- Critical Inline CSS (Instant First Paint, Zero White Flash / FOUC & Zero CLS) -->
+  <!-- Critical Inline CSS (Instant First Paint, Zero FOUC & Zero CLS) -->
   <style>
     :root {
-      --bg-primary: #0c1018;
-      --bg-surface: #131a27;
-      --text-primary: #f8fafc;
-      --accent-gold: #e5c158;
+      --bg-primary: #ffffff;
+      --bg-surface: #f7f8fa;
+      --text-primary: #111111;
+      --accent-gold: #8a5300;
     }
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-primary, #0c1018);
-      color: var(--text-primary, #f8fafc);
+      background-color: var(--bg-primary, #ffffff);
+      color: var(--text-primary, #111111);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
@@ -192,7 +192,7 @@
     .hidden, [hidden] { display: none !important; }
     button, input, select, textarea { color: inherit; background-color: transparent; }
     #admin-banner-container { min-height: 38px; }
-    #main-header { min-height: 52px; background: var(--bg-surface, #131a27); }
+    #main-header { min-height: 52px; background: #4b5e28; }
     .portal-main-tabs { min-height: 48px; }
     .omni-search-wrapper { min-height: 38px; }
     .adsbygoogle { display: block; min-height: 90px; }
@@ -239,9 +239,9 @@
   </script>
 
   <!-- Core Stylesheets (Synchronous load prevents white FOUC flash; animations remain async) -->
-  <link rel="stylesheet" href="css/design-tokens.css?v=5.4.8">
-  <link rel="stylesheet" href="css/layout.css?v=5.4.8">
-  <link rel="stylesheet" href="css/components.css?v=5.4.10">
+  <link rel="stylesheet" href="css/design-tokens.css?v=5.4.11">
+  <link rel="stylesheet" href="css/layout.css?v=5.4.11">
+  <link rel="stylesheet" href="css/components.css?v=5.4.11">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
@@ -326,7 +326,7 @@
 
       <!-- Nút Đổi Màu Sắc & Giao Diện Trang (Chữ nhỏ tối giản, không icon) -->
       <button id="theme-toggle-btn" class="selector-pill theme-selector-pill header-compact-text-btn" title="Đổi màu sắc & giao diện trang">
-        <span id="current-theme-label">Dạ Kim</span>
+        <span id="current-theme-label">Trắng</span>
       </button>
 
       <!-- Nút Cấu Hình Banner Quản Trị Viên (Chữ nhỏ tối giản, không icon) -->
@@ -2772,7 +2772,7 @@
   <script type="importmap">
   {
     "imports": {
-      "./js/state.js": "./js/state.js?v=4.8.0",
+      "./js/state.js": "./js/state.js?v=5.4.11",
       "./js/storage.js": "./js/storage.js?v=5.3.0",
       "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.7",
       "./js/hermeneutics-engine.js": "./js/hermeneutics-engine.js?v=4.9.0",
@@ -2790,6 +2790,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.10"></script>
+  <script type="module" src="js/app.js?v=5.4.11"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
   "description": "Nền tảng đọc, tra cứu và đối chiếu Kinh Thánh đa bản dịch chuyên sâu tích hợp âm thanh AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0d14",
-  "theme_color": "#0d1117",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "vi",
   "icons": [
     {

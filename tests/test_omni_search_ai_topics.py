@@ -54,8 +54,8 @@ def test_components_css_ai_card_theme_contrast_and_cache_bust():
     assert len(re.findall(r"font-weight:\s*(?:800|900)\b", css)) == 0
 
     html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-    assert "css/components.css?v=5.4.10" in html
-    assert "js/app.js?v=5.4.10" in html
+    assert "css/components.css?v=5.4.11" in html
+    assert "js/app.js?v=5.4.11" in html
 
 
 def test_ai_theological_topics_data_integrity():
