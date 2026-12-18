@@ -937,7 +937,7 @@
 
 .btn-primary {
   background: var(--accent-gold);
-  color: #0a0d14;
+  color: var(--on-accent, #ffffff);
   border: none;
   padding: 0.65rem 1.25rem;
   border-radius: 6px;
@@ -4040,9 +4040,9 @@
 .theme-active-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--accent-gold);
-  background: rgba(212, 175, 55, 0.15);
-  border: 1px solid var(--accent-gold-border);
+  color: var(--on-accent, #ffffff);
+  background: var(--accent-gold);
+  border: 1px solid var(--accent-gold);
   padding: 2px 7px;
   border-radius: 12px;
   display: none;
@@ -4111,7 +4111,7 @@
 
 .font-size-btn.active {
   border-color: var(--accent-gold);
-  background: rgba(212, 175, 55, 0.12);
+  background: var(--accent-gold-glow);
   color: var(--accent-gold);
   font-weight: 700;
   box-shadow: 0 0 12px var(--accent-gold-glow);
@@ -4443,8 +4443,9 @@
 }
 
 .tsk-edition-btn.active {
-  background: rgba(212, 175, 55, 0.16);
+  background: var(--accent-gold-glow);
   border-color: var(--accent-gold);
+  color: var(--text-primary);
   box-shadow: 0 0 14px var(--accent-gold-glow);
 }
 
@@ -4608,7 +4609,7 @@
 }
 
 .tsk-arrow-btn:hover .arrow-main {
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .tsk-arrow-btn:hover .arrow-sub {
@@ -4617,7 +4618,7 @@
 
 .tsk-arrow-btn:hover .arrow-icon {
   background: var(--accent-gold);
-  color: #0a0d14;
+  color: var(--on-accent, #ffffff);
 }
 
 .tsk-coord-center {
@@ -4770,7 +4771,7 @@
 
 .tsk-vnum-pill.active {
   background: var(--accent-gold);
-  color: #000;
+  color: var(--on-accent, #ffffff);
   border-color: var(--accent-gold);
   font-weight: 700;
 }
@@ -4866,7 +4867,8 @@
   font-weight: 700;
   padding: 0.15rem 0.55rem;
   border-radius: 12px;
-  background: rgba(212, 175, 55, 0.18);
+  background: var(--accent-gold-glow);
+  border: 1px solid var(--accent-gold-border);
   color: var(--accent-gold);
   border: 1px solid var(--accent-gold-border);
 }
@@ -4988,7 +4990,7 @@
 
 .tsk-outline-vbtn,
 .tsk-focus-single-btn {
-  background: rgba(212, 175, 55, 0.14);
+  background: var(--accent-gold-glow);
   border: 1px solid var(--accent-gold-border);
   color: var(--accent-gold);
   font-size: 0.74rem;
@@ -5002,7 +5004,7 @@
 .tsk-outline-vbtn:hover,
 .tsk-focus-single-btn:hover {
   background: var(--accent-gold);
-  color: #000;
+  color: var(--on-accent, #ffffff);
 }
 
 .tsk-outline-desc {
@@ -6448,7 +6450,7 @@
 
 .portal-btn:hover {
   background: var(--accent-gold);
-  color: #000;
+  color: var(--on-accent, #ffffff);
 }
 
 .portal-btn.btn-blue {
@@ -6665,7 +6667,7 @@
 }
 
 .devotion-audio-chip {
-  background: #558b2f;
+  background: #3f6b21;
   color: #fff;
   padding: 0.1rem 0.45rem;
   border-radius: 3px;
@@ -8590,11 +8592,11 @@
 }
 
 .media-season-pill.active {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+  background: var(--accent-gold-glow);
   border-color: var(--accent-gold);
   color: var(--accent-gold);
   font-weight: 700;
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+  box-shadow: 0 0 10px var(--accent-gold-glow);
 }
 
 
@@ -8751,8 +8753,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.75rem;
-  background: rgba(229, 193, 88, 0.15);
-  border: 1px solid rgba(229, 193, 88, 0.4);
+  background: var(--accent-gold-glow);
+  border: 1px solid var(--accent-gold-border);
   color: var(--accent-gold);
   border-radius: 999px;
   font-size: 0.75rem;
@@ -8807,14 +8809,14 @@
 }
 
 .quiz-subtab-btn:hover {
-  background: rgba(229, 193, 88, 0.1);
+  background: var(--accent-gold-glow);
   color: var(--accent-gold);
-  border-color: rgba(229, 193, 88, 0.35);
+  border-color: var(--accent-gold-border);
 }
 
 .quiz-subtab-btn.active {
   background: var(--accent-gold);
-  color: #0a0d14;
+  color: var(--on-accent, #ffffff);
   border-color: var(--accent-gold);
   box-shadow: 0 4px 14px var(--accent-gold-glow);
 }
@@ -11527,12 +11529,12 @@
 .omni-dv-open-btn {
   background: var(--accent-gold);
   border-color: var(--accent-gold);
-  color: #111827;
+  color: var(--on-accent, #ffffff);
 }
 
 .omni-dv-open-btn:hover {
   filter: brightness(1.06);
-  color: #111827;
+  color: var(--on-accent, #ffffff);
 }
 
 /* ==========================================================================
@@ -11799,9 +11801,9 @@
 [data-theme="parchment"] .drawer-action-btn,
 [data-theme="sepia"] .drawer-action-btn,
 [data-theme="classic-httlvn"] .drawer-action-btn {
-  background: rgba(138, 83, 0, 0.09);
-  color: #784500;
-  border-color: rgba(138, 83, 0, 0.30);
+  background: var(--accent-gold-glow);
+  color: var(--accent-gold);
+  border-color: var(--accent-gold-border);
 }
 
 [data-theme="light"] .drawer-action-btn.parallel-add-versions-btn,
@@ -12043,4 +12045,167 @@
 
 [data-theme="light"] #portal-reader-chapter-container {
   background: #ffffff;
+}
+
+/* ==========================================================================
+   COMPREHENSIVE 7-THEME CONTRAST GUARANTEES (v5.4.13)
+   Ensures WCAG AA >= 4.5:1 across light, parchment, sepia, classic-httlvn,
+   dark, midnight, and sage themes on every view.
+   ========================================================================== */
+[data-theme="dark"] #omni-search-input,
+[data-theme="midnight"] #omni-search-input,
+[data-theme="sage"] #omni-search-input {
+  background: rgba(0, 0, 0, 0.34);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] #omni-search-input::placeholder,
+[data-theme="midnight"] #omni-search-input::placeholder,
+[data-theme="sage"] #omni-search-input::placeholder {
+  color: rgba(248, 250, 252, 0.72);
+}
+
+[data-theme="dark"] .devotion-passage-link,
+[data-theme="dark"] .spiritual-ref-pill,
+[data-theme="midnight"] .devotion-passage-link,
+[data-theme="midnight"] .spiritual-ref-pill,
+[data-theme="sage"] .devotion-passage-link,
+[data-theme="sage"] .spiritual-ref-pill {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .devotion-passage-link:hover,
+[data-theme="dark"] .spiritual-ref-pill:hover,
+[data-theme="midnight"] .devotion-passage-link:hover,
+[data-theme="midnight"] .spiritual-ref-pill:hover,
+[data-theme="sage"] .devotion-passage-link:hover,
+[data-theme="sage"] .spiritual-ref-pill:hover {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .devotion-block-title,
+[data-theme="midnight"] .devotion-block-title,
+[data-theme="sage"] .devotion-block-title {
+  color: var(--accent-gold-light);
+}
+
+[data-theme="dark"] .devotion-ref-tag,
+[data-theme="midnight"] .devotion-ref-tag,
+[data-theme="sage"] .devotion-ref-tag {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .portal-subitem-link .portal-arrow,
+[data-theme="dark"] .portal-subitem-link:hover,
+[data-theme="midnight"] .portal-subitem-link .portal-arrow,
+[data-theme="midnight"] .portal-subitem-link:hover,
+[data-theme="sage"] .portal-subitem-link .portal-arrow,
+[data-theme="sage"] .portal-subitem-link:hover {
+  color: #f87171;
+}
+
+[data-theme="dark"] .tklk-nav-link,
+[data-theme="dark"] .tklk-nav-btn-link,
+[data-theme="midnight"] .tklk-nav-link,
+[data-theme="midnight"] .tklk-nav-btn-link,
+[data-theme="sage"] .tklk-nav-link,
+[data-theme="sage"] .tklk-nav-btn-link {
+  color: var(--accent-gold-light);
+}
+
+[data-theme="dark"] .tklk-simple-link,
+[data-theme="midnight"] .tklk-simple-link,
+[data-theme="sage"] .tklk-simple-link {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .contact-action-pill.zalo-pill,
+[data-theme="dark"] .feedback-zalo-direct-btn,
+[data-theme="midnight"] .contact-action-pill.zalo-pill,
+[data-theme="midnight"] .feedback-zalo-direct-btn,
+[data-theme="sage"] .contact-action-pill.zalo-pill,
+[data-theme="sage"] .feedback-zalo-direct-btn {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .portal-select option,
+[data-theme="dark"] .portal-select optgroup,
+[data-theme="midnight"] .portal-select option,
+[data-theme="midnight"] .portal-select optgroup,
+[data-theme="sage"] .portal-select option,
+[data-theme="sage"] .portal-select optgroup {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .tsk-verse-anchor-link,
+[data-theme="parchment"] .tsk-verse-anchor-link,
+[data-theme="sepia"] .tsk-verse-anchor-link,
+[data-theme="classic-httlvn"] .tsk-verse-anchor-link {
+  color: #075985;
+}
+
+[data-theme="sepia"] .tklk-nav-link,
+[data-theme="sepia"] .tklk-nav-btn-link,
+[data-theme="parchment"] .tklk-nav-link,
+[data-theme="parchment"] .tklk-nav-btn-link {
+  color: #1e40af;
+}
+
+[data-theme="light"] .quiz-score-tag,
+[data-theme="parchment"] .quiz-score-tag,
+[data-theme="sepia"] .quiz-score-tag,
+[data-theme="classic-httlvn"] .quiz-score-tag {
+  color: #064e3b;
+  background: rgba(6, 78, 59, 0.10);
+}
+
+[data-theme="light"] .bank-name-badge,
+[data-theme="light"] .adsense-status-pill,
+[data-theme="light"] .contact-action-pill.call-pill,
+[data-theme="parchment"] .bank-name-badge,
+[data-theme="parchment"] .adsense-status-pill,
+[data-theme="parchment"] .contact-action-pill.call-pill,
+[data-theme="sepia"] .bank-name-badge,
+[data-theme="sepia"] .adsense-status-pill,
+[data-theme="sepia"] .contact-action-pill.call-pill,
+[data-theme="classic-httlvn"] .bank-name-badge,
+[data-theme="classic-httlvn"] .adsense-status-pill,
+[data-theme="classic-httlvn"] .contact-action-pill.call-pill {
+  color: #064e3b;
+}
+
+[data-theme="light"] .contact-action-pill.call-pill,
+[data-theme="parchment"] .contact-action-pill.call-pill,
+[data-theme="sepia"] .contact-action-pill.call-pill,
+[data-theme="classic-httlvn"] .contact-action-pill.call-pill {
+  background: rgba(6, 78, 59, 0.09);
+  border-color: rgba(6, 78, 59, 0.35);
+}
+
+[data-theme="light"] .contact-action-pill.zalo-pill,
+[data-theme="light"] .feedback-zalo-direct-btn,
+[data-theme="parchment"] .contact-action-pill.zalo-pill,
+[data-theme="parchment"] .feedback-zalo-direct-btn,
+[data-theme="sepia"] .contact-action-pill.zalo-pill,
+[data-theme="sepia"] .feedback-zalo-direct-btn,
+[data-theme="classic-httlvn"] .contact-action-pill.zalo-pill,
+[data-theme="classic-httlvn"] .feedback-zalo-direct-btn {
+  color: #1e40af;
+  background: rgba(30, 64, 175, 0.09);
+  border-color: rgba(30, 64, 175, 0.32);
+}
+
+[data-theme="light"] .portal-select option,
+[data-theme="light"] .portal-select optgroup,
+[data-theme="parchment"] .portal-select option,
+[data-theme="parchment"] .portal-select optgroup,
+[data-theme="sepia"] .portal-select option,
+[data-theme="sepia"] .portal-select optgroup,
+[data-theme="classic-httlvn"] .portal-select option,
+[data-theme="classic-httlvn"] .portal-select optgroup {
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }

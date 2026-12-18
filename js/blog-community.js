@@ -499,7 +499,7 @@ export class BlogSystem {
                 <h4 style="font-family: var(--font-brand); color: var(--accent-gold-light); font-size: 1.05rem; margin: 0;">
                   <i class="fa-solid fa-comments"></i> Phòng Chat Thảo Luận
                 </h4>
-                <span class="banner-badge" style="background: var(--status-success); color: #fff; font-size: 0.68rem;">Trực Tuyến</span>
+                <span class="banner-badge" style="background: #047857; color: #ffffff; font-size: 0.68rem;">Trực Tuyến</span>
               </div>
               <div id="chat-messages-box" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; padding-right: 0.25rem;">
                 ${chatHTML}

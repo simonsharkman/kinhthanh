@@ -19,10 +19,11 @@
 
   /* Printed-Bible Antique Bronze Accent (WCAG AA >= 6.1:1 on White) */
   --accent-gold: #8a5300;
-  --accent-gold-light: #a16207;
+  --accent-gold-light: #925600;
   --accent-gold-dark: #6b3f00;
   --accent-gold-glow: rgba(138, 83, 0, 0.14);
   --accent-gold-border: rgba(138, 83, 0, 0.30);
+  --on-accent: #ffffff;
 
   /* Borders & Dividers */
   --border-subtle: rgba(17, 24, 39, 0.10);
@@ -41,7 +42,7 @@
   --genre-apocalyptic: #d97706;  /* Khải huyền - Hổ phách hoàng gia */
 
   /* UI Feedback */
-  --status-success: #047857;
+  --status-success: #065f46;
   --status-warning: #d97706;
   --status-danger: #dc2626;
   --status-info: #2563eb;
@@ -83,15 +84,16 @@
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
-  --text-muted: #8b9bb4;
+  --text-muted: #9baac2;
   --text-verse-num: #e5c158;
   --highlight-verse-text: #f7d56b;
 
   --accent-gold: #e5c158;
   --accent-gold-light: #fae49c;
   --accent-gold-dark: #b88c1b;
-  --accent-gold-glow: rgba(229, 193, 88, 0.25);
+  --accent-gold-glow: rgba(229, 193, 88, 0.15);
   --accent-gold-border: rgba(229, 193, 88, 0.42);
+  --on-accent: #0a0d14;
 
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-medium: rgba(255, 255, 255, 0.18);
@@ -123,25 +125,27 @@
 
   --text-primary: #272118;
   --text-secondary: #574c3d;
-  --text-muted: #827563;
-  --text-verse-num: #966708;
-  --highlight-verse-text: #8a4b00;
+  --text-muted: #5a4e3e;
+  --text-verse-num: #7a4e00;
+  --highlight-verse-text: #7c2d12;
 
-  --accent-gold: #966708;
-  --accent-gold-light: #b8860b;
-  --accent-gold-dark: #634303;
-  --accent-gold-glow: rgba(150, 103, 8, 0.2);
-  --accent-gold-border: rgba(150, 103, 8, 0.35);
+  --accent-gold: #7a4e00;
+  --accent-gold-light: #8a5700;
+  --accent-gold-dark: #543500;
+  --accent-gold-glow: rgba(122, 78, 0, 0.12);
+  --accent-gold-border: rgba(122, 78, 0, 0.34);
+  --on-accent: #ffffff;
+  --status-success: #065f46;
 
   --border-subtle: rgba(87, 76, 61, 0.12);
   --border-medium: rgba(87, 76, 61, 0.25);
   --glass-bg: rgba(244, 236, 216, 0.88);
-  --glass-border: rgba(150, 103, 8, 0.25);
+  --glass-border: rgba(122, 78, 0, 0.25);
 
   --shadow-sm: 0 2px 4px rgba(60, 45, 20, 0.08);
   --shadow-md: 0 4px 12px rgba(60, 45, 20, 0.12);
   --shadow-lg: 0 10px 30px rgba(60, 45, 20, 0.18);
-  --shadow-gold: 0 0 20px rgba(150, 103, 8, 0.18);
+  --shadow-gold: 0 0 20px rgba(122, 78, 0, 0.18);
 }
 
 /* 3. Pure Light Theme (Minimalist White Page & Deep Ink Black Text) */
@@ -159,10 +163,11 @@
   --highlight-verse-text: #7c2d12;
 
   --accent-gold: #8a5300;
-  --accent-gold-light: #a16207;
+  --accent-gold-light: #925600;
   --accent-gold-dark: #6b3f00;
   --accent-gold-glow: rgba(138, 83, 0, 0.14);
   --accent-gold-border: rgba(138, 83, 0, 0.30);
+  --on-accent: #ffffff;
 
   --border-subtle: rgba(17, 24, 39, 0.10);
   --border-medium: rgba(17, 24, 39, 0.20);
@@ -170,7 +175,7 @@
   --glass-border: rgba(138, 83, 0, 0.24);
 
   --genre-gospels: #be123c;
-  --status-success: #047857;
+  --status-success: #065f46;
 
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09);
@@ -188,25 +193,27 @@
 
   --text-primary: #382618;
   --text-secondary: #5c4028;
-  --text-muted: #7d5b3d;
-  --text-verse-num: #8f420b;
-  --highlight-verse-text: #9a3412;
+  --text-muted: #593e26;
+  --text-verse-num: #7c3804;
+  --highlight-verse-text: #7c2506;
 
-  --accent-gold: #a05214;
-  --accent-gold-light: #c26d25;
-  --accent-gold-dark: #6e3308;
-  --accent-gold-glow: rgba(160, 82, 20, 0.2);
-  --accent-gold-border: rgba(160, 82, 20, 0.35);
+  --accent-gold: #7c3804;
+  --accent-gold-light: #8c4108;
+  --accent-gold-dark: #5a2702;
+  --accent-gold-glow: rgba(124, 56, 4, 0.12);
+  --accent-gold-border: rgba(124, 56, 4, 0.34);
+  --on-accent: #ffffff;
+  --status-success: #064e3b;
 
   --border-subtle: rgba(56, 38, 24, 0.12);
   --border-medium: rgba(56, 38, 24, 0.22);
   --glass-bg: rgba(235, 220, 196, 0.88);
-  --glass-border: rgba(160, 82, 20, 0.25);
+  --glass-border: rgba(124, 56, 4, 0.25);
 
   --shadow-sm: 0 2px 4px rgba(56, 38, 24, 0.08);
   --shadow-md: 0 4px 12px rgba(56, 38, 24, 0.12);
   --shadow-lg: 0 10px 30px rgba(56, 38, 24, 0.16);
-  --shadow-gold: 0 0 20px rgba(160, 82, 20, 0.18);
+  --shadow-gold: 0 0 20px rgba(124, 56, 4, 0.18);
 }
 
 /* 5. Midnight Galilee Blue Theme (Deep Ocean Calm) */
@@ -219,15 +226,22 @@
 
   --text-primary: #e2e8f0;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #9eb4cc;
   --text-verse-num: #38bdf8;
   --highlight-verse-text: #7dd3fc;
 
   --accent-gold: #38bdf8;
   --accent-gold-light: #7dd3fc;
   --accent-gold-dark: #0284c7;
-  --accent-gold-glow: rgba(56, 189, 248, 0.25);
+  --accent-gold-glow: rgba(56, 189, 248, 0.16);
   --accent-gold-border: rgba(56, 189, 248, 0.4);
+  --on-accent: #080e1a;
+
+  --genre-gospels: #f472b6;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --status-info: #60a5fa;
 
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.16);
@@ -254,21 +268,28 @@
   --text-verse-num: #34d399;
   --highlight-verse-text: #fcd34d;
 
-  --accent-gold: #10b981;
+  --accent-gold: #34d399;
   --accent-gold-light: #6ee7b7;
-  --accent-gold-dark: #047857;
-  --accent-gold-glow: rgba(16, 185, 129, 0.25);
-  --accent-gold-border: rgba(16, 185, 129, 0.4);
+  --accent-gold-dark: #059669;
+  --accent-gold-glow: rgba(52, 211, 153, 0.16);
+  --accent-gold-border: rgba(52, 211, 153, 0.38);
+  --on-accent: #0a1410;
+
+  --genre-gospels: #f472b6;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --status-info: #60a5fa;
 
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.16);
   --glass-bg: rgba(17, 34, 27, 0.85);
-  --glass-border: rgba(16, 185, 129, 0.25);
+  --glass-border: rgba(52, 211, 153, 0.25);
 
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.65);
-  --shadow-gold: 0 0 20px rgba(16, 185, 129, 0.25);
+  --shadow-gold: 0 0 20px rgba(52, 211, 153, 0.25);
 }
 
 /* 7. Classic HTTLVN Portal Theme (kinhthanh.net / Tin Lành Cổ Điển) */
@@ -281,25 +302,27 @@
 
   --text-primary: #1f2937;
   --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --text-verse-num: #556b2f;
-  --highlight-verse-text: #3f6212;
+  --text-muted: #4b5563;
+  --text-verse-num: #3f551d;
+  --highlight-verse-text: #2f4611;
 
-  --accent-gold: #556b2f; /* Olive Moss Green */
-  --accent-gold-light: #6b8e23;
-  --accent-gold-dark: #3b4b20;
-  --accent-gold-glow: rgba(85, 107, 47, 0.22);
-  --accent-gold-border: rgba(85, 107, 47, 0.4);
+  --accent-gold: #3f551d; /* Olive Moss Green */
+  --accent-gold-light: #4e6924;
+  --accent-gold-dark: #2c3c13;
+  --accent-gold-glow: rgba(63, 85, 29, 0.12);
+  --accent-gold-border: rgba(63, 85, 29, 0.35);
+  --on-accent: #ffffff;
+  --status-success: #065f46;
 
-  --border-subtle: rgba(85, 107, 47, 0.15);
-  --border-medium: rgba(85, 107, 47, 0.3);
+  --border-subtle: rgba(63, 85, 29, 0.15);
+  --border-medium: rgba(63, 85, 29, 0.3);
   --glass-bg: rgba(247, 243, 234, 0.92);
-  --glass-border: rgba(85, 107, 47, 0.3);
+  --glass-border: rgba(63, 85, 29, 0.3);
 
   --shadow-sm: 0 2px 4px rgba(31, 41, 55, 0.06);
   --shadow-md: 0 4px 12px rgba(31, 41, 55, 0.1);
   --shadow-lg: 0 10px 30px rgba(31, 41, 55, 0.14);
-  --shadow-gold: 0 0 20px rgba(85, 107, 47, 0.2);
+  --shadow-gold: 0 0 20px rgba(63, 85, 29, 0.2);
 }
 
 /* ==========================================================================

@@ -106,4 +106,33 @@ def test_portal_sidebar_sticky_on_desktop():
     assert "overflow-y: auto;" in sidebar_rule
 
     assert '[data-theme="light"] #portal-reader-chapter-container' in comp_css
-    assert "css/components.css?v=5.4.12" in html
+    assert re.search(r"css/components\.css\?v=5\.4\.(?:1[2-9]|[2-9]\d)", html)
+
+
+def test_all_seven_themes_contrast_tokens_and_rules():
+    tokens = (ROOT_DIR / "css" / "design-tokens.css").read_text(encoding="utf-8")
+    comp_css = (ROOT_DIR / "css" / "components.css").read_text(encoding="utf-8")
+    layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
+
+    # --on-accent defined for :root and all 7 themes (>= 8 occurrences)
+    assert len(re.findall(r"--on-accent\s*:", tokens)) >= 8
+
+    # Calibrated contrast tokens across alternate themes
+    assert "--text-muted: #5a4e3e;" in tokens
+    assert "--accent-gold: #7a4e00;" in tokens
+    assert "--text-muted: #593e26;" in tokens
+    assert "--accent-gold: #7c3804;" in tokens
+    assert "--text-muted: #9eb4cc;" in tokens
+    assert "--accent-gold: #34d399;" in tokens
+    assert "--accent-gold: #3f551d;" in tokens
+
+    # Dark-theme Portal/TKLK/Zalo overrides and Light-theme TSK/Quiz/Donate overrides
+    assert "COMPREHENSIVE 7-THEME CONTRAST GUARANTEES" in comp_css
+    assert '[data-theme="midnight"] .tklk-simple-link' in comp_css
+    assert '[data-theme="sage"] .devotion-passage-link' in comp_css
+    assert '[data-theme="parchment"] .tsk-verse-anchor-link' in comp_css
+    assert '[data-theme="light"] .quiz-score-tag' in comp_css
+    assert '[data-theme="classic-httlvn"] .contact-action-pill.call-pill' in comp_css
+
+    assert len(re.findall(r"font-weight:\s*(?:800|900)\b", layout_css)) == 0
+    assert len(re.findall(r"font-weight:\s*(?:800|900)\b", comp_css)) == 0

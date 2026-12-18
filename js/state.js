@@ -53,11 +53,11 @@ export const THEMES_LIST = [
     name: 'Giấy Cổ Cuộn Kinh',
     subtitle: 'Tone kem ngà ấm áp • Chữ nâu sẫm cổ điển (Dịu mắt ban ngày)',
     icon: 'fa-scroll',
-    palette: ['#fcf8ee', '#f4ecd8', '#272118', '#966708'],
+    palette: ['#fcf8ee', '#f4ecd8', '#272118', '#7a4e00'],
     previewBg: '#fcf8ee',
     previewCard: '#f4ecd8',
     previewText: '#272118',
-    previewAccent: '#966708'
+    previewAccent: '#7a4e00'
   },
   {
     id: 'dark',
@@ -75,11 +75,11 @@ export const THEMES_LIST = [
     name: 'Hổ Phách Hoàng Hôn',
     subtitle: 'Nâu trà ấm dịu • Triệt tiêu ánh sáng xanh khi đọc lâu',
     icon: 'fa-mug-saucer',
-    palette: ['#f5ebd7', '#ebdcc4', '#382618', '#a05214'],
+    palette: ['#f5ebd7', '#ebdcc4', '#382618', '#7c3804'],
     previewBg: '#f5ebd7',
     previewCard: '#ebdcc4',
     previewText: '#382618',
-    previewAccent: '#a05214'
+    previewAccent: '#7c3804'
   },
   {
     id: 'midnight',
@@ -97,11 +97,11 @@ export const THEMES_LIST = [
     name: 'Vườn Ô-liu Tĩnh Lặng',
     subtitle: 'Xanh lục bảo thiền tịnh • An định và thanh thản tâm hồn',
     icon: 'fa-seedling',
-    palette: ['#0a1410', '#11221b', '#ecfdf5', '#10b981'],
+    palette: ['#0a1410', '#11221b', '#ecfdf5', '#34d399'],
     previewBg: '#0a1410',
     previewCard: '#11221b',
     previewText: '#ecfdf5',
-    previewAccent: '#10b981'
+    previewAccent: '#34d399'
   }
 ];
 

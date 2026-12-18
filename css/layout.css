@@ -839,9 +839,9 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   align-items: center;
   gap: 0.28rem;
   padding: 0.2rem 0.45rem;
-  background: rgba(212, 175, 55, 0.12);
+  background: var(--accent-gold-glow);
   color: var(--accent-gold);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid var(--accent-gold-border);
   border-radius: 5px;
   font-size: 0.72rem;
   font-weight: 600;

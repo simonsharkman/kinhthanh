@@ -154,7 +154,7 @@ export class MediaEngine {
       <div class="parallel-verse-card" style="padding: 0; overflow: hidden;">
         <div style="height: 220px; overflow: hidden; position: relative;">
           <img src="${m.image_url}" alt="${m.title_vi}" style="width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition-normal);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-          <span class="banner-badge" style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.75); color: var(--accent-gold); border: 1px solid var(--accent-gold-border);">
+          <span class="banner-badge" style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.45);">
             ${m.period}
           </span>
         </div>
@@ -196,7 +196,7 @@ export class MediaEngine {
             <span class="banner-badge" style="background: #e11d48; color: #fff;">
               <i class="fa-brands fa-youtube"></i> THE BIBLE PROJECT
             </span>
-            <span class="banner-badge" style="background: rgba(212, 175, 55, 0.2); color: var(--accent-gold); border: 1px solid var(--accent-gold-border);">
+              <span class="banner-badge" style="background: var(--accent-gold-glow); color: var(--accent-gold); border: 1px solid var(--accent-gold-border);">
               ${seasonObj.name}
             </span>
           </div>
@@ -295,19 +295,19 @@ export class MediaEngine {
             Truy cập tức thì các thư viện nguyên bản Hy Lạp / Hê-bơ-rơ và bình giải học thuật hàng đầu thế giới:
           </p>
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <a href="https://www.scripture4all.org/OnlineInterlinear/Hebrew_Index.htm" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #6366f1; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
+            <a href="https://www.scripture4all.org/OnlineInterlinear/Hebrew_Index.htm" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #4338ca; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-scroll"></i> Scripture4All Interlinear (Cựu Ước Hê-bơ-rơ WLC)
             </a>
-            <a href="https://www.scripture4all.org/OnlineInterlinear/Greek_Index.htm" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
+            <a href="https://www.scripture4all.org/OnlineInterlinear/Greek_Index.htm" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #4338ca; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-scroll"></i> Scripture4All Interlinear (Tân Ước Hy Lạp ScrTR)
             </a>
             <a href="https://biblehub.com/interlinear/john/1-1.htm" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-arrow-up-right-from-square"></i> BibleHub Interlinear & Lexicon
             </a>
-            <a href="https://www.stepbible.org/?q=reference=JHN.1.1&options=VNHUG" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #0891b2; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
+            <a href="https://www.stepbible.org/?q=reference=JHN.1.1&options=VNHUG" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #0e7490; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-arrow-up-right-from-square"></i> StepBible (Tyndale House Cambridge)
             </a>
-            <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #059669; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
+            <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration: none; background: #047857; color: #fff; display: inline-flex; align-items: center; gap: 0.5rem;">
               <i class="fa-solid fa-arrow-up-right-from-square"></i> OpenBible Địa Lý Vệ Tinh
             </a>
           </div>
