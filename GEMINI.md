@@ -41,6 +41,7 @@
 - **Giao thức đồng bộ hai chiều**:
   - Đồng bộ E:\kinhthanh ➔ Antigravity Scratch: `python scripts/sync_to_antigravity.py`
   - Đồng bộ Antigravity Scratch ➔ E:\kinhthanh: `python scripts/sync_to_ekinhthanh.py`
+- **Tự động đẩy lên GitHub/Vercel sau khi hoàn tất**: Khi đã kiểm thử (Pytest pass 100%) và đồng bộ mirror xong, luôn tự động commit và `git push origin main` để Vercel tự động triển khai lên `kinhthanhlogos.vercel.app` — **không cần hỏi lại người dùng**.
 
 ---
 
