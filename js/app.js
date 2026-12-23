@@ -2446,16 +2446,16 @@ class LogosApp {
     const feedbacks = storage.getWebsiteFeedbacks();
     const adConfig = storage.getAdSenseConfig();
     const isAdmin = state.currentUserRole === 'admin';
-    const qrUrl = 'https://img.vietqr.io/image/VCB-9368045059-compact2.png?accountName=Y%20SIMON%20KTUL&addInfo=Dang%20hien%20xay%20dung%20Web%20Kinh%20Thanh';
+    const qrUrl = 'https://img.vietqr.io/image/VCB-9368045059-compact2.png?accountName=Y%20SIMON%20KTUL&addInfo=Donate%20xay%20dung%20Web%20Kinh%20Thanh';
 
     container.innerHTML = `
       <div class="donate-page-wrapper">
         <!-- Hero Banner: Lời Tâm Tình Dâng Hiến Xây Dựng Website -->
         <section class="donate-hero-card">
           <div class="donate-hero-badge">
-            <i class="fa-solid fa-hand-holding-heart"></i> MỤC VỤ LỜI CHÚA TRỰC TUYẾN • DÂNG HIẾN & ĐỒNG HÀNH
+            <i class="fa-solid fa-hand-holding-heart"></i> MỤC VỤ LỜI CHÚA TRỰC TUYẾN • DONATE & ĐỒNG HÀNH
           </div>
-          <h2 class="donate-hero-title">Dâng Hiến Xây Dựng Website</h2>
+          <h2 class="donate-hero-title">Donate Xây Dựng Website</h2>
           <p class="donate-hero-verse">
             “Mỗi người hãy theo lòng mình đã định mà dâng, không phải phàn nàn hay vì ép uổng; vì Đức Chúa Trời yêu kẻ dâng của cách vui lòng.”
             <span>— 2 Cô-rinh-tô 9:7 (BTT 1925)</span>
@@ -2507,10 +2507,10 @@ class LogosApp {
                 </li>
               </ul>
               <p>
-                Để duy trì tên miền, hệ thống máy chủ lưu trữ dữ liệu tốc độ cao, cũng như tiếp tục số hóa, cập nhật thêm nhiều bản dịch và tài liệu giải kinh chuẩn mực phục vụ Hội Thánh chung, chúng tôi rất trân trọng và biết ơn mọi sự cầu thay, góp ý và dự phần <strong>dâng hiến tự nguyện</strong> của quý vị.
+                Để duy trì tên miền, hệ thống máy chủ lưu trữ dữ liệu tốc độ cao, cũng như tiếp tục số hóa, cập nhật thêm nhiều bản dịch và tài liệu giải kinh chuẩn mực phục vụ Hội Thánh chung, chúng tôi rất trân trọng và biết ơn mọi sự cầu thay, góp ý và dự phần <strong>Donate tự nguyện</strong> của quý vị.
               </p>
               <p class="donate-blessing-note">
-                Mỗi lời cầu nguyện, mỗi ý kiến đóng góp và mỗi phần dâng hiến dù nhỏ hay lớn đều là nguồn khích lệ quý báu để mục vụ tiếp tục vững bước. Nguyện xin Đức Chúa Trời ban phước dư dật trên đời sống, gia đình và chức vụ của quý vị!
+                Mỗi lời cầu nguyện, mỗi ý kiến đóng góp và mỗi phần Donate dù nhỏ hay lớn đều là nguồn khích lệ quý báu để mục vụ tiếp tục vững bước. Nguyện xin Đức Chúa Trời ban phước dư dật trên đời sống, gia đình và chức vụ của quý vị!
               </p>
             </div>
           </article>
@@ -2519,7 +2519,7 @@ class LogosApp {
           <aside class="donate-bank-card">
             <div class="donate-card-header">
               <i class="fa-solid fa-building-columns"></i>
-              <h3>Thông Tin Dâng Hiến & Liên Hệ Trực Tiếp</h3>
+              <h3>Thông Tin Donate & Liên Hệ Trực Tiếp</h3>
             </div>
 
             <!-- Khung chi tiết Ngân hàng VCB (Gọn gàng, tinh tế, 1 thẻ phẳng) -->
@@ -2572,8 +2572,8 @@ class LogosApp {
               <div class="bank-row">
                 <span class="bank-label"><i class="fa-solid fa-pen"></i> Nội dung gợi ý:</span>
                 <div class="bank-value-inline">
-                  <span class="bank-transfer-memo">Dang hien xay dung Web Kinh Thanh</span>
-                  <button type="button" class="copy-pill-btn" data-copy="Dang hien xay dung Web Kinh Thanh">
+                  <span class="bank-transfer-memo">Donate xay dung Web Kinh Thanh</span>
+                  <button type="button" class="copy-pill-btn" data-copy="Donate xay dung Web Kinh Thanh">
                     <i class="fa-regular fa-copy"></i>
                   </button>
                 </div>
@@ -2679,7 +2679,7 @@ class LogosApp {
             <h3>Quảng Cáo Google AdSense — Đồng Hành Duy Trì Máy Chủ</h3>
           </div>
           <p class="adsense-explain-text">
-            Nhằm giữ trọn <strong>sự tôn nghiêm của Kinh Thánh</strong>, Website tuyệt đối <strong>không sử dụng quảng cáo bật lên (popup/vignette), không chặn cú nhấp chuột và không đẩy thông báo nổi</strong>. Bên cạnh sự dâng hiến tự nguyện, Website chỉ dành duy nhất một khung quảng cáo tĩnh gọn gàng ở cuối trang (<strong>Google AdSense</strong>) để duy trì máy chủ miễn phí cho cộng đồng.
+            Nhằm giữ trọn <strong>sự tôn nghiêm của Kinh Thánh</strong>, Website tuyệt đối <strong>không sử dụng quảng cáo bật lên (popup/vignette), không chặn cú nhấp chuột và không đẩy thông báo nổi</strong>. Bên cạnh nguồn Donate tự nguyện, Website chỉ dành duy nhất một khung quảng cáo tĩnh gọn gàng ở cuối trang (<strong>Google AdSense</strong>) để duy trì máy chủ miễn phí cho cộng đồng.
           </p>
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0.85rem; margin-bottom: 0.75rem; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.82rem;">
             <span><i class="fa-solid fa-shield-heart" style="color: var(--status-success); margin-right: 0.35rem;"></i> <strong>Chế độ Tôn Nghiêm Đang Bật:</strong> 0 Popup &bull; 0 Quảng cáo che Kinh Thánh &bull; Chỉ khung tĩnh cuối trang</span>
@@ -8525,8 +8525,8 @@ class LogosApp {
 
       if (typeSelect) typeSelect.value = 'ad';
       if (badgeInput) badgeInput.value = 'TÀI TRỢ';
-      if (textInput) textInput.value = 'Đồng hành dâng hiến cùng Logos MultiVerse duy trì máy chủ & phát triển bản dịch sắc tộc (VCB: 9368045059 - Y Simon Ktul).';
-      if (btnInput) btnInput.value = 'Dâng Hiến Ngay';
+      if (textInput) textInput.value = 'Đồng hành Donate cùng Logos MultiVerse duy trì máy chủ & phát triển bản dịch sắc tộc (VCB: 9368045059 - Y Simon Ktul).';
+      if (btnInput) btnInput.value = 'Donate Ngay';
       if (themeSelect) themeSelect.value = 'theme-navy';
       if (urlInput) urlInput.value = '#donate';
       if (marqueeCheck) marqueeCheck.checked = false;

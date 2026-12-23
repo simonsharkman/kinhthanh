@@ -6,9 +6,13 @@ def test_donate_navigation_and_view_in_html():
     with open("index.html", "r", encoding="utf-8") as f:
         html = f.read()
 
-    # 1. Nút điều hướng Dâng hiến xây dựng Website trên Header & Mobile
+    # 1. Nút điều hướng Donate trên Header & Mobile
     assert 'data-view="donate"' in html
-    assert 'Dâng hiến xây dựng Website' in html
+    assert '> Donate</button>' in html
+    assert html.count('<span>Donate</span>') >= 3
+    assert 'Dâng hiến xây dựng Website' not in html
+    assert '<span>Dâng hiến</span>' not in html
+    assert '<span>Dâng Hiến</span>' not in html
     assert 'id="donate-view"' in html
     assert 'id="donate-container"' in html
     assert 'id="btn-mobile-donate"' in html
@@ -31,6 +35,12 @@ def test_donate_bank_details_and_feedback_in_app_js():
     assert "VCB" in app_js
     assert "Y Simon Ktul" in app_js
     assert "0368045059" in app_js
+    assert "Donate Xây Dựng Website" in app_js
+    assert "Thông Tin Donate & Liên Hệ Trực Tiếp" in app_js
+    assert "Donate xay dung Web Kinh Thanh" in app_js
+    assert '<h2 class="donate-hero-title">Dâng Hiến Xây Dựng Website</h2>' not in app_js
+    assert "Dang hien xay dung Web Kinh Thanh" not in app_js
+    assert "Dâng Hiến Ngay" not in app_js
 
     # Phương thức render và xử lý sự kiện mục Dâng hiến & Google AdSense
     assert "renderDonateView" in app_js
