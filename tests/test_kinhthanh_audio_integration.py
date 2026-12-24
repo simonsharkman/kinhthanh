@@ -237,11 +237,13 @@ def test_ui_and_css_contracts():
     engine_js = open(BIBLE_ENGINE_JS, "r", encoding="utf-8").read()
     app_js = open(APP_JS, "r", encoding="utf-8").read()
 
+    assert 'id="site-subnav-audio-btn"' in html
     assert 'id="portal-listen-version-select"' in html
     assert 'id="audio-version-select"' in html
     assert '"./js/bible-audio-service.js"' in html
-    assert "v=5.4.15" in html
+    assert "v=5.4.16" in html
 
+    assert ".nav-btn-audio" in css
     assert ".audio-version-select" in css
     assert ".chapter-audio-btn" in css
     assert ".card-audio-btn" in css
@@ -251,6 +253,7 @@ def test_ui_and_css_contracts():
     assert "chapter-audio-btn" in engine_js
     assert '<span class="chapter-badge"' not in engine_js
 
+    assert "site-subnav-audio-btn" in app_js
     assert "resolveChapterAudio" in app_js
     assert "buildRealVerseTimingMap" in app_js
     assert "card-audio-btn" in app_js

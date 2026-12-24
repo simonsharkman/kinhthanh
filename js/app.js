@@ -1014,7 +1014,7 @@ class LogosApp {
                 <span class="parallel-card-actions">
                   ${item.version_id !== 'INTERLINEAR' ? `
                   <button type="button" class="card-audio-btn${hasKinhthanhAudio(item.version_id, currentBookId) ? ' has-real-audio' : ''}" data-version="${item.version_id}" title="${hasKinhthanhAudio(item.version_id, currentBookId) ? `Nghe bản đọc ${item.version_id} từ KinhThanh.com` : `Đọc câu ${verseRefStr} (${item.version_id})`}" aria-label="Nghe bản ${item.version_id}">
-                    <i class="fa-solid fa-volume-high"></i>
+                    <i class="fa-solid fa-volume-high"></i><span>Nghe</span>
                   </button>
                   <button type="button" class="card-share-btn" data-version="${item.version_id}" title="Chia sẻ câu ${verseRefStr} (${item.version_id})" aria-label="Chia sẻ bản ${item.version_id}">
                     <i class="fa-solid fa-share-nodes"></i>
@@ -3060,6 +3060,10 @@ class LogosApp {
     // Site Subnav Actions
     document.getElementById('site-subnav-search')?.addEventListener('click', () => {
       this.openHTTLVNSearchModal();
+    });
+
+    document.getElementById('site-subnav-audio-btn')?.addEventListener('click', () => {
+      this.playChapterAudio(state.currentBook || 'GEN', state.currentChapter || 1, state.currentVerse || 1, state.primaryVersion || 'BTT');
     });
 
     // Chuyển tab giữa Tĩnh Nguyện & Dưỡng Linh và Bản Văn Kinh Thánh

@@ -241,7 +241,7 @@
   <!-- Core Stylesheets (Synchronous load prevents white FOUC flash; animations remain async) -->
   <link rel="stylesheet" href="css/design-tokens.css?v=5.4.13">
   <link rel="stylesheet" href="css/layout.css?v=5.4.13">
-  <link rel="stylesheet" href="css/components.css?v=5.4.15">
+  <link rel="stylesheet" href="css/components.css?v=5.4.16">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
@@ -351,6 +351,7 @@
     <button class="portal-subnav-btn" id="site-subnav-search" title="Mở hộp thoại tìm kiếm toàn diện"><i class="fa-solid fa-magnifying-glass"></i> Tìm Kiếm</button>
     <button class="portal-subnav-btn nav-btn active" data-view="portal" title="Cổng Tĩnh Nguyện"><i class="fa-solid fa-house-chimney-window"></i> Cổng Tĩnh Nguyện</button>
     <button class="portal-subnav-btn nav-btn" data-view="bible" title="Đọc Kinh Thánh"><i class="fa-solid fa-book-open"></i> Đọc Kinh Thánh</button>
+    <button type="button" class="portal-subnav-btn nav-btn-audio" id="site-subnav-audio-btn" title="Nghe bản đọc Audio Kinh Thánh (14 bản dịch KinhThanh.com)"><i class="fa-solid fa-headphones"></i> Nghe Kinh Thánh</button>
     <button class="portal-subnav-btn nav-btn" data-view="tsk" title="KT Đối Chiếu (TSK)"><i class="fa-solid fa-book-atlas"></i> KT Đối Chiếu</button>
     <button class="portal-subnav-btn nav-btn nav-btn-quiz" data-view="quiz" title="Đố Kinh Thánh & Ôn Thi Viện Thánh Kinh Thần Học (VTKTH)"><i class="fa-solid fa-graduation-cap"></i> Đố Kinh Thánh</button>
     <button class="portal-subnav-btn nav-btn nav-btn-survey" data-view="survey" title="Thánh Kinh Lược Khảo (Halley's Bible Handbook - 114 Chương)"><i class="fa-solid fa-book-bookmark"></i> Thánh Kinh Lược Khảo</button>
@@ -2836,8 +2837,8 @@
     "imports": {
       "./js/state.js": "./js/state.js?v=5.4.13",
       "./js/storage.js": "./js/storage.js?v=5.3.0",
-      "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.15",
-      "./js/bible-audio-service.js": "./js/bible-audio-service.js?v=5.4.15",
+      "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.16",
+      "./js/bible-audio-service.js": "./js/bible-audio-service.js?v=5.4.16",
       "./js/hermeneutics-engine.js": "./js/hermeneutics-engine.js?v=4.9.0",
       "./js/crossref-engine.js": "./js/crossref-engine.js?v=4.8.0",
       "./js/media-engine.js": "./js/media-engine.js?v=5.4.13",
@@ -2853,6 +2854,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.15"></script>
+  <script type="module" src="js/app.js?v=5.4.16"></script>
 </body>
 </html>
