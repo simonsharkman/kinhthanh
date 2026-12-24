@@ -4,6 +4,10 @@
     "api/tts.py": {
       "excludeFiles": "{data/**,tests/**,scripts/**,docs/**,scratch/**,css/**,js/**}",
       "maxDuration": 15
+    },
+    "api/bible_audio.py": {
+      "excludeFiles": "{data/**,tests/**,scripts/**,docs/**,scratch/**,css/**,js/**}",
+      "maxDuration": 15
     }
   },
   "rewrites": [

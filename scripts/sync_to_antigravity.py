@@ -19,10 +19,10 @@ def sync_folders():
     os.makedirs(dst, exist_ok=True)
     
     # Core directories to sync
-    dirs_to_sync = ['css', 'js', 'data', 'scripts', 'tests', 'docs']
+    dirs_to_sync = ['api', 'css', 'js', 'data', 'scripts', 'tests', 'docs']
     
     # Root files to sync
-    root_files = ['index.html', 'README.md', 'GEMINI.md', 'memory.md']
+    root_files = ['index.html', 'README.md', 'GEMINI.md', 'memory.md', 'vercel.json']
     
     # 1. Sync root files
     for rf in root_files:

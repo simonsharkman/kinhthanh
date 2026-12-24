@@ -5,6 +5,7 @@
 
 import { ALL_TRANSLATIONS } from './state.js';
 import { storage } from './storage.js';
+import { hasKinhthanhAudio } from './bible-audio-service.js';
 
 export class BibleEngine {
   constructor() {
@@ -732,6 +733,7 @@ export class BibleEngine {
     const transId = transObj ? transObj.id : primaryVersion;
     const chNum = parseInt(passageData.chapter_num, 10) || 1;
     const maxCh = book.chapters_count || 1;
+    const hasAudio = hasKinhthanhAudio(transId, book.id);
 
     let html = `
       <div class="chapter-header sticky-chapter-nav">
@@ -747,6 +749,9 @@ export class BibleEngine {
               <span class="chapter-title-sep">-</span>
               <button type="button" class="chapter-title-btn chapter-title-ver-btn active-reading-version-tag" id="reader-version-picker-btn" title="Chọn bản dịch Kinh Thánh (Đang đọc: ${transName})">${transId}</button>
             </h2>
+            <button type="button" class="chapter-audio-btn${hasAudio ? ' has-real-audio' : ''}" data-book="${book.id}" data-ch="${chNum}" data-ver="${transId}" title="${hasAudio ? `Nghe bản đọc ${transName} từ KinhThanh.com` : `Đọc tự động ${transName}`}" aria-label="Nghe ${book.name_vi} đoạn ${chNum} bản ${transId}">
+              <i class="fa-solid fa-headphones"></i> <span>${hasAudio ? `Nghe ${transId}` : `Đọc ${transId}`}</span>
+            </button>
           </div>
           <button type="button" class="chapter-step-btn next-ch" data-chapter-step="1" ${chNum >= maxCh ? 'disabled' : ''} title="Chuyển sang đoạn tiếp theo">
             <span>Đoạn tiếp</span> <i class="fa-solid fa-chevron-right"></i>
@@ -846,6 +851,9 @@ export class BibleEngine {
         <div class="parallel-header-chips">
           <span class="parallel-chip-label"><i class="fa-solid fa-columns"></i> Đang đối chiếu song song:</span>
           ${compareVersions.map(v => `<span class="parallel-version-pill">${v}</span>`).join('')}
+          <button type="button" class="chapter-audio-btn${hasKinhthanhAudio(primaryVersion, passageData.book_id) ? ' has-real-audio' : ''}" data-book="${passageData.book_id}" data-ch="${passageData.chapter_num}" data-ver="${primaryVersion}" title="Nghe bản đọc ${primaryVersion}" aria-label="Nghe ${book.name_vi} đoạn ${passageData.chapter_num} bản ${primaryVersion}">
+            <i class="fa-solid fa-headphones"></i> <span>${hasKinhthanhAudio(primaryVersion, passageData.book_id) ? `Nghe ${primaryVersion}` : `Đọc ${primaryVersion}`}</span>
+          </button>
         </div>
       </div>
       <div class="parallel-cards-container">

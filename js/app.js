@@ -18,6 +18,7 @@ import { refTaggerEngine } from './reftagger-engine.js';
 import { soulfulTTSEngine, getVoiceProfile, segmentParagraphIntoSoulfulPhrases } from './soulful-tts-engine.js';
 import { verseShareEngine } from './verse-share.js';
 import { FAV_VERSES_DATA, BIBLE_QUIZ_DATA, RESPONSIVE_READINGS_DATA, BIBLE_STORIES_DATA, BIBLE_DICT_DATA, STRONG_DICT_DATA, BIBLE_BOOK_ORDER_MAP, getChapterAudioUrl } from './portal-data.js';
+import { KINHTHANH_AUDIO_VERSIONS, normalizeAudioVersionId, getAudioVersionMeta, hasKinhthanhAudio, buildRealVerseTimingMap, resolveChapterAudio } from './bible-audio-service.js';
 
 class LogosApp {
   constructor() {
@@ -30,6 +31,12 @@ class LogosApp {
       isPaused: false,
       currentBook: null,
       currentChapter: null,
+      currentVersion: 'BTT',
+      currentVersionLabel: 'Bản Truyền Thống 1925',
+      audioSource: 'kinhthanh.com',
+      rawTimings: null,
+      ttsLang: 'vi-VN',
+      requestSeq: 0,
       currentVerseIndex: 0,
       currentVerseNum: 1,
       verses: [],
@@ -187,6 +194,13 @@ class LogosApp {
         const pReadSel = document.getElementById('portal-read-version-select');
         if (pReadSel && pReadSel.value !== data.primaryVersion) {
           pReadSel.value = data.primaryVersion;
+        }
+        const pListenSel = document.getElementById('portal-listen-version-select');
+        if (pListenSel) {
+          const normVer = normalizeAudioVersionId(data.primaryVersion);
+          if (Array.from(pListenSel.options).some(opt => opt.value === normVer)) {
+            pListenSel.value = normVer;
+          }
         }
         storage.recordTranslationUsed(data.primaryVersion);
         this.renderChapter(state.currentBook, state.currentChapter);
@@ -743,6 +757,17 @@ class LogosApp {
       });
     });
 
+    // Nút nghe bản đọc audio ngay trên thanh tiêu đề chương & chế độ đối chiếu song song
+    readerContainer.querySelectorAll('.chapter-audio-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const bookId = btn.dataset.book || this.currentPassageData?.book_id || state.currentBook || 'GEN';
+        const ch = parseInt(btn.dataset.ch || this.currentPassageData?.chapter_num || state.currentChapter, 10) || 1;
+        const ver = btn.dataset.ver || state.primaryVersion || 'BTT';
+        this.playChapterAudio(bookId, ch, state.currentVerse || 1, ver);
+      });
+    });
+
     // Nút chia sẻ siêu gọn trực tiếp trên từng câu Kinh Thánh
     readerContainer.querySelectorAll('.verse-share-inline-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -988,6 +1013,9 @@ class LogosApp {
                 </span>
                 <span class="parallel-card-actions">
                   ${item.version_id !== 'INTERLINEAR' ? `
+                  <button type="button" class="card-audio-btn${hasKinhthanhAudio(item.version_id, currentBookId) ? ' has-real-audio' : ''}" data-version="${item.version_id}" title="${hasKinhthanhAudio(item.version_id, currentBookId) ? `Nghe bản đọc ${item.version_id} từ KinhThanh.com` : `Đọc câu ${verseRefStr} (${item.version_id})`}" aria-label="Nghe bản ${item.version_id}">
+                    <i class="fa-solid fa-volume-high"></i>
+                  </button>
                   <button type="button" class="card-share-btn" data-version="${item.version_id}" title="Chia sẻ câu ${verseRefStr} (${item.version_id})" aria-label="Chia sẻ bản ${item.version_id}">
                     <i class="fa-solid fa-share-nodes"></i>
                   </button>` : ''}
@@ -1018,6 +1046,13 @@ class LogosApp {
             if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
             const vId = card.dataset.version;
             this.openPopoutReader(currentBookId, currentChapterNum, vId, state.currentVerse);
+          });
+        });
+        drawerBody.querySelectorAll('.card-audio-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const vId = btn.dataset.version || state.primaryVersion || 'BTT';
+            this.playChapterAudio(currentBookId, currentChapterNum, state.currentVerse || 1, vId);
           });
         });
         drawerBody.querySelectorAll('.card-share-btn').forEach(btn => {
@@ -2884,11 +2919,21 @@ class LogosApp {
       document.getElementById('book-picker-modal')?.classList.remove('hidden');
     });
 
+    // NGHE: Đồng bộ bản dịch audio mặc định theo bản đang đọc
+    const listenVerSel = document.getElementById('portal-listen-version-select');
+    if (listenVerSel) {
+      const normVer = normalizeAudioVersionId(state.primaryVersion || 'BTT');
+      if (Array.from(listenVerSel.options).some(opt => opt.value === normVer)) {
+        listenVerSel.value = normVer;
+      }
+    }
+
     // NGHE: Nút Nghe
     document.getElementById('portal-listen-btn')?.addEventListener('click', () => {
       const bookId = listenBookSel?.value || 'GEN';
       const fromCh = parseInt(document.getElementById('portal-listen-from-ch')?.value || '1', 10);
-      this.playChapterAudio(bookId, fromCh, 1);
+      const versionId = listenVerSel?.value || state.primaryVersion || 'BTT';
+      this.playChapterAudio(bookId, fromCh, 1, versionId);
     });
 
     // NGHE: Nút +Playlist
@@ -2896,7 +2941,8 @@ class LogosApp {
       const bookId = listenBookSel?.value || 'GEN';
       const fromCh = parseInt(document.getElementById('portal-listen-from-ch')?.value || '1', 10);
       const toCh = parseInt(document.getElementById('portal-listen-to-ch')?.value || '50', 10);
-      this.addToPlaylist(bookId, fromCh, toCh);
+      const versionId = listenVerSel?.value || state.primaryVersion || 'BTT';
+      this.addToPlaylist(bookId, fromCh, toCh, versionId);
     });
 
     // TÌM: Nút Tìm Chữ & phím Enter
@@ -3055,9 +3101,12 @@ class LogosApp {
           const curTimeEl = document.getElementById('audio-current-time');
           if (curTimeEl) curTimeEl.textContent = this.formatAudioTime(audioEl.currentTime);
 
-          // Cập nhật bản đồ thời gian nếu chưa sẵn sàng
+          // Cập nhật bản đồ thời gian nếu chưa sẵn sàng (ưu tiên timings thực từ KinhThanh.com)
           if ((!this.audioState.timingMap || this.audioState.timingMap.length === 0) && this.audioState.verses?.length > 0) {
-            this.audioState.timingMap = this.buildVerseTimingMap(this.audioState.verses, audioEl.duration);
+            const realMap = buildRealVerseTimingMap(this.audioState.rawTimings, this.audioState.verses, audioEl.duration);
+            this.audioState.timingMap = realMap.length > 0
+              ? realMap
+              : this.buildVerseTimingMap(this.audioState.verses, audioEl.duration);
           }
 
           // Tự động đánh dấu sáng lên câu đang đọc (Audio Verse Highlight Sync)
@@ -3070,7 +3119,9 @@ class LogosApp {
               const subEl = document.getElementById('audio-player-subtitle');
               if (subEl) {
                 const totalV = this.audioState.verses.length;
-                subEl.innerHTML = `<span class="audio-badge-studio"><i class="fa-solid fa-microphone"></i> Studio HD</span> Đang đọc câu <strong>${activeV}</strong> / ${totalV} (Bản Truyền Thống)`;
+                const badgeText = this.audioState.audioSource === 'kinhthanh.com' ? 'KinhThanh.com' : 'Studio HD';
+                const verLabel = this.audioState.currentVersionLabel || this.audioState.currentVersion || 'BTT';
+                subEl.innerHTML = `<span class="audio-badge-studio"><i class="fa-solid fa-microphone"></i> ${badgeText}</span> Đang đọc câu <strong>${activeV}</strong> / ${totalV} (${verLabel})`;
               }
             }
           }
@@ -3091,7 +3142,42 @@ class LogosApp {
       });
 
       audioEl.addEventListener('error', (e) => {
+        const activeSrc = audioEl.getAttribute('src') || '';
+        if (!activeSrc || !this.audioState.isPlaying) return;
         console.warn('Audio stream error, checking fallback:', e);
+        const curVer = this.audioState.currentVersion || 'BTT';
+        const curBook = this.audioState.currentBook || state.currentBook || 'GEN';
+        const curCh = this.audioState.currentChapter || state.currentChapter || 1;
+        if (curVer === 'BTT' && this.audioState.audioSource !== 'wordproaudio') {
+          const legacyUrl = getChapterAudioUrl(curBook, curCh);
+          if (legacyUrl) {
+            this.audioState.audioSource = 'wordproaudio';
+            this.audioState.rawTimings = null;
+            this.audioState.timingMap = [];
+            audioEl.src = legacyUrl;
+            audioEl.playbackRate = this.audioState.speed || 1.0;
+            audioEl.load();
+            audioEl.play().catch(() => this.updatePlayPauseBtnIcon(false));
+            this.showToast('Luồng KinhThanh.com tạm gián đoạn, đã chuyển sang bản dự phòng BTT Studio HD.', 'warning');
+            return;
+          }
+        }
+        const meta = getAudioVersionMeta(curVer);
+        const canTts = curVer && ['BTT', 'KTHD', 'BTHD', 'BDM', 'CGKPV', 'BD2011', 'BPT', 'BDY', 'NKJV', 'NIV', 'CSB', 'KJV', 'ESV'].includes(curVer);
+        if (canTts) {
+          this.audioState.ttsLang = ['NKJV', 'NIV', 'CSB', 'KJV', 'ESV'].includes(curVer) ? 'en-US' : 'vi-VN';
+          audioEl.removeAttribute('src');
+          audioEl.load();
+          this.audioState.currentVerseIndex = Math.max(0, (this.audioState.currentVerseNum || 1) - 1);
+          this.showToast(`Không tải được MP3 ${meta?.shortLabel || curVer}, chuyển sang đọc tự động.`, 'warning');
+          this.speakCurrentVerse();
+        } else {
+          this.audioState.isPlaying = false;
+          this.updatePlayPauseBtnIcon(false);
+          const subEl = document.getElementById('audio-player-subtitle');
+          if (subEl) subEl.textContent = `Không thể phát luồng audio cho bản ${meta?.label || curVer}.`;
+          this.showToast(`Không thể tải âm thanh bản ${meta?.shortLabel || curVer}. Vui lòng thử lại sau.`, 'warning');
+        }
       });
     }
 
@@ -3131,6 +3217,14 @@ class LogosApp {
 
     document.getElementById('audio-speed-select')?.addEventListener('change', (e) => {
       this.changeAudioSpeed(parseFloat(e.target.value) || 1.0);
+    });
+
+    document.getElementById('audio-version-select')?.addEventListener('change', (e) => {
+      const nextVer = e.target.value || 'BTT';
+      const targetBook = this.audioState.currentBook || state.currentBook || 'GEN';
+      const targetCh = this.audioState.currentChapter || state.currentChapter || 1;
+      const targetV = this.audioState.currentVerseNum || 1;
+      this.playChapterAudio(targetBook, targetCh, targetV, nextVer);
     });
 
     const closeBtn = document.getElementById('audio-btn-close');
@@ -3231,15 +3325,33 @@ class LogosApp {
     }
   }
 
-  async playChapterAudio(bookId, chapterNum, startVerse = 1) {
+  async playChapterAudio(bookId, chapterNum, startVerse = 1, versionId = null) {
     this.stopChapterAudio();
+    const reqId = (this.audioState.requestSeq || 0) + 1;
+    this.audioState.requestSeq = reqId;
 
     const bookObj = bibleEngine.getBookById(bookId);
     const bookNameVi = bookObj?.name_vi || bookId;
     const ch = parseInt(chapterNum, 10) || 1;
+    const sVerse = parseInt(startVerse, 10) || 1;
+    const targetVer = normalizeAudioVersionId(versionId || state.primaryVersion || 'BTT');
+    const transMeta = ALL_TRANSLATIONS.find(t => t.id === targetVer);
+    const ktMeta = getAudioVersionMeta(targetVer);
+    const verLabel = ktMeta?.label || transMeta?.name || targetVer;
+    const verShort = ktMeta?.shortLabel || targetVer;
+
+    // Đồng bộ bộ chọn bản dịch nghe audio ở Portal & thanh Audio Bar
+    const audioVerSel = document.getElementById('audio-version-select');
+    if (audioVerSel && Array.from(audioVerSel.options).some(opt => opt.value === targetVer)) {
+      audioVerSel.value = targetVer;
+    }
+    const listenVerSel = document.getElementById('portal-listen-version-select');
+    if (listenVerSel && Array.from(listenVerSel.options).some(opt => opt.value === targetVer)) {
+      listenVerSel.value = targetVer;
+    }
 
     // Chuyển tới phân đoạn trên reader
-    this.navigateToPassage(bookId, ch, startVerse, { stayInPortal: true });
+    this.navigateToPassage(bookId, ch, sVerse, { stayInPortal: true });
 
     // Hiển thị thanh audio bar
     const bar = document.getElementById('portal-audio-player-bar');
@@ -3249,39 +3361,66 @@ class LogosApp {
     }
 
     const titleEl = document.getElementById('audio-player-title');
-    if (titleEl) titleEl.textContent = `${bookNameVi} đoạn ${ch}`;
+    if (titleEl) titleEl.textContent = `${bookNameVi} đoạn ${ch} (${verShort})`;
 
     const subEl = document.getElementById('audio-player-subtitle');
-    if (subEl) subEl.innerHTML = `<span class="audio-badge-studio"><i class="fa-solid fa-microphone"></i> Studio HD</span> Lời Chúa Bản Truyền Thống`;
+    if (subEl) {
+      subEl.innerHTML = `<span class="audio-badge-studio"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải</span> Đang nạp bản đọc ${verLabel}...`;
+    }
 
     this.audioState.isPlaying = true;
     this.audioState.isPaused = false;
     this.audioState.currentBook = bookId;
     this.audioState.currentChapter = ch;
-    this.audioState.currentVerseNum = parseInt(startVerse, 10) || 1;
+    this.audioState.currentVersion = targetVer;
+    this.audioState.currentVersionLabel = verLabel;
+    this.audioState.rawTimings = null;
+    this.audioState.currentVerseNum = sVerse;
     this.audioState.timingMap = [];
 
-    // Nạp dữ liệu các câu trong chương để tính toán bản đồ thời gian
+    // Nạp dữ liệu các câu trong chương (và bản dịch đích nếu cần TTS/timing)
     const passage = await bibleEngine.loadPassage(bookId, ch);
+    if (this.audioState.requestSeq !== reqId) return;
+    if (targetVer !== 'BTT' && passage?.verses?.length) {
+      const needsTrans = passage.verses.some(v => !v.translations || !v.translations[targetVer]);
+      if (needsTrans && !ktMeta) {
+        await bibleEngine.ensurePassageTranslations(bookId, ch, [targetVer]);
+        if (this.audioState.requestSeq !== reqId) return;
+      }
+    }
     this.audioState.verses = passage?.verses || [];
 
     const audioEl = document.getElementById('portal-audio-media-element');
-    const mp3Url = getChapterAudioUrl(bookId, ch);
+    const resolved = await resolveChapterAudio(targetVer, bookId, ch, { label: verLabel });
+    if (this.audioState.requestSeq !== reqId) return;
 
-    if (audioEl && mp3Url) {
-      if (audioEl.src !== mp3Url) {
-        audioEl.src = mp3Url;
+    if (audioEl && resolved.mode === 'mp3' && resolved.url) {
+      this.audioState.audioSource = resolved.source || 'kinhthanh.com';
+      this.audioState.rawTimings = resolved.timings || null;
+
+      if (subEl) {
+        const badgeText = this.audioState.audioSource === 'kinhthanh.com' ? 'KinhThanh.com' : 'Studio HD';
+        const syncTag = this.audioState.rawTimings ? ' · Đồng bộ câu' : '';
+        subEl.innerHTML = `<span class="audio-badge-studio"><i class="fa-solid fa-microphone"></i> ${badgeText}</span> ${verLabel}${syncTag}`;
+      }
+
+      if (audioEl.src !== resolved.url) {
+        audioEl.src = resolved.url;
         audioEl.playbackRate = this.audioState.speed || 1.0;
         audioEl.load();
       }
 
       const setupTimingMap = () => {
-        if (audioEl.duration && this.audioState.verses.length > 0) {
+        if (this.audioState.requestSeq !== reqId) return;
+        const realMap = buildRealVerseTimingMap(this.audioState.rawTimings, this.audioState.verses, audioEl.duration);
+        if (realMap.length > 0) {
+          this.audioState.timingMap = realMap;
+        } else if (audioEl.duration && this.audioState.verses.length > 0) {
           this.audioState.timingMap = this.buildVerseTimingMap(this.audioState.verses, audioEl.duration);
-          if (startVerse > 1) {
-            const match = this.audioState.timingMap.find(m => m.verseNum === parseInt(startVerse, 10));
-            if (match) audioEl.currentTime = match.startTime;
-          }
+        }
+        if (sVerse > 1 && this.audioState.timingMap.length > 0) {
+          const match = this.audioState.timingMap.find(m => m.verseNum === sVerse);
+          if (match) audioEl.currentTime = match.startTime;
         }
       };
 
@@ -3292,19 +3431,45 @@ class LogosApp {
       }
 
       // Đánh dấu sáng lên câu bắt đầu
-      this.highlightReadingVerse(startVerse);
+      this.highlightReadingVerse(sVerse);
 
       this.updatePlayPauseBtnIcon(true);
-      this.showToast(`Đang phát âm thanh phòng thu: ${bookNameVi} đoạn ${ch}`, 'info');
+      this.showToast(`Đang phát ${verShort}: ${bookNameVi} đoạn ${ch}`, 'info');
       audioEl.play().catch(err => {
         console.warn('Audio auto-play prevented:', err);
         this.updatePlayPauseBtnIcon(false);
-        this.showToast(`Nhấp nút Phát (▶) để nghe ${bookNameVi} đoạn ${ch}`, 'info');
+        this.showToast(`Nhấp nút Phát (▶) để nghe ${bookNameVi} đoạn ${ch} (${verShort})`, 'info');
       });
-    } else {
-      // Fallback sang Web Speech API
-      this.audioState.currentVerseIndex = Math.max(0, parseInt(startVerse, 10) - 1);
+    } else if (resolved.mode === 'tts') {
+      if (audioEl) {
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
+      this.audioState.audioSource = 'webspeech';
+      this.audioState.ttsLang = resolved.lang || 'vi-VN';
+      this.audioState.currentVerseIndex = Math.max(0, sVerse - 1);
+      if (this.audioState.verses.length && targetVer !== 'BTT') {
+        bibleEngine.ensurePassageTranslations(bookId, ch, [targetVer]).catch(() => {});
+      }
+      this.updatePlayPauseBtnIcon(true);
       this.speakCurrentVerse();
+    } else {
+      if (audioEl) {
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
+      this.audioState.isPlaying = false;
+      this.audioState.isPaused = false;
+      this.audioState.audioSource = 'none';
+      this.updatePlayPauseBtnIcon(false);
+      let msg = `Bản ${verLabel} chưa có bản đọc audio cho phân đoạn này.`;
+      if (resolved.reason === 'nt_only') {
+        msg = `Bản ${verLabel} trên KinhThanh.com hiện chỉ có bản đọc Tân Ước (Ma-thi-ơ → Khải-huyền). Bạn có thể đổi bản đọc khác ở thanh phát.`;
+      } else if (resolved.reason === 'api_unreachable') {
+        msg = `Không kết nối được máy chủ tra cứu audio cho bản ${verLabel}. Vui lòng kiểm tra kết nối mạng.`;
+      }
+      if (subEl) subEl.textContent = msg;
+      this.showToast(msg, 'warning', 4500);
     }
   }
 
@@ -3584,29 +3749,36 @@ class LogosApp {
     const totalV = verses.length;
 
     // Cập nhật phụ đề trên audio bar
+    const activeVer = this.audioState.currentVersion || 'BTT';
+    const activeVerLabel = this.audioState.currentVersionLabel || activeVer;
+    const ttsLang = this.audioState.ttsLang || 'vi-VN';
     const subEl = document.getElementById('audio-player-subtitle');
-    if (subEl) subEl.textContent = `Đang đọc câu ${currentV.verse_num} / ${totalV} (Bản Truyền Thống)`;
+    if (subEl) subEl.textContent = `Đang đọc câu ${currentV.verse_num} / ${totalV} (${activeVerLabel})`;
 
     // Highlight câu đang đọc trên Reader
     this.highlightReadingVerse(currentV.verse_num);
 
-    // Chuẩn bị văn bản đọc
-    const rawText = currentV.text || currentV.text_primary || '';
-    const cleanText = this.normalizeBibleAudioText(rawText);
-    const spokenText = `Câu ${currentV.verse_num}. ${cleanText}`;
+    // Chuẩn bị văn bản đọc theo đúng bản dịch đang chọn
+    const transText = (activeVer !== 'BTT' && currentV.translations && currentV.translations[activeVer]) || '';
+    const rawText = transText || currentV.text || currentV.text_primary || '';
+    const cleanText = ttsLang.startsWith('vi') ? this.normalizeBibleAudioText(rawText) : String(rawText || '').replace(/\[\d+\]|<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const spokenText = ttsLang.startsWith('vi')
+      ? `Câu ${currentV.verse_num}. ${cleanText}`
+      : (ttsLang.startsWith('en') ? `Verse ${currentV.verse_num}. ${cleanText}` : cleanText);
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = 'vi-VN';
+      utterance.lang = ttsLang;
       utterance.rate = (this.audioState.speed || 1.0) * 0.95;
-      utterance.pitch = 0.92;
+      utterance.pitch = 0.94;
 
       const voices = window.speechSynthesis.getVoices();
-      const viMaleVoice = voices.find(v => (v.name.includes('NamMinh') || v.name.includes('Nam') || v.name.toLowerCase().includes('male')) && (v.lang.includes('vi') || v.lang.includes('VI')));
-      const viVoice = viMaleVoice || voices.find(v => v.lang.includes('vi') || v.lang.includes('VI'));
-      if (viVoice) utterance.voice = viVoice;
+      const langPrefix = ttsLang.split('-')[0].toLowerCase();
+      const preferredMaleVoice = voices.find(v => (v.name.includes('NamMinh') || v.name.includes('Nam') || v.name.toLowerCase().includes('male')) && v.lang.toLowerCase().startsWith(langPrefix));
+      const matchedVoice = preferredMaleVoice || voices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+      if (matchedVoice) utterance.voice = matchedVoice;
 
       utterance.onend = () => {
         if (this.audioState.isPlaying && !this.audioState.isPaused) {
@@ -3731,18 +3903,19 @@ class LogosApp {
   nextChapterAudio() {
     const bookId = this.audioState.currentBook || state.currentBook || 'GEN';
     const curCh = parseInt(this.audioState.currentChapter || state.currentChapter || 1, 10);
+    const curVer = this.audioState.currentVersion || state.primaryVersion || 'BTT';
     const book = bibleEngine.getBookById(bookId);
     const maxCh = book?.chapters_count || 1;
 
     if (curCh < maxCh) {
       const nextCh = curCh + 1;
-      this.playChapterAudio(bookId, nextCh, 1);
+      this.playChapterAudio(bookId, nextCh, 1, curVer);
     } else {
       const books = bibleEngine.books || [];
       const bIdx = books.findIndex(b => b.id === bookId);
       if (bIdx >= 0 && bIdx < books.length - 1) {
         const nextBook = books[bIdx + 1];
-        this.playChapterAudio(nextBook.id, 1, 1);
+        this.playChapterAudio(nextBook.id, 1, 1, curVer);
         this.showToast(`Chuyển sang sách ${nextBook.name_vi} đoạn 1`, 'info');
       } else {
         this.showToast('Đã đến chương cuối cùng của Kinh Thánh', 'info');
@@ -3753,17 +3926,18 @@ class LogosApp {
   prevChapterAudio() {
     const bookId = this.audioState.currentBook || state.currentBook || 'GEN';
     const curCh = parseInt(this.audioState.currentChapter || state.currentChapter || 1, 10);
+    const curVer = this.audioState.currentVersion || state.primaryVersion || 'BTT';
 
     if (curCh > 1) {
       const prevCh = curCh - 1;
-      this.playChapterAudio(bookId, prevCh, 1);
+      this.playChapterAudio(bookId, prevCh, 1, curVer);
     } else {
       const books = bibleEngine.books || [];
       const bIdx = books.findIndex(b => b.id === bookId);
       if (bIdx > 0) {
         const prevBook = books[bIdx - 1];
         const lastCh = prevBook.chapters_count || 1;
-        this.playChapterAudio(prevBook.id, lastCh, 1);
+        this.playChapterAudio(prevBook.id, lastCh, 1, curVer);
         this.showToast(`Chuyển về sách ${prevBook.name_vi} đoạn ${lastCh}`, 'info');
       } else {
         this.showToast('Đã ở chương đầu tiên của Kinh Thánh', 'info');
@@ -3822,9 +3996,10 @@ class LogosApp {
       : '<i class="fa-solid fa-play"></i>';
   }
 
-  addToPlaylist(bookId, fromCh, toCh) {
+  addToPlaylist(bookId, fromCh, toCh, versionId = null) {
     const bookObj = bibleEngine.getBookById(bookId);
     const bookNameVi = bookObj?.name_vi || bookId;
+    const ver = normalizeAudioVersionId(versionId || state.primaryVersion || 'BTT');
     let playlist = [];
     try {
       playlist = JSON.parse(localStorage.getItem('logos_audio_playlist') || '[]');
@@ -3834,6 +4009,7 @@ class LogosApp {
       id: Date.now(),
       bookId,
       bookNameVi,
+      versionId: ver,
       fromCh: parseInt(fromCh, 10) || 1,
       toCh: parseInt(toCh, 10) || fromCh,
       addedAt: new Date().toLocaleDateString('vi-VN')
@@ -3844,7 +4020,7 @@ class LogosApp {
       localStorage.setItem('logos_audio_playlist', JSON.stringify(playlist));
     } catch (e) {}
 
-    this.showToast(`Đã thêm ${bookNameVi} (Đoạn ${fromCh}-${toCh}) vào Danh Sách Nghe (Playlist)!`, 'success');
+    this.showToast(`Đã thêm ${bookNameVi} (Đoạn ${fromCh}-${toCh} · ${ver}) vào Danh Sách Nghe (Playlist)!`, 'success');
   }
 
   openPlaylistModal() {
@@ -3873,11 +4049,11 @@ class LogosApp {
               <i class="fa-solid fa-book-bible" style="color: var(--accent-gold);"></i> ${item.bookNameVi}
             </div>
             <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">
-              Đoạn ${item.fromCh} - ${item.toCh} &bull; Lưu ngày ${item.addedAt}
+              Đoạn ${item.fromCh} - ${item.toCh} &bull; Bản ${item.versionId || 'BTT'} &bull; Lưu ngày ${item.addedAt}
             </div>
           </div>
           <div style="display: flex; gap: 0.5rem;">
-            <button type="button" class="btn-primary playlist-play-btn" data-book="${item.bookId}" data-ch="${item.fromCh}" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+            <button type="button" class="btn-primary playlist-play-btn" data-book="${item.bookId}" data-ch="${item.fromCh}" data-ver="${item.versionId || 'BTT'}" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
               <i class="fa-solid fa-play"></i> Nghe
             </button>
             <button type="button" class="btn-secondary playlist-del-btn" data-id="${item.id}" style="padding: 0.35rem 0.55rem; font-size: 0.82rem; color: var(--accent-red);">
@@ -3890,7 +4066,7 @@ class LogosApp {
       body.querySelectorAll('.playlist-play-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           modal.classList.add('hidden');
-          this.playChapterAudio(btn.dataset.book, parseInt(btn.dataset.ch, 10));
+          this.playChapterAudio(btn.dataset.book, parseInt(btn.dataset.ch, 10), 1, btn.dataset.ver || 'BTT');
         });
       });
 

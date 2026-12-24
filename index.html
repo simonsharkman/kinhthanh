@@ -241,7 +241,7 @@
   <!-- Core Stylesheets (Synchronous load prevents white FOUC flash; animations remain async) -->
   <link rel="stylesheet" href="css/design-tokens.css?v=5.4.13">
   <link rel="stylesheet" href="css/layout.css?v=5.4.13">
-  <link rel="stylesheet" href="css/components.css?v=5.4.13">
+  <link rel="stylesheet" href="css/components.css?v=5.4.15">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
@@ -694,6 +694,38 @@
                     <option value="3JN">III Giăng (3JN)</option>
                     <option value="JUD">Giu-đe (JUD)</option>
                     <option value="REV">Khải-huyền (REV)</option>
+                  </select>
+                </div>
+                <div class="portal-form-group">
+                  <select class="portal-select" aria-label="Chọn bản dịch nghe audio" id="portal-listen-version-select">
+                    <optgroup label="Tiếng Việt — Bản Đọc Audio (KinhThanh.com)">
+                      <option value="BTT" selected>Bản Truyền Thống 1925 (BTT)</option>
+                      <option value="KTHD">Kinh Thánh Hiện Đại (KTHD)</option>
+                      <option value="BTHD">Bản Truyền Thống Hiệu Đính 2010</option>
+                      <option value="BDM">Bản Dịch Mới 2002 (BDM)</option>
+                      <option value="CGKPV">Bản Công Giáo (CGKPV)</option>
+                    </optgroup>
+                    <optgroup label="Sắc Tộc Việt Nam — Bản Đọc Audio">
+                      <option value="JARAI">Tiếng Gia-rai (JBSV)</option>
+                      <option value="HMONG_W">Tiếng H’Mông Trắng (HWB)</option>
+                      <option value="DAO">Tiếng Dao / Iu Mien (IUMINR)</option>
+                      <option value="EDE">Tiếng Ê-đê (RRB — Tân Ước)</option>
+                      <option value="BRU">Tiếng Bru-Vân Kiều (BRU — Tân Ước)</option>
+                    </optgroup>
+                    <optgroup label="Quốc Tế — Bản Đọc Audio">
+                      <option value="NKJV">New King James Version (NKJV)</option>
+                      <option value="NIV">New International Version (NIV)</option>
+                      <option value="RCUV">和合本修訂版 (Hoa Phồn Thể)</option>
+                      <option value="RCUVSS">和合本修订版 (Hoa Giản Thể)</option>
+                    </optgroup>
+                    <optgroup label="Đọc Tự Động (AI TTS)">
+                      <option value="BD2011">Bản Dịch 2011 (Đặng Ngọc Báu)</option>
+                      <option value="BPT">Bản Phổ Thông (BPT)</option>
+                      <option value="BDY">Bản Diễn Ý (BDY)</option>
+                      <option value="CSB">Christian Standard Bible (CSB)</option>
+                      <option value="KJV">King James Version (KJV)</option>
+                      <option value="ESV">English Standard Version (ESV)</option>
+                    </optgroup>
                   </select>
                 </div>
                 <div class="portal-row-inputs">
@@ -2754,6 +2786,36 @@
       </div>
 
       <div class="audio-settings">
+        <select aria-label="Chọn bản dịch đang nghe" id="audio-version-select" class="audio-version-select" title="Đổi bản đọc audio theo bản dịch">
+          <optgroup label="Tiếng Việt (KinhThanh.com)">
+            <option value="BTT" selected>BTT 1925</option>
+            <option value="KTHD">KTHD</option>
+            <option value="BTHD">BTHD 2010</option>
+            <option value="BDM">BDM 2002</option>
+            <option value="CGKPV">CGKPV</option>
+          </optgroup>
+          <optgroup label="Sắc Tộc (KinhThanh.com)">
+            <option value="JARAI">Gia-rai</option>
+            <option value="HMONG_W">H’Mông Trắng</option>
+            <option value="DAO">Dao</option>
+            <option value="EDE">Ê-đê (TƯ)</option>
+            <option value="BRU">Bru (TƯ)</option>
+          </optgroup>
+          <optgroup label="Quốc Tế (KinhThanh.com)">
+            <option value="NKJV">NKJV</option>
+            <option value="NIV">NIV</option>
+            <option value="RCUV">RCUV</option>
+            <option value="RCUVSS">RCUVSS</option>
+          </optgroup>
+          <optgroup label="AI TTS">
+            <option value="BD2011">BD2011</option>
+            <option value="BPT">BPT</option>
+            <option value="BDY">BDY</option>
+            <option value="CSB">CSB</option>
+            <option value="KJV">KJV</option>
+            <option value="ESV">ESV</option>
+          </optgroup>
+        </select>
         <select aria-label="Tốc độ phát audio" id="audio-speed-select" class="audio-speed-select" title="Tốc độ phát">
           <option value="0.8">0.8x</option>
           <option value="1.0" selected>1.0x</option>
@@ -2774,7 +2836,8 @@
     "imports": {
       "./js/state.js": "./js/state.js?v=5.4.13",
       "./js/storage.js": "./js/storage.js?v=5.3.0",
-      "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.7",
+      "./js/bible-engine.js": "./js/bible-engine.js?v=5.4.15",
+      "./js/bible-audio-service.js": "./js/bible-audio-service.js?v=5.4.15",
       "./js/hermeneutics-engine.js": "./js/hermeneutics-engine.js?v=4.9.0",
       "./js/crossref-engine.js": "./js/crossref-engine.js?v=4.8.0",
       "./js/media-engine.js": "./js/media-engine.js?v=5.4.13",
@@ -2790,6 +2853,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.14"></script>
+  <script type="module" src="js/app.js?v=5.4.15"></script>
 </body>
 </html>
