@@ -40,6 +40,8 @@ def test_search_dropdown_portal_backdrop_and_topbar():
     assert "z-index: 2350" in css
     assert ".search-dropdown.is-portaled" in css
     assert "z-index: 2400" in css
+    assert ".modal-overlay" in css
+    assert re.search(r"\.modal-overlay\s*\{[^}]*z-index:\s*2500\b", css, re.DOTALL)
     assert ".search-dropdown-topbar" in css
     assert ".search-dropdown-list" in css
 
