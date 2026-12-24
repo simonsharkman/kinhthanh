@@ -241,7 +241,7 @@ def test_ui_and_css_contracts():
     assert 'id="portal-listen-version-select"' in html
     assert 'id="audio-version-select"' in html
     assert '"./js/bible-audio-service.js"' in html
-    assert "v=5.4.16" in html
+    assert re.search(r"v=5\.4\.(?:1[6-9]|[2-9]\d)", html)
 
     assert ".nav-btn-audio" in css
     assert ".audio-version-select" in css

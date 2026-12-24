@@ -7811,7 +7811,10 @@ class LogosApp {
   }
 
   openHTTLVNSearchModal(initialQuery = '', options = {}) {
+    document.getElementById('search-dropdown')?.classList.add('hidden');
+    document.getElementById('search-dropdown-backdrop')?.classList.add('hidden');
     const modal = document.getElementById('httlvn-search-modal');
+    const card = modal?.querySelector('.httlvn-search-card');
     const input = document.getElementById('httlvn-search-query');
     if (!modal) return;
 
@@ -7829,8 +7832,9 @@ class LogosApp {
     if (initialQuery && input) {
       input.value = initialQuery;
       this.executeHTTLVNModalSearch('all', options);
-    } else if (input) {
-      input.focus();
+    } else {
+      card?.classList.remove('has-results');
+      if (input) input.focus();
     }
   }
 
@@ -7927,7 +7931,7 @@ class LogosApp {
             <span class="httlvn-result-ref">
               <i class="fa-solid ${isCoord ? 'fa-location-dot' : 'fa-scroll'}" style="color: var(--accent-gold); font-size: 0.85rem;"></i>
               ${item.ref}${item.version_code ? ` <span style="opacity:0.75;font-size:0.76rem;">(${item.version_code})</span>` : ''}
-              ${isCoord ? '<span class="badge-coord-tag" style="background: var(--accent-gold); color: #000; font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px;">ĐÚNG CÂU KINH THÁNH</span>' : ''}
+              ${isCoord ? '<span class="badge-coord-tag">ĐÚNG CÂU KINH THÁNH</span>' : ''}
             </span>
             <span class="httlvn-result-index" style="display:inline-flex;align-items:center;gap:0.35rem;">
               ${isCoord ? `<button type="button" class="omni-dv-btn httlvn-coord-share-btn" data-book="${item.book_id}" data-ch="${item.chapter}" data-v="${item.verse}" ${vEndAttr} ${verAttr} title="Chia sẻ câu Kinh Thánh này kèm link web"><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>` : ''}
@@ -7942,6 +7946,8 @@ class LogosApp {
     });
 
     resultsContainer.innerHTML = html;
+    resultsContainer.scrollTop = 0;
+    document.querySelector('#httlvn-search-modal .httlvn-search-card')?.classList.add('has-results');
 
     resultsContainer.querySelectorAll('.httlvn-coord-share-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -9068,7 +9074,7 @@ class LogosApp {
       }
     });
 
-    // Omni-Search Input & Dropdown (AI Suggestion, Full-Text Scripture, Coordinates & Metaphors)
+    // Omni-Search Input & Dropdown (Portaled above overlays, viewport-clamped & readable across all themes)
     const searchInput = document.getElementById('omni-search-input');
     const searchDropdown = document.getElementById('search-dropdown');
     if (searchInput && searchDropdown) {
@@ -9077,6 +9083,57 @@ class LogosApp {
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+
+      // Re-parent dropdown into document.body to escape #main-header stacking context (z-index trap)
+      let searchBackdrop = document.getElementById('search-dropdown-backdrop');
+      if (!searchBackdrop) {
+        searchBackdrop = document.createElement('div');
+        searchBackdrop.id = 'search-dropdown-backdrop';
+        searchBackdrop.className = 'search-dropdown-backdrop hidden';
+        document.body.appendChild(searchBackdrop);
+      }
+      if (searchDropdown.parentNode !== document.body) {
+        document.body.appendChild(searchDropdown);
+      }
+      searchDropdown.classList.add('is-portaled');
+
+      const positionSearchDropdown = () => {
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const panelW = Math.min(720, Math.max(280, vw - 24));
+        const rect = searchInput.getBoundingClientRect();
+        let top = 56;
+        let left = Math.max(12, Math.round((vw - panelW) / 2));
+        if (rect && rect.width > 0 && rect.bottom > 0) {
+          top = Math.max(54, Math.min(Math.round(rect.bottom + 8), vh - 260));
+          const idealLeft = Math.round(rect.left + rect.width / 2 - panelW / 2);
+          left = Math.max(12, Math.min(idealLeft, vw - panelW - 12));
+        }
+        const maxH = Math.max(260, vh - top - 18);
+        searchDropdown.style.top = `${top}px`;
+        searchDropdown.style.left = `${left}px`;
+        searchDropdown.style.width = `${panelW}px`;
+        searchDropdown.style.maxHeight = `${maxH}px`;
+      };
+
+      const showSearchDropdown = () => {
+        positionSearchDropdown();
+        searchDropdown.classList.remove('hidden');
+        searchBackdrop.classList.remove('hidden');
+      };
+
+      const hideSearchDropdown = () => {
+        searchDropdown.classList.add('hidden');
+        searchBackdrop.classList.add('hidden');
+      };
+
+      searchBackdrop.addEventListener('click', hideSearchDropdown);
+      window.addEventListener('resize', () => {
+        if (!searchDropdown.classList.contains('hidden')) positionSearchDropdown();
+      });
+      window.addEventListener('scroll', () => {
+        if (!searchDropdown.classList.contains('hidden')) positionSearchDropdown();
+      }, { passive: true });
 
       let isPointerDownInDropdown = false;
       searchDropdown.addEventListener('pointerdown', () => {
@@ -9092,25 +9149,28 @@ class LogosApp {
       const renderDefaultSuggestions = () => {
         searchDropdown.dataset.directQuery = '';
         const html = `
-          <div style="padding: 0.85rem 1rem 0.65rem 1rem; border-bottom: 1px solid var(--border-subtle); background: rgba(212, 175, 55, 0.04);">
-            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--accent-gold); letter-spacing: 0.06em; margin-bottom: 0.45rem; display: flex; align-items: center; gap: 0.35rem;">
-              <i class="fa-solid fa-compass"></i> GỢI Ý ĐỊA CHỈ & PHÂN ĐOẠN PHỔ BIẾN
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem;">
-              <button type="button" class="quick-suggest-chip" data-book="JHN" data-ch="3" data-v="16" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 Giăng 3:16</button>
-              <button type="button" class="quick-suggest-chip" data-book="PSA" data-ch="23" data-v="1" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 Thi Thiên 23</button>
-              <button type="button" class="quick-suggest-chip" data-book="ROM" data-ch="8" data-v="28" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 Rô-ma 8:28</button>
-              <button type="button" class="quick-suggest-chip" data-book="GEN" data-ch="1" data-v="1" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 Sáng Thế Ký 1:1</button>
-              <button type="button" class="quick-suggest-chip" data-book="1CO" data-ch="13" data-v="4" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 1 Cô-rinh-tô 13</button>
-              <button type="button" class="quick-suggest-chip" data-book="REV" data-ch="21" data-v="1" style="background: var(--bg-card); border: 1px solid var(--border-medium); border-radius: 12px; padding: 0.25rem 0.6rem; font-size: 0.76rem; color: var(--text-primary); cursor: pointer;">📍 Khải Huyền 21</button>
-            </div>
-            <div style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.5;">
-              💡 <em>Gõ tên sách (vd: Giăng), địa chỉ (vd: Giăng 3:16) hoặc từ khóa (vd: Yêu thương, Chiên con)...</em>
+          <div class="search-dropdown-topbar">
+            <span class="search-topbar-title"><i class="fa-solid fa-compass"></i> Gợi ý tìm kiếm nhanh</span>
+            <button type="button" class="search-dropdown-close-btn" id="search-dropdown-close-btn" aria-label="Đóng kết quả tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="search-dropdown-list">
+            <div class="search-default-suggestions">
+              <div class="search-default-chips">
+                <button type="button" class="quick-suggest-chip" data-book="JHN" data-ch="3" data-v="16">📍 Giăng 3:16</button>
+                <button type="button" class="quick-suggest-chip" data-book="PSA" data-ch="23" data-v="1">📍 Thi Thiên 23</button>
+                <button type="button" class="quick-suggest-chip" data-book="ROM" data-ch="8" data-v="28">📍 Rô-ma 8:28</button>
+                <button type="button" class="quick-suggest-chip" data-book="GEN" data-ch="1" data-v="1">📍 Sáng Thế Ký 1:1</button>
+                <button type="button" class="quick-suggest-chip" data-book="1CO" data-ch="13" data-v="4">📍 1 Cô-rinh-tô 13</button>
+                <button type="button" class="quick-suggest-chip" data-book="REV" data-ch="21" data-v="1">📍 Khải Huyền 21</button>
+              </div>
+              <div class="search-default-tip">
+                💡 <em>Gõ tên sách (vd: Giăng), địa chỉ (vd: Giăng 3:16) hoặc từ khóa (vd: Yêu thương, Chiên con)...</em>
+              </div>
             </div>
           </div>
         `;
         searchDropdown.innerHTML = html;
-        searchDropdown.classList.remove('hidden');
+        showSearchDropdown();
       };
 
       let omniDirectSearchSeq = 0;
@@ -9132,25 +9192,43 @@ class LogosApp {
         }
 
         const results = bibleEngine.searchScripture(query, hermeneuticsEngine.metaphors, { limit: 15, maxResults: 18 });
+        const escapedQuery = escapeAttr(query);
 
         if (results.length === 0) {
           searchDropdown.dataset.directQuery = '';
           searchDropdown.innerHTML = `
-            <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
-              Không tìm thấy địa chỉ hoặc câu trực tiếp cho "<strong>${escapeAttr(query)}</strong>".<br>
-              <button type="button" class="btn-primary" style="margin-top: 0.65rem; padding: 0.35rem 0.75rem; font-size: 0.78rem;" id="btn-fallback-httlvn">
-                <i class="fa-solid fa-magnifying-glass"></i> Mở Tra Cứu Toàn Văn HTTLVN
-              </button>
+            <div class="search-dropdown-topbar">
+              <span class="search-topbar-title">Kết quả cho "<strong>${escapedQuery}</strong>"</span>
+              <button type="button" class="search-dropdown-close-btn" id="search-dropdown-close-btn" aria-label="Đóng kết quả tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="search-dropdown-list">
+              <div class="search-no-result-box">
+                Không tìm thấy địa chỉ hoặc câu trực tiếp cho "<strong>${escapedQuery}</strong>".<br>
+                <button type="button" class="btn-primary search-fallback-btn" id="btn-fallback-httlvn">
+                  <i class="fa-solid fa-magnifying-glass"></i> Mở Tra Cứu Toàn Văn HTTLVN
+                </button>
+              </div>
             </div>
           `;
-          searchDropdown.classList.remove('hidden');
+          showSearchDropdown();
           return;
         }
 
         const directCoordResult = results.find(r => r.type === 'coordinate' && r.hasExplicitVerse);
         const activeVer = state.primaryVersion || 'BTT';
         searchDropdown.dataset.directQuery = directCoordResult ? query.trim() : '';
-        let html = '';
+        let html = `
+          <div class="search-dropdown-topbar">
+            <span class="search-topbar-title">Tìm thấy <strong>${results.length}</strong> kết quả nhanh cho "${escapedQuery}"</span>
+            <div class="search-topbar-actions">
+              <button type="button" class="search-dropdown-expand-btn" data-query="${escapeAttr(encodeURIComponent(query))}" title="Mở kết quả trong cửa sổ lớn dễ đọc">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Cửa sổ lớn
+              </button>
+              <button type="button" class="search-dropdown-close-btn" id="search-dropdown-close-btn" aria-label="Đóng kết quả tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+          <div class="search-dropdown-list">
+        `;
 
         // Ưu tiên số 1: Nếu người dùng tìm địa chỉ CÓ CẢ CÂU (vd: Giăng 3:16, Rô-ma 8:28, 1Co 13:4-7), hiển thị ĐÚNG CÂU ĐÓ ngay trên đầu!
         if (directCoordResult) {
@@ -9158,8 +9236,8 @@ class LogosApp {
           html += `
             <div class="search-item search-item-coord omni-direct-verse-card" data-type="coordinate" data-book="${escapeAttr(directCoordResult.book_id)}" data-ch="${directCoordResult.chapter}" data-v="${directCoordResult.verse}" data-vend="${vEnd}">
               <div class="search-item-header omni-direct-verse-header">
-                <span class="search-item-badge" style="background: var(--accent-gold); color: #111827; font-weight: 700;">${directCoordResult.badge}</span>
-                <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.96rem;">${directCoordResult.title}</strong>
+                <span class="search-item-badge search-coord-badge">${directCoordResult.badge}</span>
+                <strong class="verse-ref search-coord-title">${directCoordResult.title}</strong>
                 <span class="omni-direct-ver-pill">${activeVer}</span>
               </div>
               <div id="omni-direct-verse-body" class="omni-direct-verse-body${bibleEngine.isEthnicVersion(activeVer) ? ' ethnic-script-text' : ''}">
@@ -9183,13 +9261,13 @@ class LogosApp {
         }
 
         html += `
-          <div class="search-item search-item-httlvn-action" data-type="open_httlvn_search" data-query="${escapeAttr(encodeURIComponent(query))}" style="background: rgba(212, 175, 55, 0.08); border-bottom: 1px dashed var(--accent-gold-border);">
+          <div class="search-item search-item-httlvn-action" data-type="open_httlvn_search" data-query="${escapeAttr(encodeURIComponent(query))}">
             <div class="search-item-header">
-              <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;"><i class="fa-solid fa-magnifying-glass-location"></i> HTTLVN</span>
-              <strong style="color: var(--accent-gold-light);">Tra cứu toàn văn chuẩn HTTLVN cho "${escapeAttr(query)}"</strong>
+              <span class="search-item-badge search-httlvn-badge"><i class="fa-solid fa-magnifying-glass-location"></i> HTTLVN</span>
+              <strong class="search-httlvn-title">Tra cứu toàn văn chuẩn HTTLVN cho "${escapedQuery}"</strong>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">
-              Nhấn <span style="background: rgba(0,0,0,0.4); padding: 1px 4px; border-radius: 3px; color: var(--accent-gold);">Enter</span> để ${directCoordResult ? 'nhảy thẳng tới câu này' : 'tìm trên các bản dịch & tiếng sắc tộc'}.
+            <div class="search-item-subtitle">
+              Nhấn <span class="search-kbd-chip">Enter</span> để ${directCoordResult ? 'nhảy thẳng tới câu này' : 'tìm trên các bản dịch & tiếng sắc tộc'}.
             </div>
           </div>
         `;
@@ -9197,12 +9275,12 @@ class LogosApp {
           if (r === directCoordResult) return;
           if (r.type === 'coordinate') {
             html += `
-              <div class="search-item search-item-coord" data-type="coordinate" data-book="${escapeAttr(r.book_id)}" data-ch="${r.chapter}" data-v="${r.verse}" style="background: rgba(212, 175, 55, 0.12); border-left: 3px solid var(--accent-gold);">
+              <div class="search-item search-item-coord" data-type="coordinate" data-book="${escapeAttr(r.book_id)}" data-ch="${r.chapter}" data-v="${r.verse}">
                 <div class="search-item-header">
-                  <span class="search-item-badge" style="background: var(--accent-gold); color: #000; font-weight: 700;">${r.badge}</span>
-                  <strong class="verse-ref" style="color: var(--accent-gold-light); font-size: 0.95rem;">${r.title}</strong>
+                  <span class="search-item-badge search-coord-badge">${r.badge}</span>
+                  <strong class="verse-ref search-coord-title">${r.title}</strong>
                 </div>
-                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">${r.subtitle}</div>
+                <div class="search-item-subtitle">${r.subtitle}</div>
               </div>
             `;
           } else if (r.type === 'ai_topic') {
@@ -9258,13 +9336,14 @@ class LogosApp {
                   <span class="search-item-badge">${r.badge}</span>
                   <strong>${r.title}</strong>
                 </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${r.subtitle}</div>
+                <div class="search-item-subtitle">${r.subtitle}</div>
               </div>
             `;
           }
         });
+        html += '</div>';
         searchDropdown.innerHTML = html;
-        searchDropdown.classList.remove('hidden');
+        showSearchDropdown();
 
         // Nếu có địa chỉ cụ thể kèm số câu, tự động nạp nội dung câu Kinh Thánh thật vào thẻ đầu tiên
         if (directCoordResult) {
@@ -9299,7 +9378,7 @@ class LogosApp {
 
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           searchInput.blur();
           return;
         }
@@ -9312,7 +9391,7 @@ class LogosApp {
             if (parsed && parsed.book) {
               searchInput.value = '';
               searchInput.blur();
-              searchDropdown.classList.add('hidden');
+              hideSearchDropdown();
               this.navigateToPassage(parsed.book.id, parsed.chapter, parsed.verseStart);
               return;
             }
@@ -9321,12 +9400,12 @@ class LogosApp {
             if (coordItem) {
               searchInput.value = '';
               searchInput.blur();
-              searchDropdown.classList.add('hidden');
+              hideSearchDropdown();
               this.navigateToPassage(coordItem.book_id, coordItem.chapter, coordItem.verse);
               return;
             }
             searchInput.blur();
-            searchDropdown.classList.add('hidden');
+            hideSearchDropdown();
             this.openHTTLVNSearchModal(q);
           }
         }
@@ -9338,13 +9417,29 @@ class LogosApp {
 
       // Single persistent delegated click handler on #search-dropdown
       searchDropdown.addEventListener('click', async (e) => {
+        const closeBtn = e.target.closest('#search-dropdown-close-btn');
+        if (closeBtn) {
+          e.stopPropagation();
+          hideSearchDropdown();
+          return;
+        }
+
+        const expandBtn = e.target.closest('.search-dropdown-expand-btn');
+        if (expandBtn) {
+          e.stopPropagation();
+          const q = decodeURIComponent(expandBtn.dataset.query || '');
+          hideSearchDropdown();
+          this.openHTTLVNSearchModal(q);
+          return;
+        }
+
         const quickChip = e.target.closest('.quick-suggest-chip');
         if (quickChip) {
           e.stopPropagation();
           const b = quickChip.dataset.book;
           const c = parseInt(quickChip.dataset.ch, 10) || 1;
           const v = parseInt(quickChip.dataset.v, 10) || 1;
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           searchInput.value = '';
           this.navigateToPassage(b, c, v);
           return;
@@ -9354,7 +9449,7 @@ class LogosApp {
         if (fallbackBtn) {
           e.stopPropagation();
           const q = searchInput.value.trim();
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           this.openHTTLVNSearchModal(q);
           return;
         }
@@ -9365,7 +9460,7 @@ class LogosApp {
           const b = dvOpenBtn.dataset.book;
           const c = parseInt(dvOpenBtn.dataset.ch, 10) || 1;
           const v = parseInt(dvOpenBtn.dataset.v, 10) || 1;
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           searchInput.value = '';
           this.navigateToPassage(b, c, v);
           return;
@@ -9406,7 +9501,7 @@ class LogosApp {
           const vStart = parseInt(dvShareBtn.dataset.v, 10) || 1;
           const vEnd = parseInt(dvShareBtn.dataset.vend, 10) || vStart;
           const activeVer = state.primaryVersion || 'BTT';
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           verseShareEngine.openShareModal({
             bookId: b,
             chapter: c,
@@ -9423,7 +9518,7 @@ class LogosApp {
           const b = aiChip.dataset.book;
           const c = parseInt(aiChip.dataset.ch, 10) || 1;
           const v = parseInt(aiChip.dataset.v, 10) || 1;
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           searchInput.value = '';
           this.navigateToPassage(b, c, v);
           return;
@@ -9435,12 +9530,12 @@ class LogosApp {
         const type = item.dataset.type;
         if (type === 'open_httlvn_search') {
           const q = decodeURIComponent(item.dataset.query || '');
-          searchDropdown.classList.add('hidden');
+          hideSearchDropdown();
           this.openHTTLVNSearchModal(q);
           return;
         }
 
-        searchDropdown.classList.add('hidden');
+        hideSearchDropdown();
         searchInput.value = '';
 
         if (type === 'coordinate' || type === 'book' || type === 'verse') {
@@ -9466,8 +9561,8 @@ class LogosApp {
       });
 
       document.addEventListener('click', (e) => {
-        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
-          searchDropdown.classList.add('hidden');
+        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target) && !searchBackdrop.contains(e.target)) {
+          hideSearchDropdown();
         }
       });
     }
@@ -9476,6 +9571,7 @@ class LogosApp {
   // Navigate directly to passage and reliably scroll/highlight the exact requested verse
   async navigateToPassage(bookId, chapterNum, verseNum = 1, options = {}) {
     document.getElementById('search-dropdown')?.classList.add('hidden');
+    document.getElementById('search-dropdown-backdrop')?.classList.add('hidden');
     document.getElementById('portal-utility-modal')?.classList.add('hidden');
     document.getElementById('httlvn-search-modal')?.classList.add('hidden');
     const targetVerse = Math.max(1, parseInt(verseNum, 10) || 1);
