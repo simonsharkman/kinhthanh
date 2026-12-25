@@ -10623,6 +10623,8 @@ class LogosApp {
           state.setReadingMode('parallel');
         } else if (action === 'quiz') {
           this.switchView('quiz');
+        } else if (action === 'audio') {
+          this.playChapterAudio(state.currentBook || 'GEN', state.currentChapter || 1, state.currentVerse || 1, state.primaryVersion || 'BTT');
         } else if (['fav-verses', 'responsive', 'survey', 'stories', 'dictionary'].includes(action)) {
           this.openPortalUtilityModal(action);
         }
@@ -10721,12 +10723,13 @@ class LogosApp {
             state.setActiveView(targetNav);
           } else if (targetNav === 'ai') {
             if (typeof this.openFloatingAI === 'function') this.openFloatingAI();
+          } else if (targetNav === 'audio') {
+            this.playChapterAudio(state.currentBook || 'GEN', state.currentChapter || 1, state.currentVerse || 1, state.primaryVersion || 'BTT');
           } else if (targetNav === 'versions') {
             this.populateVersionSelector('vi');
             document.getElementById('version-selector-modal')?.classList.remove('hidden');
           } else if (targetNav === 'search') {
-            document.getElementById('search-modal')?.classList.remove('hidden');
-            document.getElementById('search-input')?.focus();
+            this.openHTTLVNSearchModal();
           }
         });
       });

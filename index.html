@@ -240,8 +240,8 @@
 
   <!-- Core Stylesheets (Synchronous load prevents white FOUC flash; animations remain async) -->
   <link rel="stylesheet" href="css/design-tokens.css?v=5.4.13">
-  <link rel="stylesheet" href="css/layout.css?v=5.4.13">
-  <link rel="stylesheet" href="css/components.css?v=5.4.18">
+  <link rel="stylesheet" href="css/layout.css?v=5.4.19">
+  <link rel="stylesheet" href="css/components.css?v=5.4.19">
   <link rel="preload" href="css/animations.css?v=4.8.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="css/animations.css?v=4.8.0">
@@ -309,6 +309,12 @@
         <i class="fa-solid fa-columns"></i>
         <span id="mobile-header-compare-label">Đối Chiếu</span>
       </button>
+
+      <!-- Nút Mở Nhanh Thư Viện Cơ Đốc Trên Điện Thoại -->
+      <a id="mobile-header-library-btn" class="selector-pill mobile-library-pill" href="https://thuviencodoclogos.vercel.app" target="_blank" rel="noopener noreferrer" title="Thư Viện Cơ Đốc Logos — 328 Sách &amp; 30 Môn ISOM">
+        <i class="fa-solid fa-book"></i>
+        <span>Thư viện</span>
+      </a>
 
       <!-- Nút Quản Lý Bản Dịch Song Song -->
       <button id="translations-modal-trigger" class="selector-pill" title="Chọn các bản dịch Kinh Thánh để so sánh (BTT, KTHD, KJV...)">
@@ -423,6 +429,20 @@
               <span>BTT, KTHD, KJV</span>
             </div>
           </div>
+          <a class="mobile-dash-card card-amber" id="mobile-dash-library-card" href="https://thuviencodoclogos.vercel.app" target="_blank" rel="noopener noreferrer" title="Thư Viện Cơ Đốc Logos — 328 sách &amp; giáo trình ISOM">
+            <div class="dash-icon-box"><i class="fa-solid fa-book"></i></div>
+            <div class="dash-info">
+              <h4>Thư Viện Cơ Đốc</h4>
+              <span>328 sách &amp; ISOM</span>
+            </div>
+          </a>
+          <div class="mobile-dash-card card-emerald" id="mobile-dash-audio-card" data-action="audio" title="Nghe 14 bản đọc Kinh Thánh Audio">
+            <div class="dash-icon-box"><i class="fa-solid fa-headphones"></i></div>
+            <div class="dash-info">
+              <h4>Nghe Kinh Thánh</h4>
+              <span>14 bản đọc Audio</span>
+            </div>
+          </div>
           <div class="mobile-dash-card card-gold" data-action="fav-verses" title="Câu Gốc Dưỡng Linh">
             <div class="dash-icon-box"><i class="fa-solid fa-star"></i></div>
             <div class="dash-info">
@@ -499,6 +519,10 @@
                   </li>
                   <li>
                     <a href="#portal" class="portal-subitem-link" id="portal-item-stories"><span class="portal-arrow">»</span> Truyện Tích Thánh Kinh</a>
+                  </li>
+                  <li>
+                    <a href="https://thuviencodoclogos.vercel.app" target="_blank" rel="noopener noreferrer" class="portal-subitem-link" id="portal-item-library"><span class="portal-arrow">»</span> Thư Viện Cơ Đốc</a>
+                    <span class="portal-badge-new">328</span>
                   </li>
                 </ul>
               </div>
@@ -2407,6 +2431,18 @@
               <span>Tra Cứu</span>
             </button>
           </div>
+          <div class="mobile-drawer-list compact-grid-2 mobile-drawer-featured-row">
+            <a class="mobile-drawer-row mobile-drawer-library-link" id="mobile-menu-library-btn" href="https://thuviencodoclogos.vercel.app" target="_blank" rel="noopener noreferrer" data-filter-kw="thư viện thu vien sach co doc 328 isom audiobook">
+              <i class="fa-solid fa-book"></i>
+              <span>Thư Viện</span>
+              <span class="row-badge">328</span>
+            </a>
+            <button type="button" class="mobile-drawer-row mobile-drawer-audio-btn" id="mobile-menu-audio-btn" data-nav="audio" data-filter-kw="nghe kinh thánh audio đọc mp3 14 bản dịch">
+              <i class="fa-solid fa-headphones"></i>
+              <span>Nghe Audio</span>
+              <span class="row-badge">14</span>
+            </button>
+          </div>
         </div>
 
         <!-- Nhóm 2: Dưỡng Linh & Học Tập (6 mục = Lưới 2x3 gọn gàng) -->
@@ -2854,6 +2890,6 @@
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=5.4.17"></script>
+  <script type="module" src="js/app.js?v=5.4.19"></script>
 </body>
 </html>

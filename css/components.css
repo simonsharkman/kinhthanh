@@ -8635,6 +8635,11 @@
 /* ==========================================================================
    MOBILE APP UX: DASHBOARD ACTION CARDS & SLIDE-OUT DRAWER (MẪU DI ĐỘNG)
    ========================================================================== */
+@keyframes slideDrawerFromLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
 .portal-mobile-dashboard {
   display: none;
 }
@@ -8686,8 +8691,15 @@
     flex-shrink: 0;
   }
 
+  a.mobile-dash-card {
+    text-decoration: none;
+    color: inherit;
+  }
+
   .mobile-dash-card.card-green .dash-icon-box { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
   .mobile-dash-card.card-blue .dash-icon-box { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+  .mobile-dash-card.card-amber .dash-icon-box { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+  .mobile-dash-card.card-emerald .dash-icon-box { background: rgba(16, 185, 129, 0.22); color: #34d399; }
   .mobile-dash-card.card-gold .dash-icon-box { background: rgba(212, 175, 55, 0.2); color: var(--accent-gold); }
   .mobile-dash-card.card-purple .dash-icon-box { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
   .mobile-dash-card.card-teal .dash-icon-box { background: rgba(20, 184, 166, 0.2); color: #2dd4bf; }
@@ -8748,11 +8760,6 @@
     display: flex !important;
     flex-direction: column !important;
     animation: slideDrawerFromLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  }
-
-  @keyframes slideDrawerFromLeft {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(0); }
   }
 
   .mobile-drawer-header {
@@ -11169,6 +11176,31 @@
   flex-shrink: 0;
 }
 
+.mobile-drawer-featured-row {
+  margin-top: 0.42rem !important;
+}
+
+a.mobile-drawer-library-link {
+  text-decoration: none;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: var(--text-primary);
+}
+
+a.mobile-drawer-library-link i {
+  color: #f5d162;
+}
+
+.mobile-drawer-audio-btn {
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: var(--text-primary);
+}
+
+.mobile-drawer-audio-btn i {
+  color: #34d399;
+}
+
 .drawer-item-hidden {
   display: none !important;
 }
@@ -12467,6 +12499,54 @@
 [data-theme="sepia"] .mobile-dash-card.card-blue .dash-icon-box,
 [data-theme="classic-httlvn"] .mobile-dash-card.card-blue .dash-icon-box {
   color: #0369a1;
+}
+
+[data-theme="light"] .mobile-dash-card.card-amber .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-amber .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-amber .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-amber .dash-icon-box {
+  background: rgba(180, 83, 9, 0.14);
+  color: #92400e;
+}
+
+[data-theme="light"] .mobile-dash-card.card-emerald .dash-icon-box,
+[data-theme="parchment"] .mobile-dash-card.card-emerald .dash-icon-box,
+[data-theme="sepia"] .mobile-dash-card.card-emerald .dash-icon-box,
+[data-theme="classic-httlvn"] .mobile-dash-card.card-emerald .dash-icon-box {
+  background: rgba(4, 120, 87, 0.14);
+  color: #065f46;
+}
+
+[data-theme="light"] a.mobile-drawer-library-link,
+[data-theme="parchment"] a.mobile-drawer-library-link,
+[data-theme="sepia"] a.mobile-drawer-library-link,
+[data-theme="classic-httlvn"] a.mobile-drawer-library-link {
+  background: rgba(138, 83, 0, 0.1) !important;
+  border-color: rgba(138, 83, 0, 0.42) !important;
+  color: #6d4000;
+}
+
+[data-theme="light"] a.mobile-drawer-library-link i,
+[data-theme="parchment"] a.mobile-drawer-library-link i,
+[data-theme="sepia"] a.mobile-drawer-library-link i,
+[data-theme="classic-httlvn"] a.mobile-drawer-library-link i {
+  color: #6d4000;
+}
+
+[data-theme="light"] .mobile-drawer-audio-btn,
+[data-theme="parchment"] .mobile-drawer-audio-btn,
+[data-theme="sepia"] .mobile-drawer-audio-btn,
+[data-theme="classic-httlvn"] .mobile-drawer-audio-btn {
+  background: rgba(4, 120, 87, 0.1) !important;
+  border-color: rgba(4, 120, 87, 0.38) !important;
+  color: #065f46;
+}
+
+[data-theme="light"] .mobile-drawer-audio-btn i,
+[data-theme="parchment"] .mobile-drawer-audio-btn i,
+[data-theme="sepia"] .mobile-drawer-audio-btn i,
+[data-theme="classic-httlvn"] .mobile-drawer-audio-btn i {
+  color: #065f46;
 }
 
 [data-theme="light"] .mobile-dash-card.card-purple .dash-icon-box,
