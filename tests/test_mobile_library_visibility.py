@@ -66,3 +66,18 @@ def test_mobile_library_css_desktop_and_phone_rules():
     assert kf_pos != -1 and kf_pos < comp_css.find("@media (max-width: 991px) {\n  /* 1. Lưới Thẻ Thao Tác Nhanh")
 
     assert not re.search(r"font-weight:\s*(?:800|900)\b", comp_css)
+
+
+def test_mobile_header_high_contrast_on_olive_bg():
+    layout_css = (ROOT_DIR / "css" / "layout.css").read_text(encoding="utf-8")
+    html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
+    assert re.search(r"css/layout\.css\?v=5\.4\.(?:2[0-9]|[3-9]\d)", html)
+
+    # Crisp light-on-dark rules for olive #main-header across all 7 themes
+    assert re.search(r"\.mobile-drawer-toggle-btn\s*\{[^}]*color:\s*#ffffff", layout_css, re.DOTALL)
+    assert re.search(r"\.mobile-header-search-btn\s*\{[^}]*color:\s*#ffffff", layout_css, re.DOTALL)
+    assert re.search(r"\.mobile-header-search-btn\s+i\s*\{[^}]*color:\s*#fde68a", layout_css, re.DOTALL)
+    assert re.search(r"#main-header\s+#primary-version-trigger\s*\{[^}]*border:\s*1px\s+solid\s+#f7e07b", layout_css, re.DOTALL)
+    assert re.search(r"#mobile-header-compare-btn\s*\{[^}]*background:\s*#f5d162", layout_css, re.DOTALL)
+    assert re.search(r"#book-nav-trigger\s*\{[^}]*flex:\s*0\s+0\s+auto\s*!important", layout_css, re.DOTALL)
+    assert not re.search(r"font-weight:\s*(?:800|900)\b", layout_css)

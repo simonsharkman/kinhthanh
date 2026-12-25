@@ -274,9 +274,34 @@ body {
 }
 
 #main-header .selector-pill {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+#main-header #primary-version-trigger {
+  background: rgba(255, 248, 220, 0.18) !important;
+  border: 1px solid #f7e07b !important;
+  color: #ffffff !important;
+}
+
+#main-header #primary-version-trigger i {
+  color: #fde68a !important;
+}
+
+#main-header #primary-version-label {
+  color: #ffffff !important;
+}
+
+#main-header #book-nav-trigger {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.46) !important;
+  color: #ffffff !important;
+}
+
+#main-header #book-nav-trigger i,
+#main-header #book-nav-trigger span {
+  color: #ffffff !important;
 }
 
 /* Cụm 4 nút tiện ích phụ bên phải Header (Theme, Banner, Lượt xem, Quyền truy cập):
@@ -1016,10 +1041,10 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     justify-content: center;
     width: 34px;
     height: 34px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 8px;
-    color: var(--accent-gold);
+    color: #ffffff;
     font-size: 1.05rem;
     cursor: pointer;
     flex-shrink: 0;
@@ -1066,11 +1091,12 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     gap: 0.35rem;
     height: 32px;
     padding: 0 0.65rem;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.36);
     border-radius: 16px;
-    color: var(--text-muted);
+    color: #ffffff;
     font-size: 0.76rem;
+    font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
     transition: all 0.15s ease;
@@ -1079,13 +1105,13 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   .mobile-header-search-btn:active {
-    background: rgba(212, 175, 55, 0.2);
-    color: var(--accent-gold);
-    border-color: var(--accent-gold);
+    background: rgba(245, 209, 98, 0.28);
+    color: #ffffff;
+    border-color: #f7e07b;
   }
 
   .mobile-header-search-btn i {
-    color: var(--accent-gold);
+    color: #fde68a;
     font-size: 0.8rem;
   }
 
@@ -1132,22 +1158,22 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     border-radius: 14px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    background: rgba(229, 193, 88, 0.18) !important;
-    border: 1px solid var(--accent-gold) !important;
-    color: var(--accent-gold) !important;
-    box-shadow: 0 1px 4px rgba(229, 193, 88, 0.2) !important;
+    background: rgba(255, 248, 220, 0.2) !important;
+    border: 1px solid #f7e07b !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
     z-index: 2 !important;
   }
 
   #primary-version-trigger i {
     font-size: 0.72rem !important;
-    color: var(--accent-gold) !important;
+    color: #fde68a !important;
   }
 
   #primary-version-label {
     font-weight: 700 !important;
     display: inline-block !important;
-    color: var(--accent-gold) !important;
+    color: #ffffff !important;
   }
 
   #book-nav-trigger {
@@ -1166,14 +1192,14 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     padding: 0.26rem 0.52rem !important;
     font-size: 0.72rem !important;
     font-weight: 700 !important;
-    background: var(--accent-gold) !important;
-    color: #0a0d14 !important;
-    border: 1px solid var(--accent-gold) !important;
+    background: #f5d162 !important;
+    color: #111827 !important;
+    border: 1px solid #fde68a !important;
     border-radius: 14px !important;
     cursor: pointer !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3) !important;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22) !important;
     transition: all 0.2s ease !important;
   }
 
@@ -1212,9 +1238,9 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     padding: 0.26rem 0.52rem !important;
     font-size: 0.72rem !important;
     font-weight: 700 !important;
-    background: rgba(212, 175, 55, 0.16) !important;
-    color: var(--accent-gold) !important;
-    border: 1px solid var(--accent-gold) !important;
+    background: rgba(253, 230, 138, 0.2) !important;
+    color: #fff8dc !important;
+    border: 1px solid #f7e07b !important;
     border-radius: 14px !important;
     cursor: pointer !important;
     white-space: nowrap !important;
@@ -1223,9 +1249,10 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   }
 
   #mobile-header-tsk-btn.active {
-    background: var(--accent-gold) !important;
-    color: #0a0d14 !important;
-    box-shadow: 0 0 10px rgba(212, 175, 55, 0.45) !important;
+    background: #f5d162 !important;
+    color: #111827 !important;
+    border-color: #fde68a !important;
+    box-shadow: 0 0 10px rgba(245, 209, 98, 0.45) !important;
   }
 
   /* Ẩn các nút desktop không cần thiết khỏi thanh header trên mobile, nhưng giữ lại nút Tab KT Đối Chiếu, Cổng Tĩnh Nguyện và nút Dâng Hiến */
@@ -1331,9 +1358,9 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
     height: auto !important;
     padding: 0.15rem 0.35rem !important;
     border-radius: 4px !important;
-    background: rgba(0, 0, 0, 0.18) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    color: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+    color: #ffffff !important;
     font-size: 0.72rem !important;
     cursor: pointer !important;
     flex-shrink: 0 !important;
@@ -1817,7 +1844,7 @@ body.mobile-split-active .verse-item.verse-selected .verse-number {
   #book-nav-trigger {
     padding: 0.24rem 0.44rem !important;
     font-size: 0.7rem !important;
-    flex: 0 1 auto !important;
+    flex: 0 0 auto !important;
     min-width: 0 !important;
     max-width: 118px !important;
     overflow: hidden !important;
